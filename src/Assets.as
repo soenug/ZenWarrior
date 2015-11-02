@@ -3,13 +3,18 @@ package
 	import flash.utils.Dictionary;
 	import starling.textures.Texture;
 	import flash.display.Bitmap;
+	import flash.media.Sound;
 
 	public class Assets
 	{
 		[Embed(source="../media/graphics/dummy.png")]
 		public static const DummySprite:Class;
-	
-		private static var gameTextures:Dictionary = new Dictionary()
+		
+		[Embed(source="../media/graphics/particle.png")]
+		public static const ParticleSprite:Class;
+
+		private static var gameTextures:Dictionary = new Dictionary();
+		private static var gameSounds:Dictionary = new Dictionary();
 		
 		public static function getTexture(name:String):Texture{
 			if(gameTextures[name] == undefined){
