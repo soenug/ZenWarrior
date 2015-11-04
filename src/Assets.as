@@ -12,6 +12,9 @@ package
 		
 		[Embed(source="../media/graphics/particle.png")]
 		public static const ParticleSprite:Class;
+		
+		[Embed(source="../media/graphics/monster.png")]
+		public static const MonsterSprite:Class;
 
 		private static var gameTextures:Dictionary = new Dictionary();
 		private static var gameSounds:Dictionary = new Dictionary();
