@@ -70,6 +70,7 @@ package
 		private var particleAlpha:Number = .10;
 		private var speedList:Object;
 		private var atmosphereRange:Number = 1150;
+		private var enemyThrowList:Vector.<CitrusSprite>;
 		
 		public function StarlingGameState() {
 			super();
@@ -82,6 +83,7 @@ package
 			loadAssets();
 			color = 0xFF0000;
 			
+			 
 			var box2D:Box2D = new Box2D("box2D");
 			box2D.visible = true;
 			add(box2D);
@@ -114,6 +116,7 @@ package
 			
 			_camera.bounds = new Rectangle(-10000,-10000,20000,20000);
 			//_camera.parallaxMode = ACitrusCamera.PARALLAX_MODE_DEPTH;
+			
 			_camera.allowRotation = true;
 			_camera.allowZoom = true;
 			_camera.easing.setTo(.25, .25);
@@ -121,6 +124,7 @@ package
 			_camera.zoomEasing = 1;	
 			_camera.zoomFit(700, 700, true);
 			_camera.boundsMode = ACitrusCamera.BOUNDS_MODE_ADVANCED;
+			_camera.reset();
 			_camera.deadZone = new Rectangle(100,100,600,600);
 			_camera.reset();
 			//var coin:Coin = new Coin("coin", {x:360, y:200, view:"levels/SoundPatchDemo/jewel.png"});
@@ -137,6 +141,42 @@ package
 			
 			
 			generateParticles();
+			generateThrowingEnemy();
+		}
+		
+		private function generateThrowingEnemy():void{
+			if(!enemyThrowList)
+				enemyThrowList = new Vector.<CitrusSprite>();
+			var count:int = 20;
+			while(count--){
+				var enemy:CitrusSprite = new CitrusSprite("enemy", {x: 100, y: 150, width: 1, height: 1});
+				enemy.registration = "center";
+				
+				var distance:Number = Math.random()*5+700;
+				var angle:Number = Math.random()*2*Math.PI;
+				
+				var dummyGlobal:Point = camera.pointFromLocal(dummy.x,dummy.y);
+				var spawn:Point =  camera.pointFromLocal(dummy.x + distance*Math.cos(angle),dummy.y + distance*Math.sin(angle));
+				var spawnLocal:Point = camera.pointToLocal(spawn);
+				enemy.x = spawnLocal.x;
+				enemy.y = spawnLocal.y;
+			
+				
+				var rect:Shape = new Shape();
+				rect.graphics.beginFill(0xFF0000);
+				var radius:int = 50;
+				rect.graphics.drawRect(radius,radius,radius,radius);	//does not affect global sprite pos
+				
+				var bmpData:BitmapData = new BitmapData(radius*2, radius*2, true, 0x000000);
+				bmpData.draw(rect);
+				
+				var texture:Texture = Texture.fromBitmapData(bmpData);
+				var image:Image = new Image(texture);
+				enemy.view = image;
+				
+				add(enemy);
+				enemyThrowList.push(enemy);
+			}
 		}
 		
 		private function generateParticles():void{
@@ -151,7 +191,7 @@ package
 				add(particle);
 				
 				//double atmosphere range for first spawn to avoid too crowded atmosphere
-				var spawn:Point = camera.pointFromLocal(Math.random()*atmosphereRange, Math.random()*atmosphereRange);
+				var spawn:Point = _camera.pointFromLocal(Math.random()*atmosphereRange, Math.random()*atmosphereRange);
 				particle.x = spawn.x;
 				particle.y = spawn.y;
 				
@@ -232,11 +272,11 @@ package
 			var _dummy:Point = new Point(dummy.x, dummy.y);
 			var _camera_pointToLocal_dummy:Point = _camera.pointToLocal(_dummy);
 			
-			var timeDelay:Number = (getTimer()-offset.z)/600;
+			var timeDelay:Number = (getTimer()-offset.z)/550;
 	
 			//don't let the player go too slow
-			if(timeDelay>1.5)
-				timeDelay=1.5;
+			if(timeDelay>2)
+				timeDelay=2;
 			
 			if(offset!=null){
 				if(mouseDown){
@@ -244,8 +284,8 @@ package
 					trace(angle);
 					Tweener.addTween(dummy, 
 						{
-							x:dummy.x + dx*1.5,
-							y:dummy.y + dy*1.5,
+							x:dummy.x + dx*1.35,
+							y:dummy.y + dy*1.35,
 							time: timeDelay,
 							transition:"easeOut",
 							overwrite:true
@@ -267,19 +307,73 @@ package
 		
 		
 		private function enterFrame(e:*):void{
+		
 		if(particleList){
 			for(var j:int = 0; j< particleList.length;j++){
 				var particle:CitrusSprite = particleList[j] as CitrusSprite;
-				if(distance(camera.pointFromLocal(dummy.x,dummy.y), camera.pointFromLocal(particle.x,particle.y))>atmosphereRange*.75){
+				if(getDistance(camera.pointFromLocal(dummy.x,dummy.y), camera.pointFromLocal(particle.x,particle.y))>atmosphereRange*.75){
 					particle.view.alpha = 0;
-					Tweener.addTween(particle.view, {alpha:Math.random()*.3+.1, time:(Math.random()>.8)?.1:Math.random()*3+3});
+					Tweener.addTween(particle.view, {alpha:Math.random()*.3+.1, time:(Math.random()>.8
+					)?.1:Math.random()*3+3});
 					var respawn:Point = camera.pointFromLocal(Math.random()*atmosphereRange+750*Math.cos(dummy.rotation), Math.random()*atmosphereRange+750*Math.sin(dummy.rotation));
 					particle.x = respawn.x;
 					particle.y = respawn.y;
-					trace(respawn);
+					
 				}
 				particle.x += speedList[j].x;
 				particle.y += speedList[j].y;
+			}
+		}
+		
+		if(enemyThrowList){
+			//trace("I'm this big!: " + enemyThrowList.length);
+			for(var k:int = 0; k < enemyThrowList.length; k++){
+				var speed:Number = 2;
+				var angularSpeed:Number = 1/180*Math.PI;
+				if(k%2==0)
+					angularSpeed*=-1;
+				var enemy:CitrusSprite = enemyThrowList[k];
+				var enemyPoint:Point = new Point(enemy.x,enemy.y);
+				var dummyPoint:Point = new Point(dummy.x,dummy.y);
+				var angleTo:Number = direction(enemyPoint, dummyPoint);
+				var angleFrom:Number = direction(dummyPoint, enemyPoint);
+				var distance:Number = getDistance(dummyPoint,enemyPoint);
+				var movePoint:Point = camera.pointFromLocal(enemy.x,enemy.y);
+				var dummyPointLocal:Point = camera.pointFromLocal(dummy.x,dummy.y);
+				var inner:Number = 100;
+				var outer:Number = 300;
+				
+				
+				if(inner <= distance && distance <=outer){
+					angleFrom+=angularSpeed;
+					enemy.x = dummy.x + distance*Math.cos(angleFrom);
+					enemy.y = dummy.y + distance*Math.sin(angleFrom);
+					trace(" who cares!" );
+					continue;
+				}
+				if(distance>outer ){
+					var before:Point = new Point(
+						dummy.x + distance*Math.cos(angleFrom),
+						dummy.y + distance*Math.sin(angleFrom));
+					angleFrom+=
+						angularSpeed*Math.log((distance - outer)/distance)/Math.log(3);
+					var after:Point = new Point(
+						dummy.x + distance*Math.cos(angleFrom),
+						dummy.y + distance*Math.sin(angleFrom));
+					enemy.x += speed*Math.cos(angleTo) + (after.x - before.x);///180*Math.PI);
+					enemy.y += speed*Math.sin(angleTo) + (after.y - before.y );///180*Math.PI);
+					continue;
+				}if(distance<inner){
+					trace(" run!" );
+					enemy.x -= 5*speed*Math.cos(angleTo);///180*Math.PI);
+					enemy.y -= 5*speed*Math.sin(angleTo);///180*Math.PI);
+					continue;
+				}
+				
+				
+				//var movePointLocal:Point = _camera.pointToLocal(movePoint);
+				//enemy.x = movePoint.x;
+				//enemy.y = movePoint.y;
 			}
 		}
 		
@@ -312,7 +406,7 @@ package
 				dx = (_camera_pointFromLocal_ce_mouse.x-offset.x);
 				dy = (_camera_pointFromLocal_ce_mouse.y-offset.y);
 				
-				dummy.rotation= direction(_dummy,new Point(dx+dummy.x,dy+dummy.y));
+				dummy.rotation= direction(_dummy,new Point(dx+dummy.x,dy+dummy.y))*180/Math.PI;
 				
 				dx*=10; dy*=10;
 				
@@ -344,6 +438,23 @@ package
 			}
 		}
 		
+		private function min(a:Number, b:Number):Number
+		{
+			if(a<=b)
+				return a;
+			else 
+				return b;
+		}
+		
+		private function max(a:Number, b:Number):Number{
+			if(a>=b)
+				return a;
+			else 
+				return b;
+		}
+		
+		
+		
 		private function init():void{
 			
 			//_ce.stage.addEventListener(Event.ENTER_FRAME,update);//loop
@@ -372,14 +483,15 @@ package
 		{
 			var dx:Number = v2.x - v1.x;
 			var dy:Number = v2.y - v1.y;
-			return Math.atan2(dy,dx)*180/Math.PI;
+			return Math.atan2(dy,dx);//*180/Math.PI;
 		}
 		
-		private function distance (v1:Point, v2:Point):Number
+		private function getDistance (v1:Point, v2:Point):Number
 		{
 			var dx:Number = v2.x - v1.x;
 			var dy:Number = v2.y - v1.y;
 			return Math.sqrt(dx*dx+dy*dy);
 		}
+
 	}
 }
