@@ -187,7 +187,7 @@ package
 			generateParticles();
 			generateThrowingEnemy();
 			
-			timer = new Timer(1000);
+			timer = new Timer(500);
 			timer.start();
 			timer.addEventListener(TimerEvent.TIMER, throwAttack );
 		}
@@ -400,7 +400,12 @@ package
 		
 		private function enterFrame(e:*):void{
 		
-			
+		if(health<0){
+			text.text="DIE!";
+			text.scaleX = 50;
+			text.scaleY = 20;
+			return;
+		}
 			
 		if(projectileList){
 			for(var m:int = 0; m< projectileList.length;m++){
@@ -410,7 +415,7 @@ package
 					dummy.x+dummy.width>=projectile.citrusSprite.x &&
 					dummy.y<=projectile.citrusSprite.y && 
 					dummy.y+dummy.height>=projectile.citrusSprite.y){
-					health--;
+					health-=15;
 					text.text="Health: "+ health;
 					remove(projectile.citrusSprite);
 					projectileList.splice(m,1);
@@ -447,7 +452,7 @@ package
 		
 		if(enemyThrowList){
 			
-			//trace("I'm this big!: " + enemyThrowList.length);
+			trace("I'm this big!: " + enemyThrowList.length);
 			for(var k:int = 0; k < enemyThrowList.length; k++){
 				var speed:Number = 10;
 				var acceleration:Number = 2;
