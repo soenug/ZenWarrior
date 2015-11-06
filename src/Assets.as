@@ -13,6 +13,12 @@ package
 		[Embed(source="../media/graphics/particle.png")]
 		public static const ParticleSprite:Class;
 		
+		[Embed(source="../media/graphics/dash_strong.png")]
+		public static const DashStrong:Class;
+		
+		[Embed(source="../media/graphics/dash_weak.png")]
+		public static const DashWeak:Class;
+		
 		[Embed(source="../media/graphics/monster.png")]
 		public static const MonsterSprite:Class;
 

@@ -19,6 +19,8 @@ package
 	import flash.utils.setTimeout;
 	
 	import Box2D.Collision.Shapes.b2PolygonShape;
+	import Box2D.Common.Math.b2Mat22;
+	import Box2D.Common.Math.b2Math;
 	import Box2D.Common.Math.b2Vec2;
 	import Box2D.Dynamics.b2Body;
 	import Box2D.Dynamics.b2BodyDef;
@@ -100,6 +102,9 @@ package
 		private var sp:CitrusSprite;
 		public var _box2D:Box2D;
 		private var sword:Sword;
+		private var projection:CitrusSprite;
+		private const DASH_STRONG_TIME:Number = .7;
+		private const DASH_WEAK_TIME:Number = .35;
 		
 		public function StarlingGameState() {
 			super();
@@ -151,10 +156,14 @@ package
 //			add(hero);
 			
 	
+			projection = new CitrusSprite("projection");
+			projection.visible = false;
+			
 			_box2D.world.SetGravity(new b2Vec2(0,0));
-			player= new Player("player", {x:100,y:200,maxSpeed:10,minSpeed:5});
+			player= new Player("player", {x:100,y:200,maxSpeed:20,minSpeed:1});
 			//sword = new Sword("sword", {"player":player});
 			
+			add(projection);
 			add(player);
 			//add(sword);
 			
@@ -188,7 +197,7 @@ package
 //			
 			_ce.stage.addEventListener(MouseEvent.MOUSE_DOWN, touchStart);
 			_ce.stage.addEventListener(MouseEvent.MOUSE_UP, touchEnd);
-			_ce.stage.addEventListener(Event.ENTER_FRAME, enterFrame);
+			_ce.stage.addEventListener(Event.ENTER_FRAME, enterFrame, false, 0,true);
 			
 			init();
 			
@@ -369,24 +378,27 @@ package
 		private function touchEnd(e:MouseEvent):void{
 			
 			//sword.beginAttack("dash");
+			projection.visible = false;
 			
 			var _camera_pointFromLocal_ce_mouse:Point = _camera.pointFromLocal(_ce.mouseX, _ce.mouseY);
 			var _dummy:Point = new Point(player.x, player.y);
 			var _camera_pointToLocal_dummy:Point = _camera.pointToLocal(_dummy);
 			
-			var timeDelay:Number = (getTimer()-offset.z)/550;
+			var timeDelay:Number = (getTimer()-offset.z)/1000;
 			var ease:Number = -0.5;
 	
 			//don't let the player go too slow
 				if(offset!=null){
-					if(timeDelay>.65){
-						player.state = player.STILL;
-					}else if(timeDelay>.65/2){
-						player.state = player.DASH_STRONG;
-					}else if(timeDelay>0){
-						player.state = player.DASH_WEAK;
-					}
 					if(mouseDown){
+						projection.visible = false;
+						if(timeDelay>DASH_STRONG_TIME){
+							player.state = player.STILL;
+						}else if(timeDelay<DASH_STRONG_TIME && timeDelay>DASH_WEAK_TIME){
+							player.state = player.DASH_STRONG;
+						}else if(timeDelay>0 && timeDelay<DASH_WEAK_TIME){
+							player.state = player.DASH_WEAK;
+						}
+						
 						var angle:Number = direction(_dummy,new Point(player.x + dx,player.y + dy));
 						switch(player.state){
 							case player.DASH_WEAK:
@@ -396,8 +408,8 @@ package
 										y:player.y + dy*1.35,
 										time: timeDelay,
 										transition:"easeOut",
-										overwrite:true
-										//onComplete: sword.endAttack("dash")
+										overwrite:true,
+										onComplete: function completed(){player.state=player.STILL;}
 									});	
 								break;
 							case player.DASH_STRONG:
@@ -405,11 +417,13 @@ package
 									{
 										x:player.x + dx*1.35,
 										y:player.y + dy*1.35,
-										time: timeDelay,
+										time: timeDelay*2,
 										transition:"easeOut",
-										overwrite:true
-										//onComplete: sword.endAttack("dash")
+										overwrite:true,
+										onComplete: function completed(){player.state=player.STILL;}
 									});	
+								break;
+							default:
 								break;
 						}
 						
@@ -600,8 +614,6 @@ package
 			
 			if(mouseDown){
 				
-			
-				
 				var _camera_pointFromLocal_ce_mouse:Point = _camera.pointFromLocal(_ce.mouseX, _ce.mouseY);
 				var _camera_pointFromLocal_offset:Point = _camera.pointFromLocal(offset.x, offset.y);
 				var _dummy:Point  = new Point(player.x, player.y);
@@ -615,25 +627,50 @@ package
 				var displacement:Number = getDistance(new Point(0,0),new Point(dx,dy));
 				var movementRange:Number = displacement/300*player.maxSpeed;
 				
-		
+				player.currentSpeed =5;
+				
 				//make sure player doesn't go too fast
-				if(movementRange > player.maxSpeed){
-					player.currentSpeed = player.maxSpeed;
-				}else if(movementRange < player.minSpeed){
-					player.currentSpeed = player.minSpeed;
-				}else{
-					player.currentSpeed = movementRange;
-				}
-				trace(player.maxSpeed);
-				trace(player.currentSpeed);
+//				if(displacement > player.maxSpeed){
+//					player.currentSpeed = player.maxSpeed;
+//				}else if(movementRange < player.minSpeed){
+//					player.currentSpeed = player.minSpeed;
+//				}else{
+//					player.currentSpeed = movementRange;
+//				}
+				//trace(player.maxSpeed);
+				//trace(player.currentSpeed);
+				
+//				var velocity:b2Vec2 = new b2Vec2(Math.cos(angle)*player.currentSpeed,Math.sin(angle)*player.currentSpeed);
+//				trace(velocity.x + " and " + velocity.y);
+//				trace(player.body.GetLinearVelocity().x + player.body.GetLinearVelocity()
 				
 				if(angle){
+					//only if velocity changed
+//					trace("distance: " + Box2D.Common.Math.b2Math.Distance(velocity,player.body.GetLinearVelocity()));
+//					if(Box2D.Common.Math.b2Math.Distance(velocity,player.body.GetLinearVelocity())>50){
+//						player.body.SetLinearVelocity(velocity);
+//					}
 					player.x+= Math.cos(angle)*player.currentSpeed;
 					player.y+= Math.sin(angle)*player.currentSpeed;
 				}
 				
+				player.rotation= angle*180/Math.PI;	
+				projection.rotation = angle*180/Math.PI;
+				projection.x = _dummy.x+dx;
+				projection.y = _dummy.y+dy;
 				
-				player.rotation= direction(_dummy,new Point(dx+player.x,dy+player.y))*180/Math.PI;	
+				if(timeDelay>DASH_STRONG_TIME){
+					projection.view = player.STILL;
+					projection.visible = false;
+				}else if(timeDelay>DASH_WEAK_TIME){
+					projection.view = player.DASH_STRONG_IMAGE;
+					projection.visible = true;
+				}else if(timeDelay>0){
+					projection.view = player.DASH_WEAK_IMAGE;
+					projection.visible = true;
+				}
+				
+				
 				
 				dx*=10; dy*=10;
 				

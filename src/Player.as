@@ -64,6 +64,11 @@ package
 		public const DASH_WEAK:Number = l++;
 		public const DASH_STRONG:Number = l++;
 		
+		public  const STILL_IMAGE:Image = new Image(Assets.getTexture("DummySprite"));
+		public  const DASH_STRONG_IMAGE:Image = new Image(Assets.getTexture("DashStrong"));
+		public  const DASH_WEAK_IMAGE:Image = new Image(Assets.getTexture("DashWeak"));
+		
+		
 		public function Player(name:String, params:Object=null)
 		{
 			_ce = CitrusEngine.getInstance();
@@ -71,7 +76,7 @@ package
 			
 			super(name, params);
 //			_maxSpeed = params.speed;
-			_view = new Image(Assets.getTexture("DummySprite"));
+			_view = STILL_IMAGE;
 			_width = 1;
 			_height = 1;
 		
@@ -85,6 +90,17 @@ package
 		public function set state(value:Number):void
 		{
 			_state = value;
+			switch(_state){
+				case STILL:
+					_view = STILL_IMAGE;
+					break;
+				case DASH_WEAK:
+					_view = DASH_WEAK_IMAGE;
+					break;
+				case DASH_STRONG:
+					_view = DASH_STRONG_IMAGE;
+					break;
+			}
 		}
 
 		public function get currentSpeed():Number
