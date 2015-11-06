@@ -57,6 +57,9 @@ package
 		private var _maxSpeed:Number;
 		private var _currentSpeed:Number;
 		private var _state:Number;
+		private var _zenRegen:Number;
+		private var _zen:Number;
+		private var _zenModifier:Number;
 		
 		public var l:Number = 0;
 		public const STILL:Number = l++;
@@ -82,6 +85,36 @@ package
 		
 		}
 		
+		public function get zenModifier():Number
+		{
+			return _zenModifier;
+		}
+
+		public function set zenModifier(value:Number):void
+		{
+			_zenModifier = value;
+		}
+
+		public function get zen():Number
+		{
+			return _zen;
+		}
+
+		public function set zen(value:Number):void
+		{
+			_zen = value;
+		}
+
+		public function get zenRegen():Number
+		{
+			return _zenRegen;
+		}
+
+		public function set zenRegen(value:Number):void
+		{
+			_zenRegen = value;
+		}
+
 		public function get state():Number
 		{
 			return _state;
@@ -288,6 +321,13 @@ package
 //					break;
 //			}
 			
+		}
+		
+		public function updateZen():void
+		{
+			zen+=zenRegen*zenModifier;
+			if(zen>100)
+				zen=100;
 		}
 	}
 	

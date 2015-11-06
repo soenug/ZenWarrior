@@ -105,6 +105,9 @@ package
 		private var projection:CitrusSprite;
 		private const DASH_STRONG_TIME:Number = .7;
 		private const DASH_WEAK_TIME:Number = .35;
+		private var cameraOffset:Point;
+		private var los:Number = 200;
+		private var debug:Boolean = true;
 		
 		public function StarlingGameState() {
 			super();
@@ -115,13 +118,13 @@ package
 			
 			
 			super.initialize();
-	
-			
 			health = 100;
+			
 			// load assets, then draw screen
 			loadAssets();
 			color = 0xFF0000;
 			
+			dx = dy = 0;
 			
 			
 			text= new TextField();
@@ -160,7 +163,8 @@ package
 			projection.visible = false;
 			
 			_box2D.world.SetGravity(new b2Vec2(0,0));
-			player= new Player("player", {x:100,y:200,maxSpeed:20,minSpeed:1});
+			//player uses STAGE COORDINATES
+			player= new Player("player", {x:100,y:200,maxSpeed:20,minSpeed:1,zenRegen:1/5,zen:100,zenModifier:1,currentSpeed:10});
 			//sword = new Sword("sword", {"player":player});
 			
 			add(projection);
@@ -199,15 +203,8 @@ package
 			_ce.stage.addEventListener(MouseEvent.MOUSE_UP, touchEnd);
 			_ce.stage.addEventListener(Event.ENTER_FRAME, enterFrame, false, 0,true);
 			
-			init();
-			
-			
 			generateParticles();
 			generateThrowingEnemy();
-			
-			timer = new Timer(500);
-			timer.start();
-			timer.addEventListener(TimerEvent.TIMER, throwAttack );
 		}
 		
 		protected function throwAttack(event:TimerEvent):void
@@ -250,6 +247,11 @@ package
 		}
 		
 		private function generateThrowingEnemy():void{
+			
+			timer = new Timer(500);
+			timer.start();
+			timer.addEventListener(TimerEvent.TIMER, throwAttack );
+			
 			if(!enemyThrowList)
 				enemyThrowList = new Vector.<CitrusSprite>();
 			var count:int = 20;
@@ -261,13 +263,9 @@ package
 				var distance:Number = Math.random()*5+700;
 				var angle:Number = Math.random()*2*Math.PI;
 				
-				var dummyGlobal:Point = camera.pointFromLocal(player.x,player.y);
-				var spawn:Point =  camera.pointFromLocal(player.x + distance*Math.cos(angle),player.y + distance*Math.sin(angle));
-				var spawnLocal:Point = camera.pointToLocal(spawn);
-				enemy.x = spawnLocal.x;
-				enemy.y = spawnLocal.y;
+				enemy.x = player.x + distance*Math.cos(angle);
+				enemy.y = player.y + distance*Math.sin(angle);
 			
-				
 				var rect:Shape = new Shape();
 				rect.graphics.beginFill(0xFF0000);
 				var radius:int = 50;
@@ -293,21 +291,19 @@ package
 			var count:int = 75;
 			
 			while(count-->0){
-				//var particleImage:Image = new Image(Assets.getTexture("ParticleSprite"));
+				
 				var particle:CitrusSprite = new CitrusSprite("particle", {x: 100, y: 150, width: 1, height: 1});
 				particle.registration = "center";
-				//particle.view = 
 				add(particle);
 				
-				//double atmosphere range for first spawn to avoid too crowded atmosphere
 				var spawn:Point = _camera.pointFromLocal(Math.random()*atmosphereRange, Math.random()*atmosphereRange);
 				particle.x = spawn.x;
 				particle.y = spawn.y;
 				
 				var circle:Shape = new Shape();
 				var shade:int = Math.random()* 256;
-				//trace("shade " + shade);
-				var colorTransform:ColorTransform = new ColorTransform(1,1,1,Math.random()*.3+.1,shade,shade,shade,0);
+				
+				var colorTransform:ColorTransform = new ColorTransform(1,1,1,Math.random()*.3+.1,shade/4,0,shade,0);
 				circle.graphics.beginFill(0x000000);
 				var radius:int = Math.random()*20 + 10 + ((Math.random()>.9)? 50*Math.random():0) + ((Math.random()>.95)? 100*Math.random():0);
 				circle.graphics.drawCircle(radius,radius,radius);
@@ -318,29 +314,13 @@ package
 				var texture:Texture = Texture.fromBitmapData(bmpData);
 				var image:Image = new Image(texture);
 				particle.view = image;
-				//particle.view.alpha = 1;//Math.random()*particleAlpha;
-				
-				//particle.parallaxX = size*2;
-				//particle.parallaxY = size*2;
 				
 				particleList.push(particle);
 				speedList.push(new Point((Math.random()-.5)*5/radius,(Math.random()-.5)*5/radius));
 				
 			}
 		}
-		
-		private function coinTouched(contact:b2Contact):void {
-			trace('coin touched by an object');
-		}
-		
-		private function heroHurt():void {
-			_ce.sound.playSound("Hurt");
-		}
-		
-		private function heroAttack():void {
-			_ce.sound.playSound("Kill");
-		}
-		
+	
 		private function loadAssets():void {
 			assets = new AssetManager();
 			assets.verbose = true;
@@ -362,7 +342,10 @@ package
 		}
 		
 		private function touchStart(e:MouseEvent):void{
+			player.state = player.MOVE;
+			player.zenModifier = .5;
 			mouseDown = true;
+			
 			color = 0xFF0000;
 			thickness = 1;
 			if(line){
@@ -370,237 +353,103 @@ package
 					_ce.stage.removeChild(line);
 				}
 			}
-			var _camera_pointFromLocal_ce_mouse:Point = _camera.pointFromLocal(_ce.mouseX, _ce.mouseY);
-			offset = new Vector3D(_camera_pointFromLocal_ce_mouse.x, _camera_pointFromLocal_ce_mouse.y, getTimer(),0);
+			
+			var cFLmouse:Point = _camera.pointFromLocal(_ce.mouseX, _ce.mouseY);
+//			offset = new Vector3D(cFLmouse.x, cFLmouse.y, getTimer(),0);
+			offset = new Vector3D(_ce.mouseX, _ce.mouseY, getTimer(),0);
+			cameraOffset = new Point(_camera.camPos.x,_camera.camPos.y);
 			original = new Vector3D(_ce.mouseX, _ce.mouseY, getTimer(),0);
 		}
 		
 		private function touchEnd(e:MouseEvent):void{
 			
-			//sword.beginAttack("dash");
+			player.zenModifier = 1;
 			projection.visible = false;
 			
 			var _camera_pointFromLocal_ce_mouse:Point = _camera.pointFromLocal(_ce.mouseX, _ce.mouseY);
 			var _dummy:Point = new Point(player.x, player.y);
 			var _camera_pointToLocal_dummy:Point = _camera.pointToLocal(_dummy);
-			
 			var timeDelay:Number = (getTimer()-offset.z)/1000;
-			var ease:Number = -0.5;
-	
-			//don't let the player go too slow
-				if(offset!=null){
-					if(mouseDown){
-						projection.visible = false;
-						if(timeDelay>DASH_STRONG_TIME){
-							player.state = player.STILL;
-						}else if(timeDelay<DASH_STRONG_TIME && timeDelay>DASH_WEAK_TIME){
-							player.state = player.DASH_STRONG;
-						}else if(timeDelay>0 && timeDelay<DASH_WEAK_TIME){
-							player.state = player.DASH_WEAK;
-						}
-						
-						var angle:Number = direction(_dummy,new Point(player.x + dx,player.y + dy));
-						switch(player.state){
-							case player.DASH_WEAK:
-								Tweener.addTween(player, 
-									{
-										x:player.x + dx*1.35,
-										y:player.y + dy*1.35,
-										time: timeDelay,
-										transition:"easeOut",
-										overwrite:true,
-										onComplete: function completed(){player.state=player.STILL;}
-									});	
-								break;
-							case player.DASH_STRONG:
-								Tweener.addTween(player, 
-									{
-										x:player.x + dx*1.35,
-										y:player.y + dy*1.35,
-										time: timeDelay*2,
-										transition:"easeOut",
-										overwrite:true,
-										onComplete: function completed(){player.state=player.STILL;}
-									});	
-								break;
-							default:
-								break;
-						}
-						
-					}
+			
+			if(timeDelay>DASH_STRONG_TIME){
+				player.state = player.STILL;
+			}else if(timeDelay<DASH_STRONG_TIME && timeDelay>DASH_WEAK_TIME){
+				player.state = player.DASH_STRONG;
+			}else if(timeDelay>0 && timeDelay<DASH_WEAK_TIME){
+				player.state = player.DASH_WEAK;
 			}
 			
+			var angle:Number = direction(_dummy,new Point(player.x + dx,player.y + dy));
+			switch(player.state){
+				case player.DASH_WEAK:
+					player.zen-=10;
+					Tweener.addTween(player, 
+						{
+							x:player.x + dx*1.35,
+							y:player.y + dy*1.35,
+							time: timeDelay,
+							transition:"easeOut",
+							overwrite:true,
+							onComplete: function completed(){player.state=player.STILL;}
+						});	
+					break;
+				case player.DASH_STRONG:
+					player.zen-=15;
+					Tweener.addTween(player, 
+						{
+							x:player.x + dx*1.35,
+							y:player.y + dy*1.35,
+							time: timeDelay*2,
+							transition:"easeOut",
+							overwrite:true,
+							onComplete: function completed(){player.state=player.STILL;}
+						});	
+					break;
+				default:
+					break;
+			}	
 			mouseDown = false;
 			offset = null;
 			dx = dy = 0;
 		}
 		
-		private function onTouch(event:TouchEvent):void
-		{
-			touch = event.getTouch(stage);
-			
-			touchX = touch.globalX;
-			touchY = touch.globalY;
-		}
-		
 		
 		private function enterFrame(e:*):void{
-			
-//			var bodyPos:Point = new Point(
-//				body.GetPosition().x*PPM,
-//				body.GetPosition().y*PPM);
-//			var globalPos:Point = camera.pointFromLocal(bodyPos.x,bodyPos.y);
-//			var arbScale:Number = .30;
-//			sp.x = bodyPos.x*arbScale;
-//			sp.y = bodyPos.y*arbScale;
-//			sp.rotation = body.GetAngle()/Math.PI*180;
-			
 		
-		
-		if(health<0){
-			text.text="DIE!";
-			text.scaleX = 50;
-			text.scaleY = 20;
-			return;
-		}
-		
-		if(enemyCount==0){
-			text2.text="WIN!";
-			text2.scaleX = 50;
-			text2.scaleY = 20;
-			return;
-		}
-			
-		if(projectileList){
-			for(var m:int = 0; m< projectileList.length;m++){
-				var projectile:Projectile = projectileList[m];
-				//text.x = dummy.x; text.y = dummy.y;
-				if(player.x<=projectile.citrusSprite.x && 
-					player.x+player.width>=projectile.citrusSprite.x &&
-					player.y<=projectile.citrusSprite.y && 
-					player.y+player.height>=projectile.citrusSprite.y){
-					health-=0;
-					text.text="Health: "+ health;
-					remove(projectile.citrusSprite);
-					projectileList.splice(m,1);
-					projectile=null;
-				}
-				else if(camera.contains(projectile.citrusSprite.x,projectile.citrusSprite.y)){
-					projectile.citrusSprite.x += projectile.speed*Math.cos(projectile.angle);
-					projectile.citrusSprite.y += projectile.speed*Math.sin(projectile.angle);
-					projectile.citrusSprite.rotation += 20;
-				}else{
-					remove(projectile.citrusSprite);
-					projectileList.splice(m,1);
-					projectile=null;
-				}
+			var target:Point = new Point(
+				player.x+dx,
+				player.y+dy);
+			if(!_camera.contains(target.x,target.y)){
+				//_camera.easing = new Point(0,0);
+				_camera.deadZone = new Rectangle(0,0,0,0);
+				//_camera.switchToTarget(target);
+			}else{
+				//camera.easing = new Point(.25,.25);
+				//_camera.switchToTarget(player,1);
+				_camera.deadZone = new Rectangle(100,100,600,600);
 			}
-		}
+//			
+			if(gameOver())
+				return;
 			
-		if(particleList){
-			for(var j:int = 0; j< particleList.length;j++){
-				var particle:CitrusSprite = particleList[j] as CitrusSprite;
-				if(getDistance(camera.pointFromLocal(player.x,player.y), camera.pointFromLocal(particle.x,particle.y))>atmosphereRange*.75){
-					particle.view.alpha = 0;
-					Tweener.addTween(particle.view, {alpha:Math.random()*.3+.1, time:(Math.random()>.8
-					)?.1:Math.random()*3+3});
-					var respawn:Point = camera.pointFromLocal(Math.random()*atmosphereRange+750*Math.cos(player.rotation), Math.random()*atmosphereRange+750*Math.sin(player.rotation));
-					particle.x = respawn.x;
-					particle.y = respawn.y;
-					
-				}
-				particle.x += speedList[j].x;
-				particle.y += speedList[j].y;
+			diagnosticPrint();
+			player.updateZen();
+			updateHUD();
+			animateAtmosphere();
+			animateEnemies();
+			animateProjectiles();
+	
+			if(cameraOffset && offset){
+			
+				var camPFL_offset:Point = new Point(
+					_camera.camPos.x - cameraOffset.x ,
+					_camera.camPos.y - cameraOffset.y);
+			
+				offset.x;//-= camPFL_offset.x;
+				offset.y;//-= camPFL_offset.y
+				
 			}
-		}
-		
-		if(enemyThrowList){
-			text2.text = "Count: " + enemyThrowList.length;
-			enemyCount = enemyThrowList.length
-			for(var k:int = 0; k < enemyThrowList.length; k++){
-				var speed:Number = 10;
-				var acceleration:Number = 2;
-				var angularSpeed:Number = 2/180*Math.PI;
-				var sign:Number = 1;
-				if(k%2==0)
-					sign*=-1;
-				var enemy:CitrusSprite = enemyThrowList[k];
-				var enemyPoint:Point = new Point(enemy.x,enemy.y);
-				var dummyPoint:Point = new Point(player.x,player.y);
-				var angleTo:Number = direction(enemyPoint, dummyPoint);
-				var angleFrom:Number = direction(dummyPoint, enemyPoint);
-				var distance:Number = getDistance(dummyPoint,enemyPoint);
-				var movePoint:Point = camera.pointFromLocal(enemy.x,enemy.y);
-				var dummyPointLocal:Point = camera.pointFromLocal(player.x,player.y);
-				var inner:Number = 100;
-				var outer:Number = 500;
-				
-				if(player.x-player.width<=enemy.x + enemy.width && 
-					player.x+player.width>=enemy.x - enemy.width &&
-					player.y-player.height<=enemy.y + enemy.height && 
-					player.y+player.height>=enemy.y - enemy.height){
-					
-					remove(enemy);
-					enemyThrowList.splice(k,1);
-					enemy.destroy();
-					enemy=null;
-					//text2.text="Count: "+ enemyCount--;
-					continue;
-				}
-				
-				//angularSpeed = (10-Math.log((distance-outer)+1))/30;
-				//trace((10-Math.log((distance-outer)+1))/30);
-				enemy.rotation = 180/Math.PI*Math.tan(angleTo);
-				
-				if(inner <= distance && distance <=outer){
-					//angularSpeed = angularSpeed*(Math.log(1+distance-outer)/Math.log(1+distance));angleFrom+=angularSpeed*(Math.log(1+distance)-Math.log(1+distance-outer));
-					angleFrom+= angularSpeed*sign;
-					enemy.x = player.x + distance*Math.cos(angleFrom);
-					enemy.y = player.y + distance*Math.sin(angleFrom);
-					//trace(" who cares!" );
-					continue;
-				}
-				if(distance>outer ){
-					var before:Point = new Point(
-						player.x + distance*Math.cos(angleFrom),
-						player.y + distance*Math.sin(angleFrom));
-					//speed = speed;//*outer/distance;
-					angularSpeed = speed/(distance-outer+speed);
-					angleFrom+= angularSpeed*sign;
-//					trace(distance);
-//					trace(angularSpeed);
-					var after:Point = new Point(
-						player.x + distance*Math.cos(angleFrom),
-						player.y + distance*Math.sin(angleFrom));
-					enemy.x += speed*Math.cos(angleTo) + (after.x - before.x);///180*Math.PI);
-					enemy.y += speed*Math.sin(angleTo) + (after.y - before.y);///180*Math.PI);
-					continue;
-				}if(distance<inner){
-//					trace(" run!" );
-					enemy.x -= 2*speed*Math.cos(angleTo);///180*Math.PI);
-					enemy.y -= 2*speed*Math.sin(angleTo);///180*Math.PI);
-					continue;
-				}
-				
-				
-				//var movePointLocal:Point = _camera.pointToLocal(movePoint);
-				//enemy.x = movePoint.x;
-				//enemy.y = movePoint.y;
-			}
-		}
-		
-		//TODO DELETE THIS
-//			if(offset!=null){
-//					Tweener.addTween(dummy, 
-//						{
-//							x:dummy.x + dx,
-//							y:dummy.y + dy,
-//							time: (getTimer()-offset.z)/500,
-//							transition:"linear",
-//							overwrite:true
-//						});	
-//			}
-		//TODO TILL HERE
+			
 			
 			if(line){
 				line.graphics.clear();
@@ -609,9 +458,6 @@ package
 				}
 			}
 			
-			
-			
-			
 			if(mouseDown){
 				
 				var _camera_pointFromLocal_ce_mouse:Point = _camera.pointFromLocal(_ce.mouseX, _ce.mouseY);
@@ -619,15 +465,16 @@ package
 				var _dummy:Point  = new Point(player.x, player.y);
 				var _camera_pointToLocal_dummy:Point = _camera.pointToLocal(_dummy);
 				
-				dx = (_camera_pointFromLocal_ce_mouse.x-offset.x);
-				dy = (_camera_pointFromLocal_ce_mouse.y-offset.y);
+//				dx = (_camera_pointFromLocal_ce_mouse.x-offset.x); //+ 2*(_camera.camPos.x - cameraOffset.x);
+//				dy = (_camera_pointFromLocal_ce_mouse.y-offset.y);// + 2*(_camera.camPos.y - cameraOffset.y);
+				
+				dx = (_ce.mouseX-offset.x); //+ 2*(_camera.camPos.x - cameraOffset.x);
+				dy = (_ce.mouseY-offset.y);// + 2*(_camera.camPos.y - cameraOffset.y);
 				
 				var angle:Number = direction(_dummy,new Point(dx+player.x,dy+player.y));
 				var timeDelay:Number = (getTimer()-offset.z)/1000;
 				var displacement:Number = getDistance(new Point(0,0),new Point(dx,dy));
-				var movementRange:Number = displacement/300*player.maxSpeed;
-				
-				player.currentSpeed =5;
+				var movementRange:Number = displacement/200*player.currentSpeed;
 				
 				//make sure player doesn't go too fast
 //				if(displacement > player.maxSpeed){
@@ -637,21 +484,11 @@ package
 //				}else{
 //					player.currentSpeed = movementRange;
 //				}
-				//trace(player.maxSpeed);
-				//trace(player.currentSpeed);
 				
-//				var velocity:b2Vec2 = new b2Vec2(Math.cos(angle)*player.currentSpeed,Math.sin(angle)*player.currentSpeed);
-//				trace(velocity.x + " and " + velocity.y);
-//				trace(player.body.GetLinearVelocity().x + player.body.GetLinearVelocity()
-				
+				//if angle is a number 
 				if(angle){
-					//only if velocity changed
-//					trace("distance: " + Box2D.Common.Math.b2Math.Distance(velocity,player.body.GetLinearVelocity()));
-//					if(Box2D.Common.Math.b2Math.Distance(velocity,player.body.GetLinearVelocity())>50){
-//						player.body.SetLinearVelocity(velocity);
-//					}
-					player.x+= Math.cos(angle)*player.currentSpeed;
-					player.y+= Math.sin(angle)*player.currentSpeed;
+					player.x+= Math.cos(angle)*movementRange;
+					player.y+= Math.sin(angle)*movementRange;
 				}
 				
 				player.rotation= angle*180/Math.PI;	
@@ -670,26 +507,11 @@ package
 					projection.visible = true;
 				}
 				
-				
-				
-				dx*=10; dy*=10;
-				
-				if(dx<0)
-					dx = -1*Math.pow(-dx,factor);
-				else
-					dx = 1*Math.pow(dx,factor);
-				
-				if(dy<0)
-					dy = -1*Math.pow(-dy,factor);
-				else
-					dy = 1*Math.pow(dy,factor);
-				
 				if(color!=0x000000)
 					color -= 0x0F0000;
 				
 				if(thickness<10)
 					thickness+=.2;
-				
 				
 				if(!line)
 					line = new Shape();
@@ -700,6 +522,195 @@ package
 				_ce.addChild(line);
 				
 			}
+		}
+		
+		private function diagnosticPrint():void
+		{
+			var p:Point;
+
+			trace("\n\n\n");
+			
+			p = new Point(_ce.mouseX,_ce.mouseY);
+			trace("\nMouse Position: (" + p.x + ", " + p.y + ")");
+			p = _camera.pointToLocal(p);
+			trace("cTL Mouse Position: (" + p.x + ", " + p.y + ")");
+			p = _camera.pointFromLocal(_ce.mouseX,_ce.mouseY);
+			trace("cFL Mouse Position: (" + p.x + ", " + p.y + ")");
+			
+			p = new Point(player.x,player.y);
+			trace("\nPlayer Position: (" + p.x + ", " + p.y + ")");
+			p = _camera.pointToLocal(p);
+			trace("cTL Player Position: (" + p.x + ", " + p.y + ")");
+			p = _camera.pointFromLocal(player.x,player.y);
+			trace("cFL Player Position: (" + p.x + ", " + p.y + ")");
+			
+			p = new Point(_camera.center.x,_camera.center.y);
+			trace("\nCamera Position: (" + p.x + ", " + p.y + ")");
+			p = _camera.pointToLocal(p);
+			trace("cTL Camera Position: (" + p.x + ", " + p.y + ")");
+			p = _camera.pointFromLocal(_camera.center.x,_camera.center.y);
+			trace("cFL Camera Position: (" + p.x + ", " + p.y + ")");
+			
+			//cFL(stage) == ce
+			//cTL(ce) == stage
+			//cTL(stage) == cTL(stage)
+			//cFL(stage) == cCL(stage)
+		}
+		
+		private function updateHUD():void
+		{
+			text.text = "Health: " + player.zen;
+			text2.text = "Count: " + enemyCount;
+			
+		}
+		
+		private function animateProjectiles():void
+		{
+			if(projectileList){
+				for(var m:int = 0; m< projectileList.length;m++){
+					var projectile:Projectile = projectileList[m];
+					
+					//check if proj hit player
+					if(player.x<=projectile.citrusSprite.x && 
+						player.x+player.width>=projectile.citrusSprite.x &&
+						player.y<=projectile.citrusSprite.y && 
+						player.y+player.height>=projectile.citrusSprite.y){
+						player.zen-=15;
+						remove(projectile.citrusSprite);
+						projectileList.splice(m,1);
+						projectile=null;
+					}
+					//animate projectile if it is on screen
+					else if(camera.contains(projectile.citrusSprite.x,projectile.citrusSprite.y)){
+						projectile.citrusSprite.x += projectile.speed*Math.cos(projectile.angle);
+						projectile.citrusSprite.y += projectile.speed*Math.sin(projectile.angle);
+						projectile.citrusSprite.rotation += 20;
+					}
+					//projectile is not on screen, kill it
+					else{
+						remove(projectile.citrusSprite);
+						projectileList.splice(m,1);
+						projectile=null;
+					}
+				}
+			}
+		}
+		
+		private function animateEnemies():void
+		{
+			if(enemyThrowList){
+				
+				//update the count
+				enemyCount = enemyThrowList.length
+				
+				//update enemies logic
+				for(var k:int = 0; k < enemyThrowList.length; k++){
+					var speed:Number = 10;
+					var acceleration:Number = 2;
+					var angularSpeed:Number = 2/180*Math.PI;
+					var sign:Number = 1;
+					if(k%2==0)
+						sign*=-1;
+					var enemy:CitrusSprite = enemyThrowList[k];
+					var enemyPoint:Point = new Point(enemy.x,enemy.y);
+					var dummyPoint:Point = new Point(player.x,player.y);
+					var angleTo:Number = direction(enemyPoint, dummyPoint);
+					var angleFrom:Number = direction(dummyPoint, enemyPoint);
+					var distance:Number = getDistance(dummyPoint,enemyPoint);
+					var movePoint:Point = camera.pointFromLocal(enemy.x,enemy.y);
+					var dummyPointLocal:Point = camera.pointFromLocal(player.x,player.y);
+					var inner:Number = 100;
+					var outer:Number = 500;
+					
+					//if the player is close enough to kill
+					if(player.x-player.width<=enemy.x + enemy.width && 
+						player.x+player.width>=enemy.x - enemy.width &&
+						player.y-player.height<=enemy.y + enemy.height && 
+						player.y+player.height>=enemy.y - enemy.height){
+						
+						remove(enemy);
+						enemyThrowList.splice(k,1);
+						enemy.destroy();
+						enemy=null;
+						continue;
+					}
+					
+					//enemy will always try to face hero
+					//skullbabies are silly though, will sometimes do flips for fun
+					enemy.rotation = 180/Math.PI*Math.tan(angleTo);
+					
+					//enemy is within firing range, will circulate target
+					if(inner <= distance && distance <=outer){
+						angleFrom+= angularSpeed*sign;
+						enemy.x = player.x + distance*Math.cos(angleFrom);
+						enemy.y = player.y + distance*Math.sin(angleFrom);
+						continue;
+					}
+					
+					//enemy must close distance before firing
+					if(distance>outer ){
+						var before:Point = new Point(
+							player.x + distance*Math.cos(angleFrom),
+							player.y + distance*Math.sin(angleFrom));
+						angularSpeed = speed/(distance-outer+speed);
+						angleFrom+= angularSpeed*sign;
+						var after:Point = new Point(
+							player.x + distance*Math.cos(angleFrom),
+							player.y + distance*Math.sin(angleFrom));
+						enemy.x += speed*Math.cos(angleTo) + (after.x - before.x);
+						enemy.y += speed*Math.sin(angleTo) + (after.y - before.y);
+						continue;
+						
+						//hero too close to enemy, enemy must dodge
+					}if(distance<inner){
+						enemy.x -= 2*speed*Math.cos(angleTo);
+						enemy.y -= 2*speed*Math.sin(angleTo);
+						continue;
+					}
+					
+				}
+			}
+			
+		}
+		
+		private function animateAtmosphere():void
+		{
+			if(particleList){
+				for(var j:int = 0; j< particleList.length;j++){
+					var particle:CitrusSprite = particleList[j] as CitrusSprite;
+					if(getDistance(camera.pointFromLocal(player.x,player.y), camera.pointFromLocal(particle.x,particle.y))>atmosphereRange*.75){
+						particle.view.alpha = 0;
+						Tweener.addTween(particle.view, {alpha:Math.random()*.3+.1, time:(Math.random()>.8
+						)?.1:Math.random()*3+3});
+						var respawn:Point = camera.pointFromLocal(Math.random()*atmosphereRange+750*Math.cos(player.rotation), Math.random()*atmosphereRange+750*Math.sin(player.rotation));
+						particle.x = respawn.x;
+						particle.y = respawn.y;
+						
+					}
+					particle.x += speedList[j].x;
+					particle.y += speedList[j].y;
+				}
+			}
+			
+		}
+		
+		private function gameOver():Boolean
+		{
+			if(player.zen<0 && !debug){
+				text.text="DIE!";
+				text.scaleX = 50;
+				text.scaleY = 20;
+				return true;
+			}
+			
+			if(enemyCount==0){
+				text2.text="WIN!";
+				text2.scaleX = 50;
+				text2.scaleY = 20;
+				return true;
+			}
+			
+			return false;
 		}
 		
 		private function min(a:Number, b:Number):Number
@@ -716,45 +727,19 @@ package
 			else 
 				return b;
 		}
-		
-		
-		
-		private function init():void{
-			
-			//_ce.stage.addEventListener(Event.ENTER_FRAME,update);//loop
-		}
-		
-		//dummy shapes, not important
-		private function getRandomShape():Shape{
-			var s:Shape = new Shape();
-			var np:int = (int)(3+Math.random()*9);//random points
-			var ai:Number = Math.PI / (np * .5);//angle increment
-			s.graphics.lineStyle(1+Math.random() * 7);
-			for(var i:int = 0 ; i <= np; i++) {
-				var a:Number = ai*i;
-				var r:Number = 20+Math.random() * 10 - Math.random() * 10;
-				var x:Number = Math.cos(a) * r;
-				var y:Number = Math.sin(a) * r;
-				if(i == 0) s.graphics.moveTo(x,y);
-				s.graphics.lineTo(x,y);
-			}
-			s.x = Math.random() * 1000;
-			s.y = Math.random() * 1000;
-			return s;
-		}
-		
+	
 		private function direction (v1:Point, v2:Point):Number
 		{
-			var dx:Number = v2.x - v1.x;
-			var dy:Number = v2.y - v1.y;
-			return Math.atan2(dy,dx);//*180/Math.PI;
+			var dX:Number = v2.x - v1.x;
+			var dY:Number = v2.y - v1.y;
+			return Math.atan2(dY,dX);//*180/Math.PI;
 		}
 		
 		private function getDistance (v1:Point, v2:Point):Number
 		{
-			var dx:Number = v2.x - v1.x;
-			var dy:Number = v2.y - v1.y;
-			return Math.sqrt(dx*dx+dy*dy);
+			var dX:Number = v2.x - v1.x;
+			var dY:Number = v2.y - v1.y;
+			return Math.sqrt(dX*dX+dY*dY);
 		}
 
 	}
