@@ -2,11 +2,13 @@ package
 {
 	import flash.display.Bitmap;
 	import flash.display.BitmapData;
+	import flash.display.InteractiveObject;
 	import flash.display.Shape;
 	import flash.display.Sprite;
 	import flash.events.Event;
 	import flash.events.MouseEvent;
 	import flash.events.TimerEvent;
+	import flash.events.TransformGestureEvent;
 	import flash.geom.ColorTransform;
 	import flash.geom.Point;
 	import flash.geom.Rectangle;
@@ -14,6 +16,8 @@ package
 	import flash.media.Camera;
 	import flash.media.Sound;
 	import flash.text.TextField;
+	import flash.ui.Multitouch;
+	import flash.ui.MultitouchInputMode;
 	import flash.utils.Timer;
 	import flash.utils.getTimer;
 	import flash.utils.setTimeout;
@@ -108,6 +112,11 @@ package
 		private var cameraOffset:Point;
 		private var los:Number = 200;
 		private var debug:Boolean = true;
+		private var previousAngle:Number;
+		private var previousMovementRange:Number;
+		private var directionCounter:int;
+		private var previousdx:Number;
+		private var previousdy:Number;
 		
 		public function StarlingGameState() {
 			super();
@@ -202,10 +211,13 @@ package
 			_ce.stage.addEventListener(MouseEvent.MOUSE_DOWN, touchStart);
 			_ce.stage.addEventListener(MouseEvent.MOUSE_UP, touchEnd);
 			_ce.stage.addEventListener(Event.ENTER_FRAME, enterFrame, false, 0,true);
+		
 			
 			generateParticles();
 			generateThrowingEnemy();
 		}
+		
+	
 		
 		protected function throwAttack(event:TimerEvent):void
 		{
@@ -438,19 +450,7 @@ package
 			animateAtmosphere();
 			animateEnemies();
 			animateProjectiles();
-	
-			if(cameraOffset && offset){
-			
-				var camPFL_offset:Point = new Point(
-					_camera.camPos.x - cameraOffset.x ,
-					_camera.camPos.y - cameraOffset.y);
-			
-				offset.x;//-= camPFL_offset.x;
-				offset.y;//-= camPFL_offset.y
 				
-			}
-			
-			
 			if(line){
 				line.graphics.clear();
 				if(_ce.contains(line)){
@@ -485,11 +485,31 @@ package
 //					player.currentSpeed = movementRange;
 //				}
 				
-				//if angle is a number 
-				if(angle){
+			
+				var radTolerance:Number = 50*Math.PI/180;
+				var distTolerance:Number = 10;
+				//if angle is a number between +/- PI/3 previousangle
+				if(previousAngle - radTolerance < angle && angle < previousAngle + radTolerance){
 					player.x+= Math.cos(angle)*movementRange;
 					player.y+= Math.sin(angle)*movementRange;
+				}else if(angle){
+					player.x+= Math.cos(angle)*movementRange;
+					player.y+= Math.sin(angle)*movementRange;
+					offset.x += dx;
+					offset.y += dy;
+					previousAngle = angle;
 				}
+				
+				
+				if(previousMovementRange - distTolerance < movementRange 
+					&& movementRange < previousMovementRange + distTolerance){
+					directionCounter++;
+				}else if(movementRange){
+					directionCounter = 0;
+				}
+				
+				previousdx = dx;
+				previousdy = dy;
 				
 				player.rotation= angle*180/Math.PI;	
 				projection.rotation = angle*180/Math.PI;
@@ -517,7 +537,7 @@ package
 					line = new Shape();
 				line.graphics.clear();
 				line.graphics.lineStyle(thickness, color, 1,true,null,"round",null,15);
-				line.graphics.moveTo(original.x, original.y ); 
+				line.graphics.moveTo(offset.x, offset.y ); 
 				line.graphics.lineTo( _ce.mouseX , _ce.mouseY); 
 				_ce.addChild(line);
 				
