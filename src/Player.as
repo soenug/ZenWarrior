@@ -71,6 +71,10 @@ package
 		public  const DASH_STRONG_IMAGE:Image = new Image(Assets.getTexture("DashStrong"));
 		public  const DASH_WEAK_IMAGE:Image = new Image(Assets.getTexture("DashWeak"));
 		
+		public  const STILL_IMAGE_GHOST:Image = new Image(Assets.getTexture("hero_still_ghost"));
+		public  const DASH_STRONG_IMAGE_GHOST:Image = new Image(Assets.getTexture("hero_strong_ghost"));
+		public  const DASH_WEAK_IMAGE_GHOST:Image = new Image(Assets.getTexture("hero_quick_ghost"));
+		
 		
 		public function Player(name:String, params:Object=null)
 		{
@@ -217,10 +221,19 @@ package
 		override protected function createShape():void{
 			
 			var shape:b2PolygonShape = new b2PolygonShape();
-			shape.SetAsOrientedBox(
-				_width*collisionForgiveness,
-				_height*collisionForgiveness,
-				new b2Vec2(.5,.08));
+			var radius:Number = 1;
+			var vertices:Vector.<b2Vec2> = new Vector.<b2Vec2>();
+			vertices.push(new b2Vec2(0,0));
+			for (var i:int = 0; i < 18; i++) {
+				var angle:Number = i/16 * 2*Math.PI;
+				vertices.push(new b2Vec2( radius * Math.cos(angle), radius * Math.sin(angle) ));
+			}
+			shape.SetAsVector(vertices,18);//SetAsOrientedBox(1.6,.25,new b2Vec2(-1,-1));
+			
+//			shape.SetAsOrientedBox(
+//				_width*collisionForgiveness,
+//				_height*collisionForgiveness,
+//				new b2Vec2(.5,.08));
 			_shape = shape;
 			
 //			var sword_shape:b2PolygonShape = new b2PolygonShape();

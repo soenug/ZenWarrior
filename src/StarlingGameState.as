@@ -107,11 +107,11 @@ package
 		public var _box2D:Box2D;
 		private var sword:Sword;
 		private var projection:CitrusSprite;
-		private const DASH_STRONG_TIME:Number = .7;
-		private const DASH_WEAK_TIME:Number = .35;
+		private const DASH_STRONG_TIME:Number = .3;
+		private const DASH_WEAK_TIME:Number = .3;
 		private var cameraOffset:Point;
 		private var los:Number = 200;
-		private var debug:Boolean = true;
+		private var debug:Boolean = false;
 		private var previousAngle:Number;
 		private var previousMovementRange:Number;
 		private var directionCounter:int;
@@ -119,6 +119,8 @@ package
 		private var previousdy:Number;
 		private var dragRange:Number = 200;
 		private var previousDisplacement:Number;
+		private var displacement:Number;
+		private var zenBar:Shape;
 		
 		public function StarlingGameState() {
 			super();
@@ -153,7 +155,7 @@ package
 			
 			 
 			_box2D = new Box2D("box2D");
-			_box2D.visible = true;
+			_box2D.visible = false;
 			add(_box2D);
 			
 			
@@ -176,7 +178,7 @@ package
 			_box2D.world.SetGravity(new b2Vec2(0,0));
 			//player uses STAGE COORDINATES
 			player= new Player("player", {x:100,y:200,maxSpeed:10,minSpeed:1,zenRegen:1/5,zen:100,zenModifier:1,currentSpeed:10});
-			//sword = new Sword("sword", {"player":player});
+			sword = new Sword("sword", {"player":player});
 			
 			add(projection);
 			add(player);
@@ -357,7 +359,7 @@ package
 		
 		private function touchStart(e:MouseEvent):void{
 			player.state = player.MOVE;
-			player.zenModifier = .5;
+			player.zenModifier = .95;
 			mouseDown = true;
 			
 			color = 0xFF0000;
@@ -377,6 +379,10 @@ package
 		
 		private function touchEnd(e:MouseEvent):void{
 			
+//			if(displacement >= dragRange){
+//				player.view = player.DASH_STRONG_IMAGE;;
+//				player.state = player.DASH_STRONG;;
+//			}
 			player.zenModifier = 1;
 			projection.visible = false;
 			
@@ -386,9 +392,9 @@ package
 			var timeDelay:Number = (getTimer()-offset.z)/1000;
 			
 			if(timeDelay>DASH_STRONG_TIME){
-				player.state = player.STILL;
-			}else if(timeDelay<DASH_STRONG_TIME && timeDelay>DASH_WEAK_TIME){
 				player.state = player.DASH_STRONG;
+			}else if(timeDelay<DASH_STRONG_TIME && timeDelay>DASH_WEAK_TIME){
+				player.state = player.STILL;
 			}else if(timeDelay>0 && timeDelay<DASH_WEAK_TIME){
 				player.state = player.DASH_WEAK;
 			}
@@ -396,7 +402,8 @@ package
 			var angle:Number = direction(_dummy,new Point(player.x + dx,player.y + dy));
 			switch(player.state){
 				case player.DASH_WEAK:
-					player.zen-=10;
+					player.zen-=25;
+					player.view = player.DASH_WEAK_IMAGE;
 					Tweener.addTween(player, 
 						{
 							x:player.x + dx*1.35,
@@ -408,12 +415,13 @@ package
 						});	
 					break;
 				case player.DASH_STRONG:
-					player.zen-=15;
+					player.zen-=5;
+					player.view = player.DASH_STRONG_IMAGE;
 					Tweener.addTween(player, 
 						{
-							x:player.x + dx*1.35,
-							y:player.y + dy*1.35,
-							time: timeDelay*2,
+							x:player.x+dx*.05,// + dx*1.35,
+							y:player.y+dx*.05,// + dy*1.35,
+							time: .3,
 							transition:"easeOut",
 							overwrite:true,
 							onComplete: function completed(){player.state=player.STILL;}
@@ -430,6 +438,18 @@ package
 		
 		private function enterFrame(e:*):void{
 		
+			switch(player.state){
+				case player.STILL:
+					player.view = player.STILL_IMAGE;
+					break;
+				case player.DASH_STRONG:
+					player.view = player.DASH_STRONG_IMAGE;
+					break;
+				case player.DASH_WEAK:
+					player.view = player.DASH_WEAK_IMAGE;
+					break;
+			}
+			
 			var target:Point = new Point(
 				player.x+dx*2,
 				player.y+dy*2);
@@ -443,12 +463,12 @@ package
 				_camera.deadZone = new Rectangle(100,100,600,600);
 			}
 //			
+			updateHUD();
 			if(gameOver())
 				return;
 			
 			diagnosticPrint();
 			player.updateZen();
-			updateHUD();
 			animateAtmosphere();
 			animateEnemies();
 			animateProjectiles();
@@ -475,7 +495,7 @@ package
 				
 				var angle:Number = direction(_dummy,new Point(dx+player.x,dy+player.y));
 				var timeDelay:Number = (getTimer()-offset.z)/1000;
-				var displacement:Number = getDistance(new Point(0,0),new Point(dx,dy));
+				displacement = getDistance(new Point(0,0),new Point(dx,dy));
 				displacement = Math.min(displacement, dragRange);
 				//f(x) = ( 2^x- 1)/7  with domain 0 <= x <= 3 and range 0 <= y <=1
 				var modfunc:Number = (Math.pow(2, displacement/dragRange*3)-1)/7 ;
@@ -571,16 +591,18 @@ package
 				projection.y = _dummy.y+dy;
 				
 				if(timeDelay>DASH_STRONG_TIME){
-					projection.view = player.STILL;
+					projection.view = player.STILL_IMAGE_GHOST;;
 					projection.visible = false;
 				}else if(timeDelay>DASH_WEAK_TIME){
-					projection.view = player.DASH_STRONG_IMAGE;
+					projection.view = player.DASH_STRONG_IMAGE_GHOST;
 					projection.visible = true;
 				}else if(timeDelay>0){
-					projection.view = player.DASH_WEAK_IMAGE;
+					projection.view = player.DASH_WEAK_IMAGE_GHOST;
 					projection.visible = true;
 				}
 				
+			}else{
+			//	projection.visible = false;
 			}
 		}
 		
@@ -619,6 +641,26 @@ package
 		
 		private function updateHUD():void
 		{
+			
+			var temp:Point =  camera.pointToLocal(new Point(player.x-40,player.y+80));
+			var barSize:Number = 50;
+			var ratio = barSize/100;
+			
+			if(!zenBar){
+				zenBar = new Shape();
+				_ce.addChild(zenBar);	
+			}
+			zenBar.graphics.clear();
+			zenBar.graphics.lineStyle(8, 0xFFFFFF, 1,true,null,"round",null,15);
+			zenBar.graphics.moveTo(temp.x, temp.y);
+			zenBar.graphics.lineTo(temp.x + barSize,temp.y);
+			zenBar.graphics.lineStyle(6, 0X000000, 1,true,null,"round",null,15);
+			zenBar.graphics.moveTo(temp.x, temp.y);
+			zenBar.graphics.lineTo(temp.x + barSize,temp.y);
+			zenBar.graphics.lineStyle(3, 0xFF00FF, 1,true,null,"round",null,15);
+			zenBar.graphics.moveTo(temp.x, temp.y);
+			zenBar.graphics.lineTo(temp.x +player.zen*ratio ,temp.y);
+
 			text.text = "Health: " + player.zen;
 			text2.text = "Count: " + enemyCount;
 			

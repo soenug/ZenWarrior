@@ -112,15 +112,16 @@ package
 		
 		override protected function createShape():void{
 			
-			var radius:Number = 4;
+			var radius:Number = 2.5;
 			var vertices:Vector.<b2Vec2> = new Vector.<b2Vec2>();
 			vertices.push(new b2Vec2(0,0));
-			for (var i:int = 0; i < 7; i++) {
-				var angle:Number = i / 6.0 * .5* Math.PI;
-				vertices.push(new b2Vec2( radius * Math.cos(angle), radius * Math.sin(angle) ));
+			for (var i:int = 0; i < 6; i++) {
+				var angle:Number = i / 6.0 * .5* Math.PI - Math.PI/4;
+				radius+=.3;
+				vertices.push(new b2Vec2( radius * Math.cos(angle), 1.2*radius * Math.sin(angle) ));
 			}
 			var sword_shape:b2PolygonShape = new b2PolygonShape();
-			sword_shape.SetAsVector(vertices,8);//SetAsOrientedBox(1.6,.25,new b2Vec2(-1,-1));
+			sword_shape.SetAsVector(vertices,7);//SetAsOrientedBox(1.6,.25,new b2Vec2(-1,-1));
 			_shape = sword_shape;
 			
 //			var hand_shape:b2PolygonShape = new b2PolygonShape();
@@ -139,6 +140,7 @@ package
 			_fixtureDef.shape = _shape;
 			_fixtureDef.density = 1;
 			_fixtureDef.friction = 0.6;
+			_fixtureDef.isSensor = true;
 			
 			//_hand_fDef = new b2FixtureDef();
 			//_hand_fDef.shape = _hand_shape;
