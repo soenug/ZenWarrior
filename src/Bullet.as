@@ -12,11 +12,12 @@ package
 	import starling.display.Image;
 	import starling.textures.Texture;
 
-	public class Bullet extends Box2DPhysicsObject
+	public class Bullet extends Actor
 	{
 		
 		private var _speed:Number;
 		private var _angle:Number;
+		private var ATTACK:Number = 0;;
 		
 		public function Bullet(name:String, params:Object=null)
 		{
@@ -43,7 +44,12 @@ package
 			_angle = params.angle;
 			_width = .5;
 			_height = .5;
-		//	_radius = 1;
+			
+			_maxHealth = 1;
+			_currentHealth = _maxHealth;
+
+			_allianceCategory = BDVars.ENEMY_MASK;
+			_allianceMask = BDVars.ENEMY_MASK;
 			
 		}
 		
@@ -117,6 +123,7 @@ package
 		override protected function defineFixture():void
 		{
 			super.defineFixture();
+			_fixtureDef.userData = _fixtureDef.userData = { name:"bullet", vulnerability:1, damage:10, recoil:1000, state:ATTACK };
 			_fixtureDef.filter.categoryBits = BDVars.BULLET_MASK;
 			_fixtureDef.filter.maskBits = BDVars.PLAYER_MASK;
 		}

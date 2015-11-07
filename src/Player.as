@@ -2,7 +2,8 @@ package
 {
 	import flash.display.Sprite;
 	import flash.geom.Point;
-	import citrus.view.spriteview.SpriteArt;
+	import flash.utils.getTimer;
+	
 	import Box2D.Collision.b2Manifold;
 	import Box2D.Collision.Shapes.b2CircleShape;
 	import Box2D.Collision.Shapes.b2PolygonShape;
@@ -19,8 +20,7 @@ package
 	import Box2D.Dynamics.Joints.b2JointDef;
 	import Box2D.Dynamics.Joints.b2RevoluteJoint;
 	import Box2D.Dynamics.Joints.b2RevoluteJointDef;
-	import citrus.view.starlingview.StarlingArt;
-	import starling.filters.*;
+	
 	import citrus.core.CitrusEngine;
 	import citrus.objects.Box2DPhysicsObject;
 	import citrus.objects.platformer.awayphysics.Hero;
@@ -29,19 +29,28 @@ package
 	import citrus.physics.box2d.Box2D;
 	import citrus.physics.box2d.IBox2DPhysicsObject;
 	import citrus.view.ISpriteView;
+	import citrus.view.spriteview.SpriteArt;
 	import citrus.view.spriteview.SpriteView;
 	import citrus.view.starlingview.AnimationSequence;
+	import citrus.view.starlingview.StarlingArt;
 	
 	import starling.display.Image;
+	import starling.filters.ColorMatrixFilter;
 	import starling.textures.Texture;
 	import starling.textures.TextureAtlas;
 
-	public class Player extends Box2DPhysicsObject
+	
+	public class Player extends Actor
 	{
 		
 		//value to offset underlying physics object size 
 		//positive numbers increase forgiveness while
 		//negative numbers decrease forgiveness
+		
+		private var attackYin:Number =1;
+		private var attackYang:Number =1;
+		private var defenseYin:Number =1;
+		private var defenseYang:Number =1;
 		private var collisionForgiveness:Number = .8;
 		
 		private var _swing_fixture:b2Fixture;
@@ -53,22 +62,30 @@ package
 		private var _minSpeed:Number;
 		private var _maxSpeed:Number;
 		private var _currentSpeed:Number;
-		private var _state:Number;
 		private var _zenRegen:Number;
-		private var _zen:Number;
 		private var _zenModifier:Number;
 		
-		public var l:Number = 0;
-		public const IDLE:Number = l++;
-		public const WALK:Number = l++;
-		public const RUN:Number = l++;
-		public const SPRINT:Number = l++;
-		public const DASH:Number = l++;
-		public const SLASH:Number = l++;
-		public const PLAYER:Number = l++;
-		public const PIVOT:Number = l++;
+		//player states
+		public const IDLE:Number = 0;
+		public const WALK:Number = 1;
+		public const RUN:Number = 2;
+		public const SPRINT:Number = 3;
+		public const DASH:Number = 4;
+		public const SLASH:Number = 5;
+		public const PIVOT:Number = 6;
 		
-		public const states:Array.<String> = ["idle","walk","run","sprint","dash","slash","player","rotate"];
+		//player regions
+		public const PRIMARY:Number = 0;
+		public const SWORD_SLASH:Number = 1;
+		public const SWORD_DASH:Number = 2;
+		
+		public const states:Array.<String> = ["idle","walk","run","sprint","dash","slash","pivot"];
+		public const regions:Array.<String>= ["player","slash","dash"];
+		public const regionInformation:Object = {
+			player:	{ vulnerability:1, damage:0 },
+			slash:	{ vulnerability:0, damage:150 },
+			dash:	{ vulnerability:0, damage:100 }
+		};
 		
 //		public const STILL_IMAGE:Image = new Image(Assets.getTexture("DummySprite"));
 //		public  const DASH_STRONG_IMAGE:Image = new Image(Assets.getTexture("DashStrong"));
@@ -85,6 +102,7 @@ package
 		private var starlingart:StarlingArt;
 		private var hurt:Boolean;
 		private var colorFilter:ColorMatrixFilter;
+		private var _previousZen:Number;
 		
 		
 		public function Player(name:String, params:Object=null)
@@ -105,9 +123,25 @@ package
 				60,false);
 			_width = 1;
 			_height = 1;
+			
+			_maxHealth = 100;
+			_currentHealth = _maxHealth;
+			
+			_allianceCategory = BDVars.PLAYER_MASK;
+			_allianceMask = BDVars.PLAYER_MASK;
 		
 		}
 		
+		public function get previousZen():Number
+		{
+			return _previousZen;
+		}
+
+		public function set previousZen(value:Number):void
+		{
+			_previousZen = value;
+		}
+
 		public function get walkspeed():Number
 		{
 			return _walkspeed;
@@ -150,12 +184,12 @@ package
 
 		public function get zen():Number
 		{
-			return _zen;
+			return currentHealth;
 		}
 
 		public function set zen(value:Number):void
 		{
-			_zen = value;
+			currentHealth = value;
 		}
 
 		public function get zenRegen():Number
@@ -166,16 +200,6 @@ package
 		public function set zenRegen(value:Number):void
 		{
 			_zenRegen = value;
-		}
-
-		public function get state():Number
-		{
-			return _state;
-		}
-
-		public function set state(value:Number):void
-		{
-			_state = value;
 		}
 
 		public function get currentSpeed():Number
@@ -213,7 +237,6 @@ package
 			if (!_box2D)
 				throw new Error("Cannot create a Box2DPhysicsObject when a Box2D object has not been added to the state.");
 			
-			//Override these to customize your Box2D initialization. Things must be done in this order.
 			defineBody();
 			createBody();
 			createShape();
@@ -234,17 +257,11 @@ package
 			_bodyDef.fixedRotation = true;
 			_bodyDef.allowSleep = false;
 	
-			
 		}
-		
-//		override protected function createBody():void{
-//			
-//			super.createBody();
-//		}
-		
 		
 		override protected function createShape():void{
 			
+			//create primary fixture
 			var offset:Point = new Point(0,0);
 			var shape:b2PolygonShape = new b2PolygonShape();
 			var radius:Number = 1;
@@ -256,9 +273,9 @@ package
 				vertices.push(new b2Vec2( radius * Math.cos(angle) +  offset.x, radius * Math.sin(angle) +  offset.y));
 			}
 			shape.SetAsVector(vertices,18);
-
 			_shape = shape;
 			
+			//create dash region fixture
 			radius = 1
 			vertices = new Vector.<b2Vec2>();
 			vertices.push(new b2Vec2(0 +  offset.x,0+  offset.y));
@@ -270,7 +287,7 @@ package
 			_swing_shape = new b2PolygonShape();
 			_swing_shape.SetAsVector(vertices,7);
 
-			
+			//create slash region fixture
 			var length:Number = 1.5;
 			var width:Number = .1;
 			_slash_shape = new b2PolygonShape();
@@ -283,50 +300,41 @@ package
 			_fixtureDef.friction = 0;
 			_fixtureDef.restitution = 0;
 			_fixtureDef.density = 1;
+			
 		}
 		
 		override protected function createFixture():void{
 			
 			super.createFixture();
 			
-			
 			//player's body. User data is set to a 
-			//data pair indicating how much damage this
-			//fixture recieves and deals respectively
-			//receives 100% damage and deals 0 damage
-			//_fixtureDef.userData = PLAYER;
-			_fixtureDef.userData= PLAYER;
+			//string indicating this
+			_fixtureDef.userData= { name:"player", vulnerability:1, damage:0, recoil: 0, state:IDLE};
 			_fixtureDef.filter.categoryBits = BDVars.PLAYER_MASK;
 			_fixtureDef.filter.maskBits = BDVars.ENEMY_MASK + BDVars.WALL_MASK + BDVars.BULLET_MASK;
 			_fixture = _body.CreateFixture(_fixtureDef);
 			
-			//swing silhouette receives 0% damage and deals 100 damage
+			//dashing region
+			_fixtureDef.userData = { name:"dash", vulnerability:0, damage:25, recoil: 0, state:DASH};
 			_fixtureDef.shape = _swing_shape;
-			_fixtureDef.userData = DASH;
 			_fixtureDef.filter.categoryBits = BDVars.SWORD_MASK;
 			_fixtureDef.filter.maskBits = BDVars.ENEMY_MASK;
 			_swing_fixture = body.CreateFixture(_fixtureDef);
 			
-			//slash silhouette receives 0% damage and deals 150 damage
+			//slashing region
+			_fixtureDef.userData = { name:"slash", vulnerability:0, damage:100, recoil: 0, state:SLASH};
 			_fixtureDef.shape = _slash_shape;
-			_fixtureDef.userData = SLASH;
 			_fixtureDef.filter.categoryBits = BDVars.SWORD_MASK;
 			_fixtureDef.filter.maskBits = BDVars.ENEMY_MASK;
 			_slash_fixture = body.CreateFixture(_fixtureDef);
 			
 		}
-		
-		//override protected function defineJoint():void{}
-		//override protected function createJoint():void{}
+
 		override public function handleBeginContact(contact:b2Contact):void{}
 		override public function handleEndContact(contact:b2Contact):void{}
 		override public function handlePostSolve(contact:b2Contact, impulse:b2ContactImpulse):void{}
 		override public function handlePreSolve(contact:b2Contact, oldManifold:b2Manifold):void{}
-		
-		public function attack(type:String):void
-		{
-			
-		}
+	
 		
 		public function updateAlpha():void{
 			
@@ -344,7 +352,7 @@ package
 						//colorFilter.reset();
 					}
 				}
-				starlingart.alpha = zen/100;
+				//starlingart.alpha = currentHealth/100;
 			}else{
 				
 				starlingart= (_ce.state.view.getArt(this) as StarlingArt);
@@ -353,9 +361,9 @@ package
 		
 		public function updateZen():void
 		{
-			zen+=zenRegen*zenModifier;
-			if(zen>100)
-				zen=100;
+			currentHealth+=zenRegen*zenModifier;
+			if(currentHealth>maxHealth)
+				currentHealth=maxHealth;
 		}
 		
 		public function damage():void{
@@ -394,6 +402,10 @@ package
 			
 			//update previous state
 			_lastState = _state;
+		}
+		
+		public function getRegionInfo(type:Number):Object{
+			return regionInformation[type];
 		}
 	}
 	

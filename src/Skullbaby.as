@@ -1,4 +1,4 @@
-package enemies
+package 
 {
 	import flash.events.Event;
 	
@@ -34,6 +34,7 @@ package enemies
 	
 	public class Skullbaby extends Enemy
 	{
+		private const ATTACK:Number = 0;
 		
 		public function Skullbaby(name:String, params:Object=null)
 		{
@@ -41,7 +42,8 @@ package enemies
 			_box2D = _ce.state.getFirstObjectByType(Box2D) as Box2D;
 			
 			super(name, params);
-			health = 100;
+			_maxHealth = 100;
+			_currentHealth = _maxHealth;
 			_view = Assets.getAtlas().getTexture(Assets.ENEMY_SKULLBABY);
 			_width = 1;
 			_height = 1;
@@ -107,7 +109,6 @@ package enemies
 			_fixtureDef.shape = _shape;
 			_fixtureDef.density = 1;
 			_fixtureDef.friction = 0.6;
-			//_fixtureDef.isSensor = true;
 			
 		}
 		
@@ -118,7 +119,7 @@ package enemies
 			//data pair indicating how much damage this
 			//fixture recieves and deals respectively
 			//receives 100% damage and deals 0 damage
-			_fixtureDef.userData = new Point(1,0);
+			_fixtureDef.userData = { name:"skullbaby", vulnerability:1, damage:0, recoil:0, state:ATTACK};
 			_fixture = _body.CreateFixture(_fixtureDef);
 			
 		}

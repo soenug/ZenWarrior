@@ -50,7 +50,6 @@ package
 	import citrus.view.starlingview.StarlingArt;
 	import citrus.view.starlingview.StarlingCamera;
 	
-	import enemies.Skullbaby;
 	
 	import starling.display.Image;
 	import starling.display.MovieClip;
@@ -110,7 +109,6 @@ package
 		private var body:b2Body;
 		private var sp:CitrusSprite;
 		public var _box2D:Box2D;
-		private var sword:Sword;
 		private var projection:CitrusSprite;
 		private const DASH_WEAK_TIME:Number = .36;
 		private const DASH_STRONG_TIME:Number = DASH_WEAK_TIME;
@@ -183,7 +181,6 @@ package
 
 			//player uses STAGE COORDINATES
 			player= new Player("player", {x:100,y:200,maxSpeed:10,minSpeed:1,zenRegen:1/5,zen:100,zenModifier:1,currentSpeed:10});
-			sword = new Sword("sword", {"player":player});
 			
 			add(projection);
 			add(player);
@@ -227,18 +224,6 @@ package
 			
 			generateParticles();
 			generateThrowingEnemy();
-			
-//			var playerGraphic:SpriteArt = view.getArt(player) as SpriteArt;
-			// _heroGraphic is the container of the art. It will loads and display the art. Most often you will work with this.
-			
-			//trace((view.getArt(player) as SpriteArt).content); // it will trace null, because your swf isn't loaded at this time.
-			
-			// If your art is an external file you have to be sure it is loaded:
-//			playerGraphic.loader.contentLoaderInfo.addEventListener(Event.COMPLETE, handleHeroLoaded);
-//			
-//			while(!view.getArt(this));
-//			
-//			(_ce.state.view.getArt(this) as SpriteArt).alpha = .1;
 		}
 		
 		private function onLoad(e:Event):void {
@@ -395,7 +380,7 @@ package
 			var angle:Number = direction(_dummy,new Point(player.x + dx,player.y + dy));
 			switch(player.state){
 				case player.DASH:
-					player.zen-=25;
+					player.currentHealth-=25;
 					player.damage();
 					missingHealth+=25;
 //					player.view = player.DASH_WEAK_IMAGE;
@@ -600,7 +585,7 @@ package
 				}
 				
 			}else{
-			//	projection.visible = false;
+			
 			}
 		}
 		
@@ -642,38 +627,21 @@ package
 			
 			var temp:Point =  camera.pointToLocal(new Point(player.x,player.y - 50));
 			var barSize:Number = 50;
-			var ratio = barSize/100;
+			var ratio:Number = barSize/player.maxHealth;
 			
 			if(!zenBar){
 				zenBar = new Shape();
 				_ce.addChild(zenBar);	
 			}
 			zenBar.graphics.clear();
-//			zenBar.graphics.lineStyle(9, 0x000000, 1,true,null,"round",null,15);
-//			zenBar.graphics.moveTo(temp.x, temp.y);
-//			zenBar.graphics.lineTo(temp.x + barSize,temp.y);
-//			
-//			zenBar.graphics.lineStyle(6, 0xFFFFFF, 1,true,null,"round",null,15);
-//			zenBar.graphics.moveTo(temp.x, temp.y);
-//			zenBar.graphics.lineTo(temp.x + (player.zen + missingHealth) * ratio,temp.y);
 			
 			zenBar.graphics.lineStyle(3, 0xFFFFFF, 1,true,null,"square",null,15);
 			zenBar.graphics.moveTo(temp.x + barSize/2,temp.y);
 			zenBar.graphics.lineTo(temp.x - barSize/2,temp.y);
 			
 			zenBar.graphics.lineStyle(3, 0xFF00FF, 1,true,null,"square",null,15);
-			zenBar.graphics.moveTo(temp.x + (player.zen*ratio)/2,temp.y);
-			zenBar.graphics.lineTo(temp.x - (player.zen*ratio)/2,temp.y);
-
-			if(getTimer()%10==0)
-				missingHealth = 0;
-			else{
-				missingHealth -= player.zenModifier*player.zenRegen;
-			}
-		
-			
-			text.text = "Health: " + player.zen;
-			text2.text = "Count: " + enemyCount;
+			zenBar.graphics.moveTo(temp.x + (player.currentHealth*ratio)/2,temp.y);
+			zenBar.graphics.lineTo(temp.x - (player.currentHealth*ratio)/2,temp.y);
 			
 		}
 		
@@ -681,16 +649,17 @@ package
 		{
 			if(projectileList){
 				for(var m:int = 0; m< projectileList.length;m++){
-//					var bullet:Bullet = projectileList[m];
+					var bullet:Bullet = projectileList[m];
 //					//animate projectile if it is on screen
 //					if(camera.contains(bullet.x,bullet.y)){
 //
 //					}
-//					//projectile is not on screen, kill it
-//					else{
-//					//	bullet.kill = true;
-//					//	projectileList.splice(m,1);
-//					}
+//					//kill if dead
+					if(!(bullet.currentHealth > 0)){
+						bullet.kill = true;
+//						enemyThrowList.splice(m,1);
+//						continue;
+					}
 				}
 			}
 		}
@@ -722,7 +691,7 @@ package
 					var outer:Number = 500;
 				
 					//kill if dead
-					if(!(enemy.health > 0)){
+					if(!(enemy.currentHealth > 0)){
 						enemy.kill = true;
 						enemyThrowList.splice(k,1);
 						continue;
@@ -817,8 +786,8 @@ package
 		
 		private function gameOver():Boolean
 		{
-			if(player.zen<0 && !debug){
-				player.zen = -1;
+			if(player.currentHealth<0 && !debug){
+				player.currentHealth = -1;
 				missingHealth = 100;
 				text.text="DIE!";
 				text.scaleX = 50;

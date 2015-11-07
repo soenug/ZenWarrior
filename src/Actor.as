@@ -1,0 +1,160 @@
+package
+{
+	import Box2D.Dynamics.b2Fixture;
+	
+	import citrus.objects.Box2DPhysicsObject;
+
+	public class Actor extends Box2DPhysicsObject
+	{
+		protected var _state:int = 0;
+		protected var _currentHealth:int;
+		protected var _maxHealth:int;
+		protected var _attack:int = 0;			//modifiers between -1 and 1
+		protected var _defense:int = 0;			//increase or decrease value by %100
+		protected var _active:b2Fixture;
+		protected var _allianceCategory:uint = BDVars.NONE_MASK;		//the category of this actor
+		protected var _allianceMask:uint = BDVars.NONE_MASK;			//categories this actor will not attack
+		
+		public function Actor(name:String, params:Object=null)
+		{
+			super(name, params);
+			_maxHealth = params.maxHealth;
+			_currentHealth = _maxHealth;
+		}
+		
+		public function get currentHealth():int
+		{
+			return _currentHealth;
+		}
+
+		public function set currentHealth(value:int):void
+		{
+			_currentHealth = value;
+		}
+
+		public function get state():int
+		{
+			return _state;
+		}
+
+		public function set state(value:int):void
+		{
+			_state = value;
+		}
+
+		public function get allianceCategory():uint
+		{
+			return _allianceCategory;
+		}
+
+		public function set allianceCategory(value:uint):void
+		{
+			_allianceCategory = value;
+		}
+
+		public function get allianceMask():uint
+		{
+			return _allianceMask;
+		}
+
+		public function set allianceMask(value:uint):void
+		{
+			_allianceMask = value;
+		}
+
+		public function get active():b2Fixture
+		{
+			return _active;
+		}
+
+		public function set active(value:b2Fixture):void
+		{
+			_active = value;
+		}
+
+		public function get attack():int
+		{
+			return _attack;
+		}
+
+		public function set defense(value:int):void
+		{
+			_defense = value;
+		}
+
+		public function get defense():int
+		{
+			return _defense;
+		}
+		
+		public function set attack(value:int):void
+		{
+			_attack = value;
+		}
+	
+		public function get maxHealth():int
+		{
+			return _maxHealth;
+		}
+
+		public function set maxHealth(value:int):void
+		{
+			_maxHealth = value;
+		}
+
+		public function get health():int
+		{
+			return _currentHealth;
+		}
+		
+		public function set health(value:int):void
+		{
+			_currentHealth = value;
+		}
+		
+		public static function mixActors(a1:Actor, a2:Actor):void{
+			
+			if(!a1)
+				return;
+			if(!a2)
+				return;
+			
+			var s1:Object = a1.active.GetUserData();
+			var s2:Object = a2.active.GetUserData();
+			
+			if(!s1)
+				return;
+			if(!s2)
+				return;
+			
+			var temp:Number;
+			
+			//if a2 is not allies with a1, deal damage
+			if(a2.allianceMask != a1.allianceCategory){
+				//check if hit should register based on states
+				if(a2.state==s2.state){
+					temp =  (s1.vulnerability*(1+a1.defense))*(s2.damage*(1+a2.attack));	//settle damage to a1
+					trace(s2.name + " deals " + temp + " damage to " + s1.name);
+					a1.health -= temp;
+					
+					temp = (s2.vulnerability*(1+a2.defense))*(s2.recoil*(1+a2.attack));	//apply recoil to a2
+					a2.health -= temp;
+					trace(s2.name + " suffers " + temp + " in recoil!");
+				}
+			}
+			
+			//if a1 is not allies with a2, deal damage
+			if(a1.allianceMask != a2.allianceCategory)
+				//check if hit should register based on states
+				if(a1.state==s1.state){
+					temp = (s2.vulnerability*(1+a2.defense))*(s1.damage*(1+a1.attack));	//settle damage to a2
+					a2.health -= temp;
+					trace(s1.name + " deals " + temp + " damage to " + s2.name);
+					
+					temp =(s1.vulnerability*(1+a1.defense))*(s1.recoil*(1+a1.attack));	//apply recoil to a1
+					a1.health -= temp;
+					trace("" + s1.name + " suffers " + temp + " in recoil!" );
+				}
+		}
+	}
+}
