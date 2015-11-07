@@ -522,7 +522,7 @@ package
 				}
 				if(movementRange>player.maxSpeed/2){
 					
-				}
+				}//83e7fbc6
 				lastTime = getTimer();
 				lastX = _ce.mouseX;
 				lastY = _ce.mouseY;
