@@ -117,6 +117,7 @@ package
 		private var directionCounter:int;
 		private var previousdx:Number;
 		private var previousdy:Number;
+		private var dragRange:Number = 200;
 		
 		public function StarlingGameState() {
 			super();
@@ -474,7 +475,18 @@ package
 				var angle:Number = direction(_dummy,new Point(dx+player.x,dy+player.y));
 				var timeDelay:Number = (getTimer()-offset.z)/1000;
 				var displacement:Number = getDistance(new Point(0,0),new Point(dx,dy));
-				var movementRange:Number = displacement/200*player.currentSpeed;
+				displacement = Math.min(displacement, dragRange);
+				//f(x) = ( 2^x- 1)/7  with domain 0 <= x <= 3 and range 0 <= y <=1
+				var modfunc:Number = (Math.pow(2, displacement/dragRange*3)-1)/7 ;
+				//f(x)*max + min
+				var movementRange:Number = modfunc * player.maxSpeed + player.minSpeed;
+				//trace( movementRange);
+		
+				//move if the player is trying to move
+				if(displacement > 20){
+					player.x+= Math.cos(angle)*movementRange;
+					player.y+= Math.sin(angle)*movementRange;
+				}
 				
 				//make sure player doesn't go too fast
 //				if(displacement > player.maxSpeed){
@@ -538,7 +550,9 @@ package
 				line.graphics.clear();
 				line.graphics.lineStyle(thickness, color, 1,true,null,"round",null,15);
 				line.graphics.moveTo(offset.x, offset.y ); 
-				line.graphics.lineTo( _ce.mouseX , _ce.mouseY); 
+				line.graphics.lineTo(offset.x+ displacement*Math.cos(angle) , offset.y + displacement*Math.sin(angle)); 
+				line.graphics.drawCircle(offset.x,offset.y,displacement+displacement*modfunc);
+				line.graphics.drawCircle(offset.x,offset.y,displacement-displacement*modfunc);
 				_ce.addChild(line);
 				
 			}
