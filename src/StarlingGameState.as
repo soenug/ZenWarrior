@@ -21,6 +21,7 @@ package
 	import flash.utils.Timer;
 	import flash.utils.getTimer;
 	import flash.utils.setTimeout;
+	import citrus.view.starlingview.StarlingArt;
 	
 	import Box2D.Collision.Shapes.b2PolygonShape;
 	import Box2D.Common.Math.b2Mat22;
@@ -217,6 +218,8 @@ package
 				line = new Shape();
 				_ce.addChild(line);
 			}
+			
+			StarlingArt.setLoopAnimations(["mc_run","mc_rotate"]);
 			
 			generateParticles();
 			generateThrowingEnemy();
@@ -484,10 +487,11 @@ package
 				//trace( movementRange);
 		
 				
-				
 				//move if the player is trying to move
 				if(displacement < 50){
 					displacement = 50;
+					if(Math.abs(angle*180/Math.PI - player.rotation) < 5) 
+					player.state = player.ROTATE;
 				}else if(
 					previousDisplacement-previousDisplacement+30
 						> displacement || displacement > 
@@ -498,6 +502,7 @@ package
 				}else if(displacement <= dragRange){
 					player.x+= Math.cos(angle)*movementRange;
 					player.y+= Math.sin(angle)*movementRange;
+					player.state = player.MOVE;
 				}
 				
 				if(!previousDisplacement){

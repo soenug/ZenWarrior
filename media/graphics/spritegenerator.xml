@@ -1,0 +1,107 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="spritegenerator.png">
+	<!-- Created with Adobe Flash Professional version 15.0.1.179 -->
+	<!-- http://www.adobe.com/products/flash.html -->
+	<SubTexture name="mc_dash0000" x="0" y="0" width="256" height="256" pivotX="128" pivotY="128"/>
+	<SubTexture name="mc_ghost_dash0000" x="256" y="0" width="256" height="256" pivotX="128" pivotY="128"/>
+	<SubTexture name="mc_idle0000" x="512" y="0" width="256" height="256" pivotX="128" pivotY="128"/>
+	<SubTexture name="mc_rotate0000" x="768" y="0" width="256" height="256" pivotX="128" pivotY="128"/>
+	<SubTexture name="mc_rotate0001" x="768" y="0" width="256" height="256"/>
+	<SubTexture name="mc_rotate0002" x="768" y="0" width="256" height="256"/>
+	<SubTexture name="mc_rotate0003" x="768" y="0" width="256" height="256"/>
+	<SubTexture name="mc_rotate0004" x="768" y="0" width="256" height="256"/>
+	<SubTexture name="mc_rotate0005" x="768" y="0" width="256" height="256"/>
+	<SubTexture name="mc_rotate0006" x="768" y="0" width="256" height="256"/>
+	<SubTexture name="mc_rotate0007" x="768" y="0" width="256" height="256"/>
+	<SubTexture name="mc_rotate0008" x="768" y="0" width="256" height="256"/>
+	<SubTexture name="mc_rotate0009" x="768" y="0" width="256" height="256"/>
+	<SubTexture name="mc_rotate0010" x="0" y="256" width="256" height="256"/>
+	<SubTexture name="mc_rotate0011" x="0" y="256" width="256" height="256"/>
+	<SubTexture name="mc_rotate0012" x="0" y="256" width="256" height="256"/>
+	<SubTexture name="mc_rotate0013" x="0" y="256" width="256" height="256"/>
+	<SubTexture name="mc_rotate0014" x="0" y="256" width="256" height="256"/>
+	<SubTexture name="mc_rotate0015" x="0" y="256" width="256" height="256"/>
+	<SubTexture name="mc_rotate0016" x="0" y="256" width="256" height="256"/>
+	<SubTexture name="mc_rotate0017" x="0" y="256" width="256" height="256"/>
+	<SubTexture name="mc_rotate0018" x="0" y="256" width="256" height="256"/>
+	<SubTexture name="mc_rotate0019" x="0" y="256" width="256" height="256"/>
+	<SubTexture name="mc_rotate0020" x="256" y="256" width="256" height="256"/>
+	<SubTexture name="mc_rotate0021" x="256" y="256" width="256" height="256"/>
+	<SubTexture name="mc_rotate0022" x="256" y="256" width="256" height="256"/>
+	<SubTexture name="mc_rotate0023" x="256" y="256" width="256" height="256"/>
+	<SubTexture name="mc_rotate0024" x="256" y="256" width="256" height="256"/>
+	<SubTexture name="mc_rotate0025" x="256" y="256" width="256" height="256"/>
+	<SubTexture name="mc_rotate0026" x="256" y="256" width="256" height="256"/>
+	<SubTexture name="mc_rotate0027" x="256" y="256" width="256" height="256"/>
+	<SubTexture name="mc_rotate0028" x="256" y="256" width="256" height="256"/>
+	<SubTexture name="mc_rotate0029" x="256" y="256" width="256" height="256"/>
+	<SubTexture name="mc_rotate0030" x="512" y="0" width="256" height="256"/>
+	<SubTexture name="mc_rotate0031" x="512" y="0" width="256" height="256"/>
+	<SubTexture name="mc_rotate0032" x="512" y="0" width="256" height="256"/>
+	<SubTexture name="mc_rotate0033" x="512" y="0" width="256" height="256"/>
+	<SubTexture name="mc_rotate0034" x="512" y="0" width="256" height="256"/>
+	<SubTexture name="mc_rotate0035" x="512" y="0" width="256" height="256"/>
+	<SubTexture name="mc_rotate0036" x="512" y="0" width="256" height="256"/>
+	<SubTexture name="mc_rotate0037" x="512" y="0" width="256" height="256"/>
+	<SubTexture name="mc_rotate0038" x="512" y="0" width="256" height="256"/>
+	<SubTexture name="mc_run0000" x="512" y="256" width="256" height="256" pivotX="128" pivotY="128"/>
+	<SubTexture name="mc_run0001" x="512" y="256" width="256" height="256"/>
+	<SubTexture name="mc_run0002" x="512" y="256" width="256" height="256"/>
+	<SubTexture name="mc_run0003" x="512" y="256" width="256" height="256"/>
+	<SubTexture name="mc_run0004" x="512" y="256" width="256" height="256"/>
+	<SubTexture name="mc_run0005" x="512" y="256" width="256" height="256"/>
+	<SubTexture name="mc_run0006" x="512" y="256" width="256" height="256"/>
+	<SubTexture name="mc_run0007" x="768" y="256" width="256" height="256"/>
+	<SubTexture name="mc_run0008" x="768" y="256" width="256" height="256"/>
+	<SubTexture name="mc_run0009" x="768" y="256" width="256" height="256"/>
+	<SubTexture name="mc_run0010" x="768" y="256" width="256" height="256"/>
+	<SubTexture name="mc_run0011" x="768" y="256" width="256" height="256"/>
+	<SubTexture name="mc_run0012" x="768" y="256" width="256" height="256"/>
+	<SubTexture name="mc_run0013" x="768" y="256" width="256" height="256"/>
+	<SubTexture name="mc_run0014" x="0" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0015" x="0" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0016" x="0" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0017" x="0" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0018" x="0" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0019" x="0" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0020" x="0" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0021" x="0" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0022" x="256" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0023" x="256" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0024" x="256" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0025" x="256" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0026" x="256" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0027" x="256" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0028" x="256" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0029" x="512" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0030" x="512" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0031" x="512" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0032" x="512" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0033" x="512" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0034" x="512" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0035" x="512" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0036" x="256" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0037" x="256" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0038" x="256" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0039" x="256" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0040" x="256" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0041" x="256" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0042" x="256" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0043" x="0" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0044" x="0" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0045" x="0" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0046" x="0" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0047" x="0" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0048" x="0" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0049" x="0" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0050" x="0" y="512" width="256" height="256"/>
+	<SubTexture name="mc_run0051" x="768" y="256" width="256" height="256"/>
+	<SubTexture name="mc_run0052" x="768" y="256" width="256" height="256"/>
+	<SubTexture name="mc_run0053" x="768" y="256" width="256" height="256"/>
+	<SubTexture name="mc_run0054" x="768" y="256" width="256" height="256"/>
+	<SubTexture name="mc_run0055" x="768" y="256" width="256" height="256"/>
+	<SubTexture name="mc_run0056" x="768" y="256" width="256" height="256"/>
+	<SubTexture name="mc_run0057" x="768" y="256" width="256" height="256"/>
+	<SubTexture name="mc_run0058" x="768" y="256" width="256" height="256"/>
+	<SubTexture name="mc_slash0000" x="768" y="512" width="256" height="256" pivotX="128" pivotY="128"/>
+</TextureAtlas>

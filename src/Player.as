@@ -1,5 +1,6 @@
 package
 {
+	import flash.display.Sprite;
 	import flash.geom.Point;
 	
 	import Box2D.Collision.b2Manifold;
@@ -21,13 +22,17 @@ package
 	
 	import citrus.core.CitrusEngine;
 	import citrus.objects.Box2DPhysicsObject;
+	import citrus.objects.platformer.awayphysics.Hero;
 	import citrus.physics.PhysicsCollisionCategories;
 	import citrus.physics.box2d;
 	import citrus.physics.box2d.Box2D;
 	import citrus.physics.box2d.IBox2DPhysicsObject;
 	import citrus.view.ISpriteView;
+	import citrus.view.starlingview.AnimationSequence;
 	
 	import starling.display.Image;
+	import starling.textures.Texture;
+	import starling.textures.TextureAtlas;
 
 	public class Player extends Box2DPhysicsObject
 	{
@@ -57,6 +62,7 @@ package
 		public const DASH_WEAK:Number = l++;
 		public const DASH_STRONG:Number = l++;
 		public const PLAYER:Number = l++;
+		public const ROTATE:Number = l++;
 		
 		public const STILL_IMAGE:Image = new Image(Assets.getTexture("DummySprite"));
 		public  const DASH_STRONG_IMAGE:Image = new Image(Assets.getTexture("DashStrong"));
@@ -67,14 +73,19 @@ package
 		public  const DASH_WEAK_IMAGE_GHOST:Image = new Image(Assets.getTexture("hero_quick_ghost"));
 		
 		
+		
 		public function Player(name:String, params:Object=null)
 		{
 			_ce = CitrusEngine.getInstance();
 			_box2D = _ce.state.getFirstObjectByType(Box2D) as Box2D;
 			
+			var ta:TextureAtlas = Assets.getAtlas();
+			var heroSequence:AnimationSequence = new AnimationSequence(ta, ["mc_idle","mc_run","mc_rotate","mc_ghost_dash","mc_dash","mc_slash"],"mc_idle",60,false);
+			
+			
 			super(name, params);
 //			_maxSpeed = params.speed;
-			_view = STILL_IMAGE;
+			_view = heroSequence;
 			_width = 1;
 			_height = 1;
 		
@@ -119,14 +130,20 @@ package
 		{
 			_state = value;
 			switch(_state){
+				case ROTATE:
+					animation = "mc_rotate";
+					break;
+				case MOVE:
+					animation = "mc_run";
+					break;
 				case STILL:
-					_view = STILL_IMAGE;
+					animation = "mc_idle";
 					break;
 				case DASH_WEAK:
-					_view = DASH_WEAK_IMAGE;
+					animation = "mc_dash";
 					break;
 				case DASH_STRONG:
-					_view = DASH_STRONG_IMAGE;
+					animation = "mc_slash";
 					break;
 			}
 		}

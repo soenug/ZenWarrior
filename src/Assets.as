@@ -1,12 +1,20 @@
 package
 {
-	import flash.utils.Dictionary;
-	import starling.textures.Texture;
 	import flash.display.Bitmap;
 	import flash.media.Sound;
+	import flash.utils.Dictionary;
+	
+	import starling.textures.Texture;
+	import starling.textures.TextureAtlas;
 
 	public class Assets
 	{
+		[Embed(source="../media/graphics/spritegenerator.png")]
+		public static const SpriteGeneratorImage:Class;
+		
+		[Embed(source="../media/graphics/spritegenerator.xml", mimeType="application/octet-stream")]
+		public static const SpriteGeneratorXML:Class;
+		
 		[Embed(source="../media/graphics/hero_still.png")]
 		public static const DummySprite:Class;
 		
@@ -33,6 +41,7 @@ package
 		public static const MonsterSprite:Class;
 
 		private static var gameTextures:Dictionary = new Dictionary();
+		private static var gameTextureAtlas:TextureAtlas;
 		private static var gameSounds:Dictionary = new Dictionary();
 		
 		public static function getTexture(name:String):Texture{
@@ -41,6 +50,15 @@ package
 				gameTextures[name] = Texture.fromBitmap(bitmap);
 			}
 			return gameTextures[name];
+		}
+		
+		public static function getAtlas():TextureAtlas{
+			if(gameTextureAtlas == null){
+				var texture:Texture = getTexture("SpriteGeneratorImage");
+				var xml:XML = XML(new SpriteGeneratorXML());
+				gameTextureAtlas = new TextureAtlas(texture,xml);
+			}
+			return gameTextureAtlas;
 		}
 	}
 	
