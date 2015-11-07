@@ -48,6 +48,7 @@ package
 			var player:Player;
 			var playerbox:b2Fixture;
 			var enemy:Enemy;
+			var bullet:Bullet;
 			var enemybox:b2Fixture;
 			var damage:Number=0;
 			//			trace("oh boy I feel something happening");
@@ -64,6 +65,20 @@ package
 			}else if(dataB is Player){
 				player = dataB as Player;
 				playerbox = fixtureB;
+			}
+			
+			if(dataA is Bullet && dataB is Player){
+				player = dataB as Player;
+				player.zen-=15;
+				player.damage();
+				bullet = dataA as Bullet;
+				bullet.kill = true;
+			}else if(dataB is Player && dataA is Bullet){
+				player = dataA as Player;
+				player.zen-=15;
+				player.damage();
+				bullet = dataB as Bullet;
+				bullet.kill = true;
 			}
 			
 			//get enemy

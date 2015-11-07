@@ -2,7 +2,7 @@ package
 {
 	import flash.display.Sprite;
 	import flash.geom.Point;
-	
+	import citrus.view.spriteview.SpriteArt;
 	import Box2D.Collision.b2Manifold;
 	import Box2D.Collision.Shapes.b2CircleShape;
 	import Box2D.Collision.Shapes.b2PolygonShape;
@@ -19,7 +19,8 @@ package
 	import Box2D.Dynamics.Joints.b2JointDef;
 	import Box2D.Dynamics.Joints.b2RevoluteJoint;
 	import Box2D.Dynamics.Joints.b2RevoluteJointDef;
-	
+	import citrus.view.starlingview.StarlingArt;
+	import starling.filters.*;
 	import citrus.core.CitrusEngine;
 	import citrus.objects.Box2DPhysicsObject;
 	import citrus.objects.platformer.awayphysics.Hero;
@@ -28,6 +29,7 @@ package
 	import citrus.physics.box2d.Box2D;
 	import citrus.physics.box2d.IBox2DPhysicsObject;
 	import citrus.view.ISpriteView;
+	import citrus.view.spriteview.SpriteView;
 	import citrus.view.starlingview.AnimationSequence;
 	
 	import starling.display.Image;
@@ -80,6 +82,9 @@ package
 		private var _runspeed:Number;
 		private var _sprintspeed:Number;
 		private var _lastState:Number;
+		private var starlingart:StarlingArt;
+		private var hurt:Boolean;
+		private var colorFilter:ColorMatrixFilter;
 		
 		
 		public function Player(name:String, params:Object=null)
@@ -223,6 +228,7 @@ package
 			_bodyDef.type = b2Body.b2_dynamicBody;
 			_bodyDef.position = new b2Vec2(_x, _y);
 			_bodyDef.angle = _rotation;
+			_bodyDef.linearDamping = .1;
 			_bodyDef.fixedRotation = true;
 			_bodyDef.allowSleep = false;
 	
@@ -320,11 +326,35 @@ package
 			
 		}
 		
+		public function updateAlpha():void{
+			
+			if(starlingart){
+				if(!colorFilter){
+					starlingart.filter = colorFilter = new ColorMatrixFilter();
+				}else{
+					if(hurt){
+						colorFilter.adjustBrightness(1);
+						hurt = false;
+					}else{
+						colorFilter.reset();
+					}
+				}
+				starlingart.alpha = zen/100;
+			}else{
+				
+				starlingart= (_ce.state.view.getArt(this) as StarlingArt);
+			}
+		}
+		
 		public function updateZen():void
 		{
 			zen+=zenRegen*zenModifier;
 			if(zen>100)
 				zen=100;
+		}
+		
+		public function damage():void{
+			hurt = true;
 		}
 		
 		public function updateState():void

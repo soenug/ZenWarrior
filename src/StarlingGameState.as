@@ -46,6 +46,7 @@ package
 	import citrus.sounds.CitrusSound;
 	import citrus.sounds.CitrusSoundInstance;
 	import citrus.view.ACitrusCamera;
+	import citrus.view.spriteview.SpriteArt;
 	import citrus.view.starlingview.StarlingArt;
 	import citrus.view.starlingview.StarlingCamera;
 	
@@ -98,7 +99,7 @@ package
 		private var atmosphereRange:Number = 700;
 		private var enemyThrowList:Vector.<Skullbaby>;
 		private var timer:Timer;
-		private var projectileList:Vector.<Projectile>;
+		private var projectileList:Vector.<Bullet>;
 		private var health:Number;
 		private var text:TextField ;
 		private var healthbar:flash.display.Sprite;
@@ -128,6 +129,7 @@ package
 		private var missingHealth:Number = 0;
 		private var lastState:Number;
 		private var lastAngle:Number;
+		private var updatePlayerAlpha:Boolean;
 		
 		public function StarlingGameState() {
 			super();
@@ -136,6 +138,7 @@ package
 		override public function initialize():void {
 		
 			super.initialize();
+			view.loadManager.onLoadComplete.add(onLoad);
 			health = 100;
 			
 			// load assets, then draw screen
@@ -225,6 +228,23 @@ package
 			
 			generateParticles();
 			generateThrowingEnemy();
+			
+//			var playerGraphic:SpriteArt = view.getArt(player) as SpriteArt;
+			// _heroGraphic is the container of the art. It will loads and display the art. Most often you will work with this.
+			
+			//trace((view.getArt(player) as SpriteArt).content); // it will trace null, because your swf isn't loaded at this time.
+			
+			// If your art is an external file you have to be sure it is loaded:
+//			playerGraphic.loader.contentLoaderInfo.addEventListener(Event.COMPLETE, handleHeroLoaded);
+//			
+//			while(!view.getArt(this));
+//			
+//			(_ce.state.view.getArt(this) as SpriteArt).alpha = .1;
+		}
+		
+		private function onLoad(e:Event):void {
+			trace("fired");
+			updatePlayerAlpha = true;
 		}
 		
 	
@@ -232,37 +252,19 @@ package
 		protected function throwAttack(event:TimerEvent):void
 		{
 			if(!projectileList)
-				projectileList = new Vector.<Projectile>();
+				projectileList = new Vector.<Bullet>();
 			
 			
 			if(enemyThrowList){
 				for(var k:int = 0; k < enemyThrowList.length; k++){
 					if(k%(enemyThrowList.length/5)==0){
 						var enemy:Skullbaby = enemyThrowList[k];
-						var projectile:CitrusSprite = new CitrusSprite("enemy", {x: 100, y: 150, width: 1, height: 1});
-						projectile.registration = "center";
-						
 						var enemyPoint:Point = new Point(enemy.x,enemy.y);
 						var dummyPoint:Point = new Point(player.x,player.y);
 						var angleTo:Number = direction(enemyPoint, dummyPoint);
-						projectile.x = enemy.x;
-						projectile.y = enemy.y;
-						
-						var rect:Shape = new Shape();
-						rect.graphics.beginFill(0xFF0000);
-						var radius:int = 5;
-						rect.graphics.drawRect(radius,radius,radius,radius);	//does not affect global sprite pos
-						
-						var bmpData:BitmapData = new BitmapData(radius*2, radius*2, true, 0x000000);
-						bmpData.draw(rect);
-						
-						var texture:Texture = Texture.fromBitmapData(bmpData);
-						var image:Image = new Image(texture);
-						projectile.view = image;
-						
-						add(projectile);
-						var projectileContainer:Projectile = new Projectile(10,angleTo,projectile);
-						projectileList.push(projectileContainer);
+						var bullet:Bullet = new Bullet("bullet", {x:enemy.x, y:enemy.y, speed:7, angle:angleTo});
+						add(bullet);
+						projectileList.push(bullet);
 					}
 				}
 			}
@@ -393,6 +395,7 @@ package
 			switch(player.state){
 				case player.DASH_WEAK:
 					player.zen-=25;
+					player.damage();
 					missingHealth+=25;
 //					player.view = player.DASH_WEAK_IMAGE;
 					Tweener.addTween(player, 
@@ -429,7 +432,9 @@ package
 		private function enterFrame(e:*):void{
 	
 			player.updateState();
-			
+//			if(updatePlayerAlpha)
+				player.updateAlpha();
+				
 //			switch(player.state){
 //				case player.STILL:
 //					player.animation = "mc_idle";
@@ -664,6 +669,7 @@ package
 			else{
 				missingHealth -= player.zenModifier*player.zenRegen;
 			}
+		
 			
 			text.text = "Health: " + player.zen;
 			text2.text = "Count: " + enemyCount;
@@ -674,31 +680,16 @@ package
 		{
 			if(projectileList){
 				for(var m:int = 0; m< projectileList.length;m++){
-					var projectile:Projectile = projectileList[m];
-					
-					//check if proj hit player
-					if(player.x<=projectile.citrusSprite.x && 
-						player.x+player.width>=projectile.citrusSprite.x &&
-						player.y<=projectile.citrusSprite.y && 
-						player.y+player.height>=projectile.citrusSprite.y){
-						player.zen-=15;
-						missingHealth+=15;
-						remove(projectile.citrusSprite);
-						projectileList.splice(m,1);
-						projectile=null;
-					}
-					//animate projectile if it is on screen
-					else if(camera.contains(projectile.citrusSprite.x,projectile.citrusSprite.y)){
-						projectile.citrusSprite.x += projectile.speed*Math.cos(projectile.angle);
-						projectile.citrusSprite.y += projectile.speed*Math.sin(projectile.angle);
-						projectile.citrusSprite.rotation += 20;
-					}
-					//projectile is not on screen, kill it
-					else{
-						remove(projectile.citrusSprite);
-						projectileList.splice(m,1);
-						projectile=null;
-					}
+//					var bullet:Bullet = projectileList[m];
+//					//animate projectile if it is on screen
+//					if(camera.contains(bullet.x,bullet.y)){
+//
+//					}
+//					//projectile is not on screen, kill it
+//					else{
+//					//	bullet.kill = true;
+//					//	projectileList.splice(m,1);
+//					}
 				}
 			}
 		}
