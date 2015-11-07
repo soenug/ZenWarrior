@@ -58,11 +58,15 @@ package
 		
 		public var l:Number = 0;
 		public const STILL:Number = l++;
-		public const MOVE:Number = l++;
+		public const WALK:Number = l++;
+		public const RUN:Number = l++;
+		public const SPRINT:Number = l++;
 		public const DASH_WEAK:Number = l++;
 		public const DASH_STRONG:Number = l++;
 		public const PLAYER:Number = l++;
 		public const ROTATE:Number = l++;
+		
+		public const states:Array.<String> = ["idle","walk","run","sprint","dash","slash","player","rotate"];
 		
 		public const STILL_IMAGE:Image = new Image(Assets.getTexture("DummySprite"));
 		public  const DASH_STRONG_IMAGE:Image = new Image(Assets.getTexture("DashStrong"));
@@ -72,6 +76,9 @@ package
 		public  const DASH_STRONG_IMAGE_GHOST:Image = new Image(Assets.getTexture("hero_strong_ghost"));
 		public  const DASH_WEAK_IMAGE_GHOST:Image = new Image(Assets.getTexture("hero_quick_ghost"));
 		
+		private var _walkspeed:Number;
+		private var _runspeed:Number;
+		private var _sprintspeed:Number;
 		
 		
 		public function Player(name:String, params:Object=null)
@@ -80,17 +87,49 @@ package
 			_box2D = _ce.state.getFirstObjectByType(Box2D) as Box2D;
 			
 			var ta:TextureAtlas = Assets.getAtlas();
-			var heroSequence:AnimationSequence = new AnimationSequence(ta, ["mc_idle","mc_run","mc_rotate","mc_ghost_dash","mc_dash","mc_slash"],"mc_idle",60,false);
-			
+			var heroSequence:AnimationSequence = new AnimationSequence(ta, ["mc_idle","mc_walk","mc_run","mc_sprint","mc_rotate","mc_ghost_dash","mc_dash","mc_slash"],"mc_idle",60,false);
 			
 			super(name, params);
-//			_maxSpeed = params.speed;
+
+			_walkspeed = maxSpeed*25;
+			_runspeed = maxSpeed*.50;
+			_sprintspeed = maxSpeed*.75;
 			_view = heroSequence;
 			_width = 1;
 			_height = 1;
 		
 		}
 		
+		public function get walkspeed():Number
+		{
+			return _walkspeed;
+		}
+
+		public function set walkspeed(value:Number):void
+		{
+			_walkspeed = value;
+		}
+
+		public function get runspeed():Number
+		{
+			return _runspeed;
+		}
+
+		public function set runspeed(value:Number):void
+		{
+			_runspeed = value;
+		}
+
+		public function get sprintspeed():Number
+		{
+			return _sprintspeed;
+		}
+
+		public function set sprintspeed(value:Number):void
+		{
+			_sprintspeed = value;
+		}
+
 		public function get zenModifier():Number
 		{
 			return _zenModifier;
@@ -129,23 +168,6 @@ package
 		public function set state(value:Number):void
 		{
 			_state = value;
-			switch(_state){
-				case ROTATE:
-					animation = "mc_rotate";
-					break;
-				case MOVE:
-					animation = "mc_run";
-					break;
-				case STILL:
-					animation = "mc_idle";
-					break;
-				case DASH_WEAK:
-					animation = "mc_dash";
-					break;
-				case DASH_STRONG:
-					animation = "mc_slash";
-					break;
-			}
 		}
 
 		public function get currentSpeed():Number
@@ -307,6 +329,33 @@ package
 			zen+=zenRegen*zenModifier;
 			if(zen>100)
 				zen=100;
+		}
+		
+		public function updateState():void
+		{
+			switch(_state){
+				case ROTATE:
+					animation = "mc_rotate";
+					break;
+				case WALK:
+					animation = "mc_walk";
+					break;
+				case RUN:
+					animation = "mc_run";
+					break;
+				case SPRINT:
+					animation = "mc_sprint";
+					break;
+				case STILL:
+					animation = "mc_idle";
+					break;
+				case DASH_WEAK:
+					animation = "mc_dash";
+					break;
+				case DASH_STRONG:
+					animation = "mc_slash";
+					break;
+			}
 		}
 	}
 	

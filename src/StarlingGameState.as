@@ -219,7 +219,7 @@ package
 				_ce.addChild(line);
 			}
 			
-			StarlingArt.setLoopAnimations(["mc_run","mc_rotate"]);
+			StarlingArt.setLoopAnimations(["mc_walk","mc_run","mc_sprint","mc_rotate"]);
 			
 			generateParticles();
 			generateThrowingEnemy();
@@ -350,7 +350,7 @@ package
 		}
 		
 		private function touchStart(e:MouseEvent):void{
-			player.state = player.MOVE;
+			player.state = player.WALK;
 			player.zenModifier = .95;
 			mouseDown = true;
 			
@@ -392,27 +392,27 @@ package
 				case player.DASH_WEAK:
 					player.zen-=25;
 					missingHealth+=25;
-					player.view = player.DASH_WEAK_IMAGE;
+//					player.view = player.DASH_WEAK_IMAGE;
 					Tweener.addTween(player, 
 						{
 							x:player.x + dx*1.35,
 							y:player.y + dy*1.35,
 							time: timeDelay,
 							transition:"easeOut",
-							overwrite:true,
-							onComplete: function completed(){player.state=player.STILL;}
+							overwrite:true
+							,onComplete: function completed():void{player.state=player.STILL;trace(" it is done");}
 						});	
 					break;
 				case player.DASH_STRONG:
-					player.view = player.DASH_STRONG_IMAGE;
+//					player.view = player.DASH_STRONG_IMAGE;
 					Tweener.addTween(player, 
 						{
 							x:player.x+dx*.05,// + dx*1.35,
 							y:player.y+dx*.05,// + dy*1.35,
 							time: .3,
 							transition:"easeOut",
-							overwrite:true,
-							onComplete: function completed(){player.state=player.STILL;}
+							overwrite:true
+							,onComplete: function completed():void{player.state=player.STILL; trace(" it is done");}
 						});	
 					break;
 				default:
@@ -426,18 +426,21 @@ package
 		
 		private function enterFrame(e:*):void{
 		
-			switch(player.state){
-				case player.STILL:
-					player.view = player.STILL_IMAGE;
-					break;
-				case player.DASH_STRONG:
-					player.view = player.DASH_STRONG_IMAGE;
-					break;
-				case player.DASH_WEAK:
-					player.view = player.DASH_WEAK_IMAGE;
-					break;
-			}
+			trace(player.states[player.state]);
+			player.updateState();
 			
+//			switch(player.state){
+//				case player.STILL:
+//					player.animation = "mc_idle";
+//					break;
+//				case player.DASH_STRONG:
+//					player.animation = "mc_das";
+//					break;
+//				case player.DASH_WEAK:
+//					player.view = player.DASH_WEAK_IMAGE;
+//					break;
+//			}
+//			
 			var target:Point = new Point(
 				player.x+dx*2,
 				player.y+dy*2);
@@ -484,14 +487,25 @@ package
 				var modfunc:Number = (Math.pow(2, displacement/dragRange*3)-1)/7 ;
 				//f(x)*max + min
 				var movementRange:Number = modfunc * player.maxSpeed + player.minSpeed;
-				//trace( movementRange);
-		
+				player.currentSpeed = movementRange;
+				
+				if(movementRange>player.sprintspeed){
+					player.state = player.SPRINT;
+				}else if(movementRange>player.runspeed){
+					player.state = player.RUN;
+				}else if(movementRange>player.walkspeed){
+					player.state = player.WALK;
+				}else{
+					if(Math.abs(angle*180/Math.PI - player.rotation) > 10) {
+						player.state = player.ROTATE;
+					}else{
+						player.state = player.STILL;
+					}
+				}
 				
 				//move if the player is trying to move
 				if(displacement < 50){
 					displacement = 50;
-					if(Math.abs(angle*180/Math.PI - player.rotation) < 5) 
-					player.state = player.ROTATE;
 				}else if(
 					previousDisplacement-previousDisplacement+30
 						> displacement || displacement > 
@@ -502,7 +516,6 @@ package
 				}else if(displacement <= dragRange){
 					player.x+= Math.cos(angle)*movementRange;
 					player.y+= Math.sin(angle)*movementRange;
-					player.state = player.MOVE;
 				}
 				
 				if(!previousDisplacement){
