@@ -79,6 +79,7 @@ package
 		private var _walkspeed:Number;
 		private var _runspeed:Number;
 		private var _sprintspeed:Number;
+		private var _lastState:Number;
 		
 		
 		public function Player(name:String, params:Object=null)
@@ -263,12 +264,7 @@ package
 
 			
 			var length:Number = 1.5;
-			var width:Number = .2;
-//			vertices = new Vector.<b2Vec2>();
-//			vertices.push(new b2Vec2(-.25,0));
-//			vertices.push(new b2Vec2(.25,0));
-//			vertices.push(new b2Vec2(-.25,radius));
-//			vertices.push(new b2Vec2(.25,radius));
+			var width:Number = .1;
 			_slash_shape = new b2PolygonShape();
 			_slash_shape.SetAsOrientedBox(length,width,new b2Vec2(length +  offset.x,width/2+  offset.y));
 		}
@@ -333,6 +329,10 @@ package
 		
 		public function updateState():void
 		{
+			if(_state==_lastState){
+				return;
+			}
+			
 			switch(_state){
 				case ROTATE:
 					animation = "mc_rotate";
@@ -356,6 +356,9 @@ package
 					animation = "mc_slash";
 					break;
 			}
+			
+			//update previous state
+			_lastState = _state;
 		}
 	}
 	

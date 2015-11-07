@@ -21,7 +21,6 @@ package
 	import flash.utils.Timer;
 	import flash.utils.getTimer;
 	import flash.utils.setTimeout;
-	import citrus.view.starlingview.StarlingArt;
 	
 	import Box2D.Collision.Shapes.b2PolygonShape;
 	import Box2D.Common.Math.b2Mat22;
@@ -29,8 +28,6 @@ package
 	import Box2D.Common.Math.b2Vec2;
 	import Box2D.Dynamics.b2Body;
 	import Box2D.Dynamics.b2BodyDef;
-
-	
 	import Box2D.Dynamics.b2FixtureDef;
 	import Box2D.Dynamics.Contacts.b2Contact;
 	
@@ -49,7 +46,10 @@ package
 	import citrus.sounds.CitrusSound;
 	import citrus.sounds.CitrusSoundInstance;
 	import citrus.view.ACitrusCamera;
+	import citrus.view.starlingview.StarlingArt;
 	import citrus.view.starlingview.StarlingCamera;
+	
+	import enemies.Skullbaby;
 	
 	import starling.display.Image;
 	import starling.display.MovieClip;
@@ -60,7 +60,6 @@ package
 	import starling.geom.Polygon;
 	import starling.textures.Texture;
 	import starling.utils.AssetManager;
-	import enemies.Skullbaby;
 
 
 	
@@ -80,6 +79,7 @@ package
 		private var dummyImage:Image;
 		
 		
+		private var lastAngles:Vector.<Number> = new Vector.<Number>();
 		//protected var camTarget:Point = new Point();
 		protected var _camera:StarlingCamera;
 		private var assets:AssetManager;
@@ -126,6 +126,8 @@ package
 		private var displacement:Number;
 		private var zenBar:Shape;
 		private var missingHealth:Number = 0;
+		private var lastState:Number;
+		private var lastAngle:Number;
 		
 		public function StarlingGameState() {
 			super();
@@ -400,7 +402,7 @@ package
 							time: timeDelay,
 							transition:"easeOut",
 							overwrite:true
-							,onComplete: function completed():void{player.state=player.STILL;trace(" it is done");}
+							,onComplete: function completed():void{player.state=player.STILL;}
 						});	
 					break;
 				case player.DASH_STRONG:
@@ -412,7 +414,7 @@ package
 							time: .3,
 							transition:"easeOut",
 							overwrite:true
-							,onComplete: function completed():void{player.state=player.STILL; trace(" it is done");}
+							,onComplete: function completed():void{player.state=player.STILL; }
 						});	
 					break;
 				default:
@@ -425,8 +427,7 @@ package
 		
 		
 		private function enterFrame(e:*):void{
-		
-			trace(player.states[player.state]);
+	
 			player.updateState();
 			
 //			switch(player.state){
@@ -489,19 +490,53 @@ package
 				var movementRange:Number = modfunc * player.maxSpeed + player.minSpeed;
 				player.currentSpeed = movementRange;
 				
+
+				
 				if(movementRange>player.sprintspeed){
 					player.state = player.SPRINT;
 				}else if(movementRange>player.runspeed){
 					player.state = player.RUN;
-				}else if(movementRange>player.walkspeed){
+				}else if(movementRange>player.walkspeed || displacement > 50){
 					player.state = player.WALK;
 				}else{
-					if(Math.abs(angle*180/Math.PI - player.rotation) > 10) {
-						player.state = player.ROTATE;
-					}else{
+				
+					
+					//get the summation of the last 15 angles
+					lastAngle=0;
+					for each(var num:Number in lastAngles){
+						lastAngle += num;
+					}
+					
+					//average them
+					lastAngle /= lastAngles.length;
+					
+					//take difference of current angle
+					lastAngle -= angle;
+					trace(Math.abs(lastAngle*180/Math.PI));
+					
+					//remove oldest angle
+					if(lastAngles.length > 15){
+						lastAngles.splice(0,1);
+					}
+					
+					//add current angle
+					lastAngles.push(angle);
+					
+					//check to see if there was insignificant 
+					//change in angle
+					if(Math.abs(lastAngle*180/Math.PI) < .5){
 						player.state = player.STILL;
+					}else{
+						if(lastState != player.ROTATE)
+							player.state = player.ROTATE;
 					}
 				}
+			
+				
+				if(!lastAngle)
+					lastAngle =0;
+				
+				lastState = player.state;
 				
 				//move if the player is trying to move
 				if(displacement < 50){
