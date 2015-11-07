@@ -114,7 +114,7 @@ package
 		private const DASH_STRONG_TIME:Number = DASH_WEAK_TIME;
 		private var cameraOffset:Point;
 		private var los:Number = 200;
-		private var debug:Boolean = false;
+		private var debug:Boolean = true;
 		private var previousAngle:Number;
 		private var previousMovementRange:Number;
 		private var directionCounter:int;
@@ -380,7 +380,7 @@ package
 			var angle:Number = direction(_dummy,new Point(player.x + dx,player.y + dy));
 			switch(player.state){
 				case player.DASH:
-					player.currentHealth-=25;
+					player.currentHealth-=10;
 					player.damage();
 					missingHealth+=25;
 //					player.view = player.DASH_WEAK_IMAGE;
@@ -452,7 +452,7 @@ package
 			}
 			
 			//diagnosticPrint();
-			player.updateZen();
+			player.updateHealth();
 			animateAtmosphere();
 			animateEnemies();
 			animateProjectiles();
@@ -503,7 +503,7 @@ package
 					
 					//take difference of current angle
 					lastAngle -= angle;
-					trace(Math.abs(lastAngle*180/Math.PI));
+					//trace(Math.abs(lastAngle*180/Math.PI));
 					
 					//remove oldest angle
 					if(lastAngles.length > 15){

@@ -361,9 +361,10 @@ package
 		
 		public function updateZen():void
 		{
-			currentHealth+=zenRegen*zenModifier;
-			if(currentHealth>maxHealth)
+			currentHealth=currentHealth+zenRegen*zenModifier;
+			if(currentHealth>maxHealth){
 				currentHealth=maxHealth;
+			}
 		}
 		
 		public function damage():void{

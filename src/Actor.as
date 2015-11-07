@@ -9,8 +9,10 @@ package
 		protected var _state:int = 0;
 		protected var _currentHealth:int;
 		protected var _maxHealth:int;
-		protected var _attack:int = 0;			//modifiers between -1 and 1
-		protected var _defense:int = 0;			//increase or decrease value by %100
+		protected var _healthRegen:int = 0;
+		protected var _healing:int = 1;			//modifiers if < 1 will mitigate effects
+		protected var _attack:int = 1;			// if > 1 will increase effects
+		protected var _defense:int = 1;			// if < 0 will cause inverse effect
 		protected var _active:b2Fixture;
 		protected var _allianceCategory:uint = BDVars.NONE_MASK;		//the category of this actor
 		protected var _allianceMask:uint = BDVars.NONE_MASK;			//categories this actor will not attack
@@ -20,6 +22,31 @@ package
 			super(name, params);
 			_maxHealth = params.maxHealth;
 			_currentHealth = _maxHealth;
+		}
+		
+
+		public function updateHealth():void{
+			currentHealth += healing*healthRegen;
+			if(currentHealth>maxHealth)
+				currentHealth=maxHealth;
+			if(currentHealth<=0)
+				triggerDeath();
+		}
+		
+		private function triggerDeath():void
+		{
+			// TODO Auto Generated method stub
+			
+		}
+		
+		public function get healing():int
+		{
+			return _healing;
+		}
+		
+		public function set healing(value:int):void
+		{
+			_healing = value;
 		}
 		
 		public function get currentHealth():int
@@ -102,16 +129,6 @@ package
 			_maxHealth = value;
 		}
 
-		public function get health():int
-		{
-			return _currentHealth;
-		}
-		
-		public function set health(value:int):void
-		{
-			_currentHealth = value;
-		}
-		
 		public static function mixActors(a1:Actor, a2:Actor):void{
 			
 			if(!a1)
@@ -133,12 +150,12 @@ package
 			if(a2.allianceMask != a1.allianceCategory){
 				//check if hit should register based on states
 				if(a2.state==s2.state){
-					temp =  (s1.vulnerability*(1+a1.defense))*(s2.damage*(1+a2.attack));	//settle damage to a1
+					temp =  (s1.vulnerability*a1.defense)*(s2.damage*a2.attack);	//settle damage to a1
 					trace(s2.name + " deals " + temp + " damage to " + s1.name);
-					a1.health -= temp;
+					a1.currentHealth -= temp;
 					
-					temp = (s2.vulnerability*(1+a2.defense))*(s2.recoil*(1+a2.attack));	//apply recoil to a2
-					a2.health -= temp;
+					temp = (s2.vulnerability*a2.defense)*(s2.recoil*a2.attack);	//apply recoil to a2
+					a2.currentHealth -= temp;
 					trace(s2.name + " suffers " + temp + " in recoil!");
 				}
 			}
@@ -147,14 +164,25 @@ package
 			if(a1.allianceMask != a2.allianceCategory)
 				//check if hit should register based on states
 				if(a1.state==s1.state){
-					temp = (s2.vulnerability*(1+a2.defense))*(s1.damage*(1+a1.attack));	//settle damage to a2
-					a2.health -= temp;
+					temp = (s2.vulnerability*a2.defense)*(s1.damage*a1.attack);	//settle damage to a2
+					a2.currentHealth -= temp;
 					trace(s1.name + " deals " + temp + " damage to " + s2.name);
 					
-					temp =(s1.vulnerability*(1+a1.defense))*(s1.recoil*(1+a1.attack));	//apply recoil to a1
-					a1.health -= temp;
+					temp =(s1.vulnerability*a1.defense)*(s1.recoil*a1.attack);	//apply recoil to a1
+					a1.currentHealth -= temp;
 					trace("" + s1.name + " suffers " + temp + " in recoil!" );
 				}
 		}
+
+		public function get healthRegen():int
+		{
+			return _healthRegen;
+		}
+
+		public function set healthRegen(value:int):void
+		{
+			_healthRegen = value;
+		}
+
 	}
 }

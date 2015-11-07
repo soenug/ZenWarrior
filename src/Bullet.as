@@ -123,7 +123,7 @@ package
 		override protected function defineFixture():void
 		{
 			super.defineFixture();
-			_fixtureDef.userData = _fixtureDef.userData = { name:"bullet", vulnerability:1, damage:10, recoil:1000, state:ATTACK };
+			_fixtureDef.userData = _fixtureDef.userData = { name:"bullet", vulnerability:1, damage:5, recoil:1000, state:ATTACK };
 			_fixtureDef.filter.categoryBits = BDVars.BULLET_MASK;
 			_fixtureDef.filter.maskBits = BDVars.PLAYER_MASK;
 		}
