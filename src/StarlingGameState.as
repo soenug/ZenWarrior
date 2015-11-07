@@ -101,13 +101,13 @@ package
 		private var bmp:Bitmap;
 		private var text2:TextField;
 		private var enemyCount:int;
-		private const PPM:Number = 100;
+		private const PPM:Number = 60;
 		private var body:b2Body;
 		private var sp:CitrusSprite;
 		public var _box2D:Box2D;
 		private var sword:Sword;
 		private var projection:CitrusSprite;
-		private const DASH_STRONG_TIME:Number = .7;
+		private const DASH_STRONG_TIME:Number = .35;
 		private const DASH_WEAK_TIME:Number = .35;
 		private var cameraOffset:Point;
 		private var los:Number = 200;
@@ -117,6 +117,23 @@ package
 		private var directionCounter:int;
 		private var previousdx:Number;
 		private var previousdy:Number;
+		private var previousCoordinates:Point;
+		private var previousVector:Vector3D;
+		private var dragRange:Number=100;
+		private var Bp:Point;
+		private var A:Point;
+		private var B:Point;
+		private var AB:Point;
+		private var BBp:Point;
+		private var ABp:Point;
+		private var labelA:TextField;
+		private var labelB:TextField;
+		private var labelBp:TextField;
+		private var ABdotBBp:Point;
+		private var lastTime:int;
+		private var lastPosition:Point;
+		private var lastX:Number;
+		private var lastY:Number;
 		
 		public function StarlingGameState() {
 			super();
@@ -173,7 +190,20 @@ package
 			
 			_box2D.world.SetGravity(new b2Vec2(0,0));
 			//player uses STAGE COORDINATES
-			player= new Player("player", {x:100,y:200,maxSpeed:20,minSpeed:1,zenRegen:1/5,zen:100,zenModifier:1,currentSpeed:10});
+			player= new Player("player", {x:100,y:200,maxSpeed:15,minSpeed:.05,zenRegen:1/5,zen:100,zenModifier:1});
+			if(false){
+				var rect:Shape = new Shape();
+				rect.graphics.beginFill(0xFF0000);
+				var radius:int = 60;
+				rect.graphics.drawRect(radius,radius,radius,radius);	//does not affect global sprite pos
+				
+				var bmpData:BitmapData = new BitmapData(radius*2, radius*2, true, 0x000000);
+				bmpData.draw(rect);
+				
+				var texture:Texture = Texture.fromBitmapData(bmpData);
+				var image:Image = new Image(texture);
+				player.view = image;
+			}
 			//sword = new Sword("sword", {"player":player});
 			
 			add(projection);
@@ -384,9 +414,9 @@ package
 			var timeDelay:Number = (getTimer()-offset.z)/1000;
 			
 			if(timeDelay>DASH_STRONG_TIME){
-				player.state = player.STILL;
-			}else if(timeDelay<DASH_STRONG_TIME && timeDelay>DASH_WEAK_TIME){
 				player.state = player.DASH_STRONG;
+			}else if(timeDelay<DASH_STRONG_TIME && timeDelay>DASH_WEAK_TIME){
+				player.state = player.STILL;
 			}else if(timeDelay>0 && timeDelay<DASH_WEAK_TIME){
 				player.state = player.DASH_WEAK;
 			}
@@ -411,7 +441,7 @@ package
 						{
 							x:player.x + dx*1.35,
 							y:player.y + dy*1.35,
-							time: timeDelay*2,
+							time: 1,
 							transition:"easeOut",
 							overwrite:true,
 							onComplete: function completed(){player.state=player.STILL;}
@@ -444,7 +474,7 @@ package
 			if(gameOver())
 				return;
 			
-			diagnosticPrint();
+			//diagnosticPrint();
 			player.updateZen();
 			updateHUD();
 			animateAtmosphere();
@@ -474,58 +504,46 @@ package
 				var angle:Number = direction(_dummy,new Point(dx+player.x,dy+player.y));
 				var timeDelay:Number = (getTimer()-offset.z)/1000;
 				var displacement:Number = getDistance(new Point(0,0),new Point(dx,dy));
-				var movementRange:Number = displacement/200*player.currentSpeed;
-				
-				//make sure player doesn't go too fast
-//				if(displacement > player.maxSpeed){
-//					player.currentSpeed = player.maxSpeed;
-//				}else if(movementRange < player.minSpeed){
-//					player.currentSpeed = player.minSpeed;
-//				}else{
-//					player.currentSpeed = movementRange;
-//				}
-				
+				displacement = Math.min(displacement, dragRange);
+				//f(x) = ( 2^x- 1)/7  with domain 0 <= x <= 3 and range 0 <= y <=1
+				var modfunc:Number = (Math.pow(2, displacement/dragRange*3)-1)/7 ;
+				//f(x)*max + min
+				var movementRange:Number = modfunc * player.maxSpeed + player.minSpeed;
+				//trace( movementRange);
 			
-				var radTolerance:Number = 50*Math.PI/180;
-				var distTolerance:Number = 10;
-				//if angle is a number between +/- PI/3 previousangle
-				if(previousAngle - radTolerance < angle && angle < previousAngle + radTolerance){
+				var timeElapsed:Number = getTimer() - lastTime;
+				var distX:Number = _ce.mouseX-lastX;
+				var distY:Number = _ce.mouseY-lastY;
+				trace(getDistance(new Point(0,0),new Point(distX,distY))/timeElapsed);
+				//move if the player is trying to move
+				if(displacement > 20){
 					player.x+= Math.cos(angle)*movementRange;
 					player.y+= Math.sin(angle)*movementRange;
-				}else if(angle){
-					player.x+= Math.cos(angle)*movementRange;
-					player.y+= Math.sin(angle)*movementRange;
-					offset.x += dx;
-					offset.y += dy;
-					previousAngle = angle;
+				}
+				if(movementRange>player.maxSpeed/2){
+					
+				}
+				lastTime = getTimer();
+				lastX = _ce.mouseX;
+				lastY = _ce.mouseY;
+				
+				//change direction rapidly if and only if user 
+				//swipes finger with very high angular 
+				//acceleration AND linear accelearation
+				
+				if(!A ){
+					A = new Point(offset.x, offset.y);
+				}
+				if(!B){
+					B = new Point(_ce.mouseX, _ce.mouseY);
 				}
 				
-				
-				if(previousMovementRange - distTolerance < movementRange 
-					&& movementRange < previousMovementRange + distTolerance){
-					directionCounter++;
-				}else if(movementRange){
-					directionCounter = 0;
+				if(displacement>getDistance(A,B)){
+					B = new Point(_ce.mouseX, _ce.mouseY);
 				}
 				
-				previousdx = dx;
-				previousdy = dy;
-				
-				player.rotation= angle*180/Math.PI;	
-				projection.rotation = angle*180/Math.PI;
-				projection.x = _dummy.x+dx;
-				projection.y = _dummy.y+dy;
-				
-				if(timeDelay>DASH_STRONG_TIME){
-					projection.view = player.STILL;
-					projection.visible = false;
-				}else if(timeDelay>DASH_WEAK_TIME){
-					projection.view = player.DASH_STRONG_IMAGE;
-					projection.visible = true;
-				}else if(timeDelay>0){
-					projection.view = player.DASH_WEAK_IMAGE;
-					projection.visible = true;
-				}
+				if(!Bp)
+					Bp = new Point(_ce.mouseX, _ce.mouseY);
 				
 				if(color!=0x000000)
 					color -= 0x0F0000;
@@ -537,10 +555,148 @@ package
 					line = new Shape();
 				line.graphics.clear();
 				line.graphics.lineStyle(thickness, color, 1,true,null,"round",null,15);
-				line.graphics.moveTo(offset.x, offset.y ); 
-				line.graphics.lineTo( _ce.mouseX , _ce.mouseY); 
-				_ce.addChild(line);
+								line.graphics.moveTo(offset.x, offset.y ); 
+								line.graphics.lineTo(displacement*Math.cos(angle) + offset.x  , displacement*Math.sin(angle) + offset.y); 
 				
+//				line.graphics.moveTo(A.x, A.y); 
+				//RED IS AB
+//				line.graphics.lineStyle(thickness, 0xFF0000);
+//				line.graphics.lineTo(B.x, B.y); 
+				//GREEN IS BBp
+				//line.graphics.lineStyle(thickness, 0x00FF00);
+//				line.graphics.lineTo(Bp.x, Bp.y); 
+				//BLUE IS ABp
+//				line.graphics.lineStyle(thickness, 0x0000FF);
+//				line.graphics.lineTo(A.x, A.y); 
+//				_ce.addChild(line);
+				
+				if(!labelA){
+					labelA = new TextField();
+					labelB = new TextField();
+					labelBp = new TextField();
+					labelA.text = "A";
+					labelB.text = "B";
+					labelBp.text = "B'";
+					_ce.addChild(labelA);
+					_ce.addChild(labelB);
+					_ce.addChild(labelBp);
+				}
+				
+				_ce.removeChild(labelA);
+				_ce.removeChild(labelB);
+				_ce.removeChild(labelBp);
+				_ce.addChild(labelA);
+				_ce.addChild(labelB);
+				_ce.addChild(labelBp);
+				
+				labelA.x = A.x; labelA.y = A.y;
+				labelB.x = B.x; labelB.y = B.y;
+				labelBp.x = Bp.x; labelBp.y = Bp.y;
+				
+				if(A && B && Bp){
+					AB = new Point(B.x-A.x,B.y-A.y);
+					ABp = new Point(Bp.x-A.x,Bp.y-A.y);
+					BBp =  new Point(Bp.x-A.x,Bp.y-A.y);
+					
+					var dot:Number = (B.x - A.x)*(Bp.x - B.x) + (B.y-A.y)*(Bp.y - B.y);
+//					trace("AB dot BBp: " + dot);
+					//trace("AB dot BBp : <" + ABdotBBp.x +", "+ ABdotBBp.y + ">");
+				}
+				
+				if(getDistance(A,new Point(_ce.mouseX,_ce.mouseY))>=getDistance(A,B))
+					Bp = new Point(_ce.mouseX, _ce.mouseY);
+				
+				
+				
+				if(getDistance(A,Bp)>=getDistance(B,Bp)){
+					Bp = new Point(_ce.mouseX, _ce.mouseY);
+				}else{
+					trace("done!");
+					//offset.x = B.x;
+					//offset.y = B.y;
+					A.x = B.x;
+					A.y = B.y;
+					A = null;
+					B = null;
+				}
+				
+				
+//				
+//					offset.x += dx;
+//					offset.y += dy;
+//					Bp = new Point(_ce.mouseX, _ce.mouseY);
+//				}
+//				
+				
+				
+			
+//				var reset:Boolean = false;
+//				var radTolerance:Number = 75*Math.PI/180;
+//				var currentVector = new Vector3D(_ce.mouseX, _ce.mouseY,getTimer(),angle);
+//				if(previousVector){
+//					var speed:Number = getDistance(
+//						new Point(currentVector.x,currentVector.y),
+//						new Point(previousVector.x,previousVector.y));
+//						//(currentVector.z-previousVector.z);
+////					if(speed*modfunc>2)
+////						trace(speed);
+//					trace("speed: " + speed*3);
+//					trace("deg: " + angle*180/Math.PI + " and last deg: " + previousAngle*180/Math.PI);
+////					trace(angle);
+////					trace(previousAngle);
+//					if(angle && previousAngle){
+//						if(!(previousAngle - radTolerance < angle && angle < previousAngle + radTolerance))
+//								if(speed*3>1*modfunc+1)
+//									reset = true;
+//					}else{
+//						previousAngle = angle;
+//					}
+//				}
+//				previousVector = currentVector;
+//				
+//				if(reset && player.state == player.STILL){
+//					trace("reset!");
+//				//	previousAngle = null;
+//					offset.x += dx - displacement*Math.cos(-angle);
+//					offset.y += dy - displacement*Math.sin(-angle);
+//					previousAngle = null;
+//					previousVector = null;
+//				}
+//				
+//				if(previousAngle - radTolerance < angle && angle < previousAngle + radTolerance){
+//						player.x+= Math.cos(angle)*movementRange;
+//						player.y+= Math.sin(angle)*movementRange;
+//						previousMovementRange = movementRange;
+//				}else if(angle && previousMovementRange){
+//						player.x+= Math.cos(angle)*movementRange;
+//						player.y+= Math.sin(angle)*movementRange;
+//						offset.x += dx ;
+//						offset.y += dy ;
+//				}
+				
+				
+//				previousCoordinates = new Point(_ce.mouseX, _ce.mouseY);
+				previousdx = dx;
+				previousdy = dy;
+				
+				player.rotation= angle*180/Math.PI;	
+				projection.rotation = angle*180/Math.PI;
+				projection.x = _dummy.x+dx;
+				projection.y = _dummy.y+dy;
+				
+				if(timeDelay>DASH_STRONG_TIME){
+					projection.view = player.DASH_STRONG_IMAGE;
+					projection.visible = true;
+				}else if(timeDelay>DASH_WEAK_TIME){
+					projection.view = player.STILL_IMAGE;
+					projection.visible = false;
+				}else if(timeDelay>0){
+					projection.view = player.DASH_WEAK_IMAGE;
+					projection.visible = true;
+				}
+				
+			}else{
+				A = B = Bp = null;
 			}
 		}
 		

@@ -221,6 +221,11 @@ package
 				_width*collisionForgiveness,
 				_height*collisionForgiveness,
 				new b2Vec2(.5,.08));
+//			shape.SetAsOrientedBox(
+//				_width,
+//				_height,
+//				new b2Vec2(view.width/2,view.width/2)
+//				);
 			_shape = shape;
 			
 //			var sword_shape:b2PolygonShape = new b2PolygonShape();
