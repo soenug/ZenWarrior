@@ -295,7 +295,7 @@ package
 			//_fixtureDef.userData = PLAYER;
 			_fixtureDef.userData= PLAYER;
 			_fixtureDef.filter.categoryBits = BDVars.PLAYER_MASK;
-			_fixtureDef.filter.maskBits = BDVars.ENEMY_MASK + BDVars.WALL_MASK;
+			_fixtureDef.filter.maskBits = BDVars.ENEMY_MASK + BDVars.WALL_MASK + BDVars.BULLET_MASK;
 			_fixture = _body.CreateFixture(_fixtureDef);
 			
 			//swing silhouette receives 0% damage and deals 100 damage

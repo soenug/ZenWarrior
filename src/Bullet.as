@@ -41,13 +41,11 @@ package
 			
 			_speed = params.speed;
 			_angle = params.angle;
-			radius = .1;
+			_width = .5;
+			_height = .5;
+		//	_radius = 1;
 			
 		}
-		
-//		public function fire(speed:Number, angle:Number){
-//			body.SetLinearVelocity(new b2Vec2(speed*Math.cos(angle),speed*Math.sin(angle)));
-//		}
 		
 		public function get angle():Number
 		{
@@ -119,6 +117,8 @@ package
 		override protected function defineFixture():void
 		{
 			super.defineFixture();
+			_fixtureDef.filter.categoryBits = BDVars.BULLET_MASK;
+			_fixtureDef.filter.maskBits = BDVars.PLAYER_MASK;
 		}
 		
 		/**

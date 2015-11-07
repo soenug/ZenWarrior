@@ -7,5 +7,6 @@ package
 		public static const SWORD_MASK:uint = 		1 << 2;
 		public static const ENEMY_MASK:uint =		1 << 3;
 		public static const WALL_MASK:uint =		1 << 4;
+		public static const BULLET_MASK:uint =		1 << 5;
 	}
 }

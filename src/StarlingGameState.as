@@ -206,6 +206,7 @@ package
 			_camera.zoomEasing = 1;	
 			_camera.zoomFit(700, 700, true);
 			_camera.boundsMode = ACitrusCamera.BOUNDS_MODE_ADVANCED;
+			_camera.parallaxMode = ACitrusCamera.PARALLAX_MODE_DEPTH;
 			_camera.reset();
 			_camera.deadZone = new Rectangle(100,100,600,600);
 			_camera.reset();
@@ -317,7 +318,9 @@ package
 				
 				var colorTransform:ColorTransform = new ColorTransform(1,1,1,Math.random()*.3+.1,shade/4,0,shade,0);
 				circle.graphics.beginFill(0x000000);
-				var radius:int = Math.random()*20 + 10 + ((Math.random()>.9)? 50*Math.random():0) + ((Math.random()>.95)? 100*Math.random():0);
+				var radius:int = Math.random()*200 + 10 + ((Math.random()>.9)? 50*Math.random():0) + ((Math.random()>.95)? 100*Math.random():0);
+				particle.parallaxX = 200/radius;
+				particle.parallaxY = 200/radius;
 				circle.graphics.drawCircle(radius,radius,radius);
 				
 				var bmpData:BitmapData = new BitmapData(radius*2, radius*2, true, 0x000000);
@@ -798,10 +801,10 @@ package
 			if(particleList){
 				for(var j:int = 0; j< particleList.length;j++){
 					var particle:CitrusSprite = particleList[j] as CitrusSprite;
-					if(getDistance(camera.pointFromLocal(player.x,player.y), camera.pointFromLocal(particle.x,particle.y))>atmosphereRange*.75){
+					if(getDistance(camera.pointFromLocal(player.x,player.y), camera.pointFromLocal(particle.x,particle.y))>atmosphereRange){
+//					if(!camera.containsRect(new Rectangle(particle.x, particle.y, particle.view.width, particle.view.height ))){
 						particle.view.alpha = 0;
-						Tweener.addTween(particle.view, {alpha:Math.random()*.3+.1, time:(Math.random()>.8
-						)?.1:Math.random()*3+3});
+						Tweener.addTween(particle.view, {alpha:Math.random()*.3+.1, time:10});
 						var respawn:Point = camera.pointFromLocal(Math.random()*atmosphereRange+750*Math.cos(player.rotation), Math.random()*atmosphereRange+750*Math.sin(player.rotation));
 						particle.x = respawn.x;
 						particle.y = respawn.y;
