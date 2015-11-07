@@ -91,7 +91,7 @@ package
 		private var thickness:Number = 1;
 		private var particleAlpha:Number = .10;
 		private var speedList:Object;
-		private var atmosphereRange:Number = 1150;
+		private var atmosphereRange:Number = 700;
 		private var enemyThrowList:Vector.<CitrusSprite>;
 		private var timer:Timer;
 		private var projectileList:Vector.<Projectile>;
@@ -268,7 +268,7 @@ package
 			
 			if(!enemyThrowList)
 				enemyThrowList = new Vector.<CitrusSprite>();
-			var count:int = 20;
+			var count:int = 6;
 			
 			while(count--){
 				var enemy:CitrusSprite = new CitrusSprite("enemy", {x: 100, y: 150, width: 1, height: 1});
@@ -302,7 +302,7 @@ package
 		private function generateParticles():void{
 			speedList = new Vector.<Point>(); 
 			particleList= new Vector.<CitrusSprite>();
-			var count:int = 75;
+			var count:int = 5;
 			
 			while(count-->0){
 				
@@ -431,8 +431,8 @@ package
 		private function enterFrame(e:*):void{
 		
 			var target:Point = new Point(
-				player.x+dx,
-				player.y+dy);
+				player.x+dx*2,
+				player.y+dy*2);
 			if(!_camera.contains(target.x,target.y)){
 				//_camera.easing = new Point(0,0);
 				_camera.deadZone = new Rectangle(0,0,0,0);
@@ -487,12 +487,12 @@ package
 				if(displacement < 50){
 					displacement = 50;
 				}else if(
-					previousDisplacement-previousDisplacement+25
+					previousDisplacement-previousDisplacement+30
 						> displacement || displacement > 
-						previousDisplacement+previousDisplacement-25){
-					trace(true);
-					offset.x += dx;
-					offset.y += dy;
+						previousDisplacement+previousDisplacement-20){
+					
+//						offset.x += dx;
+//						offset.y += dy;
 				}else if(displacement <= dragRange){
 					player.x+= Math.cos(angle)*movementRange;
 					player.y+= Math.sin(angle)*movementRange;
@@ -500,7 +500,7 @@ package
 				
 				if(!previousDisplacement){
 					previousDisplacement = displacement;
-				}else if(getTimer()%1==0){
+				}else if(getTimer()%3==0){
 					previousDisplacement = displacement;
 				}
 				
@@ -517,9 +517,9 @@ package
 				line.graphics.moveTo(offset.x, offset.y ); 
 				line.graphics.lineTo(offset.x+ displacement*Math.cos(angle) , offset.y + displacement*Math.sin(angle)); 
 				line.graphics.lineStyle(1, 0xFF00FF, 1,true,null,"round",null,15);
-				line.graphics.drawCircle(offset.x,offset.y,previousDisplacement+25);
+				line.graphics.drawCircle(offset.x,offset.y,displacement+30);
 				line.graphics.lineStyle(1, 0xFF00FF, 1,true,null,"round",null,15);
-				line.graphics.drawCircle(offset.x,offset.y,previousDisplacement-25);
+				line.graphics.drawCircle(offset.x,offset.y,displacement-20);
 				_ce.addChild(line);
 				
 				
