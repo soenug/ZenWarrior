@@ -118,6 +118,7 @@ package
 		private var previousdx:Number;
 		private var previousdy:Number;
 		private var dragRange:Number = 200;
+		private var previousDisplacement:Number;
 		
 		public function StarlingGameState() {
 			super();
@@ -174,7 +175,7 @@ package
 			
 			_box2D.world.SetGravity(new b2Vec2(0,0));
 			//player uses STAGE COORDINATES
-			player= new Player("player", {x:100,y:200,maxSpeed:20,minSpeed:1,zenRegen:1/5,zen:100,zenModifier:1,currentSpeed:10});
+			player= new Player("player", {x:100,y:200,maxSpeed:10,minSpeed:1,zenRegen:1/5,zen:100,zenModifier:1,currentSpeed:10});
 			//sword = new Sword("sword", {"player":player});
 			
 			add(projection);
@@ -480,13 +481,50 @@ package
 				var modfunc:Number = (Math.pow(2, displacement/dragRange*3)-1)/7 ;
 				//f(x)*max + min
 				var movementRange:Number = modfunc * player.maxSpeed + player.minSpeed;
-				//trace( movementRange);
+				trace( movementRange);
 		
 				//move if the player is trying to move
-				if(displacement > 20){
+				if(displacement < 50){
+					displacement = 50;
+				}else if(
+					previousDisplacement-previousDisplacement+25
+						> displacement || displacement > 
+						previousDisplacement+previousDisplacement-25){
+					trace(true);
+					offset.x += dx;
+					offset.y += dy;
+				}else if(displacement <= dragRange){
 					player.x+= Math.cos(angle)*movementRange;
 					player.y+= Math.sin(angle)*movementRange;
 				}
+				
+				if(!previousDisplacement){
+					previousDisplacement = displacement;
+				}else if(getTimer()%1==0){
+					previousDisplacement = displacement;
+				}
+				
+				if(color!=0x000000)
+					color -= 0x0F0000;
+				
+				if(thickness<10)
+					thickness+=.2;
+				
+				if(!line)
+					line = new Shape();
+				line.graphics.clear();
+				line.graphics.lineStyle(1, 0xFF00FF, 1,true,null,"round",null,15);
+				line.graphics.moveTo(offset.x, offset.y ); 
+				line.graphics.lineTo(offset.x+ displacement*Math.cos(angle) , offset.y + displacement*Math.sin(angle)); 
+				line.graphics.lineStyle(1, 0xFF00FF, 1,true,null,"round",null,15);
+				line.graphics.drawCircle(offset.x,offset.y,previousDisplacement+25);
+				line.graphics.lineStyle(1, 0xFF00FF, 1,true,null,"round",null,15);
+				line.graphics.drawCircle(offset.x,offset.y,previousDisplacement-25);
+				_ce.addChild(line);
+				
+				
+//				player.x+= Math.cos(angle)*movementRange;
+//				player.y+= Math.sin(angle)*movementRange;
 				
 				//make sure player doesn't go too fast
 //				if(displacement > player.maxSpeed){
@@ -496,29 +534,33 @@ package
 //				}else{
 //					player.currentSpeed = movementRange;
 //				}
-				
+//				var controllerX:Number = offset.x+ displacement*Math.cos(angle);
+//				var controllerY:Number =  offset.y + displacement*Math.sin(angle); 
+//				var lowerX:Number =  offset.x + (displacement+displacement*modfunc)*Math.cos(angle);
+//				line.graphics.drawCircle(offset.x,offset.y,displacement+displacement*modfunc);
+//				line.graphics.drawCircle(offset.x,offset.y,displacement-displacement*modfunc);
+//			
+//				if( < controllerX 
 			
-				var radTolerance:Number = 50*Math.PI/180;
-				var distTolerance:Number = 10;
-				//if angle is a number between +/- PI/3 previousangle
-				if(previousAngle - radTolerance < angle && angle < previousAngle + radTolerance){
-					player.x+= Math.cos(angle)*movementRange;
-					player.y+= Math.sin(angle)*movementRange;
-				}else if(angle){
-					player.x+= Math.cos(angle)*movementRange;
-					player.y+= Math.sin(angle)*movementRange;
-					offset.x += dx;
-					offset.y += dy;
-					previousAngle = angle;
-				}
-				
-				
-				if(previousMovementRange - distTolerance < movementRange 
-					&& movementRange < previousMovementRange + distTolerance){
-					directionCounter++;
-				}else if(movementRange){
-					directionCounter = 0;
-				}
+//				var radTolerance:Number = 50*Math.PI/180;
+//				var distTolerance:Number = 10;
+//				//if angle is a number between +/- PI/3 previousangle
+//				if(previousAngle - radTolerance < angle && angle < previousAngle + radTolerance){
+//					player.x+= Math.cos(angle)*movementRange;
+//					player.y+= Math.sin(angle)*movementRange;
+//				}else if(angle){
+//					player.x+= Math.cos(angle)*movementRange;
+//					player.y+= Math.sin(angle)*movementRange;
+//					offset.x += dx;
+//					offset.y += dy;
+//					previousAngle = angle;
+//				}			
+//				if(previousMovementRange - distTolerance < movementRange 
+//					&& movementRange < previousMovementRange + distTolerance){
+//					directionCounter++;
+//				}else if(movementRange){
+//					directionCounter = 0;
+//				}
 				
 				previousdx = dx;
 				previousdy = dy;
@@ -538,22 +580,6 @@ package
 					projection.view = player.DASH_WEAK_IMAGE;
 					projection.visible = true;
 				}
-				
-				if(color!=0x000000)
-					color -= 0x0F0000;
-				
-				if(thickness<10)
-					thickness+=.2;
-				
-				if(!line)
-					line = new Shape();
-				line.graphics.clear();
-				line.graphics.lineStyle(thickness, color, 1,true,null,"round",null,15);
-				line.graphics.moveTo(offset.x, offset.y ); 
-				line.graphics.lineTo(offset.x+ displacement*Math.cos(angle) , offset.y + displacement*Math.sin(angle)); 
-				line.graphics.drawCircle(offset.x,offset.y,displacement+displacement*modfunc);
-				line.graphics.drawCircle(offset.x,offset.y,displacement-displacement*modfunc);
-				_ce.addChild(line);
 				
 			}
 		}
