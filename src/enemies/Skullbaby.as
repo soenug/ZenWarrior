@@ -42,7 +42,7 @@ package enemies
 			
 			super(name, params);
 			health = 100;
-			_view = new Image(Assets.getTexture("MonsterSprite"));
+			_view = Assets.getAtlas().getTexture(Assets.ENEMY_SKULLBABY);
 			_width = 1;
 			_height = 1;
 			

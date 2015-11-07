@@ -65,7 +65,7 @@ package
 
 	
 	
-	
+	//[SWF(width="5", height="300", frameRate="60", backgroundColor="#ffffff")]
 	public class StarlingGameState extends StarlingState
 	{
 		private var mouseDown:Boolean = false;
@@ -172,11 +172,11 @@ package
 			
 //			add(new Platform("bottom", {x:stage.stageWidth / 2, y:stage.stageHeight, width:stage.stageWidth}));
 //			add(new Platform("cloud", {x:250, y:250, width:170, oneWay:true}));
-			
-	
+		
 			projection = new CitrusSprite("projection");
 			projection.registration = "center";
 			projection.visible = false;
+			projection.view = new Image(Assets.getAtlas().getTexture(Assets.GHOST_DASH+"0000"));
 			
 			_box2D.world.SetGravity(new b2Vec2(0,0));
 			_box2D.world.SetContactListener(new GameContactListener());
@@ -187,9 +187,7 @@ package
 			
 			add(projection);
 			add(player);
-			//add(sword);
 			
-	
 //			var enemy:Enemy = new Enemy("enemy", {x:stage.stageWidth - 50, y:350, width:46, height:68, leftBound:20, rightBound:stage.stageWidth - 20});
 //			add(enemy);
 			
@@ -225,7 +223,7 @@ package
 				_ce.addChild(line);
 			}
 			
-			StarlingArt.setLoopAnimations(["mc_walk","mc_run","mc_sprint","mc_rotate"]);
+			StarlingArt.setLoopAnimations([Assets.HERO_WALK,Assets.HERO_RUN,Assets.HERO_SPRINT,Assets.HERO_PIVOT]);
 			
 			generateParticles();
 			generateThrowingEnemy();
@@ -316,7 +314,7 @@ package
 				var circle:Shape = new Shape();
 				var shade:int = Math.random()* 256;
 				
-				var colorTransform:ColorTransform = new ColorTransform(1,1,1,Math.random()*.3+.1,shade/4,0,shade,0);
+				var colorTransform:ColorTransform = new ColorTransform(1,1,1,Math.random()*.3+.1,255,0,255,0);
 				circle.graphics.beginFill(0x000000);
 				var radius:int = Math.random()*200 + 10 + ((Math.random()>.9)? 50*Math.random():0) + ((Math.random()>.95)? 100*Math.random():0);
 				particle.parallaxX = 200/radius;
@@ -387,16 +385,16 @@ package
 			var timeDelay:Number = (getTimer()-offset.z)/1000;
 			
 			if(timeDelay>DASH_STRONG_TIME){
-				player.state = player.DASH_STRONG;
+				player.state = player.SLASH;
 			}else if(timeDelay<DASH_STRONG_TIME && timeDelay>DASH_WEAK_TIME){
-				player.state = player.STILL;
+				player.state = player.IDLE;
 			}else if(timeDelay>0 && timeDelay<DASH_WEAK_TIME){
-				player.state = player.DASH_WEAK;
+				player.state = player.DASH;
 			}
 			
 			var angle:Number = direction(_dummy,new Point(player.x + dx,player.y + dy));
 			switch(player.state){
-				case player.DASH_WEAK:
+				case player.DASH:
 					player.zen-=25;
 					player.damage();
 					missingHealth+=25;
@@ -408,10 +406,10 @@ package
 							time: timeDelay,
 							transition:"easeOut",
 							overwrite:true
-							,onComplete: function completed():void{player.state=player.STILL;}
+							,onComplete: function completed():void{player.state=player.IDLE;}
 						});	
 					break;
-				case player.DASH_STRONG:
+				case player.SLASH:
 //					player.view = player.DASH_STRONG_IMAGE;
 					Tweener.addTween(player, 
 						{
@@ -420,7 +418,7 @@ package
 							time: .3,
 							transition:"easeOut",
 							overwrite:true
-							,onComplete: function completed():void{player.state=player.STILL; }
+							,onComplete: function completed():void{player.state=player.IDLE; }
 						});	
 					break;
 				default:
@@ -440,7 +438,7 @@ package
 				
 //			switch(player.state){
 //				case player.STILL:
-//					player.animation = "mc_idle";
+//					player.animation = "hero_idle";
 //					break;
 //				case player.DASH_STRONG:
 //					player.animation = "mc_das";
@@ -533,10 +531,10 @@ package
 					//check to see if there was insignificant 
 					//change in angle
 					if(Math.abs(lastAngle*180/Math.PI) < .5){
-						player.state = player.STILL;
+						player.state = player.IDLE;
 					}else{
-						if(lastState != player.ROTATE)
-							player.state = player.ROTATE;
+						if(lastState != player.PIVOT)
+							player.state = player.PIVOT;
 					}
 				}
 			
@@ -593,15 +591,11 @@ package
 				player.rotation= angle*180/Math.PI;	
 				
 				
-				
 				if(timeDelay>DASH_STRONG_TIME){
-					projection.view = player.STILL_IMAGE_GHOST;;
 					projection.visible = false;
 				}else if(timeDelay>DASH_WEAK_TIME){
-					projection.view = player.DASH_STRONG_IMAGE_GHOST;
 					projection.visible = true;
 				}else if(timeDelay>0){
-					projection.view = player.DASH_WEAK_IMAGE_GHOST;
 					projection.visible = true;
 				}
 				
@@ -646,7 +640,7 @@ package
 		private function updateHUD():void
 		{
 			
-			var temp:Point =  camera.pointToLocal(new Point(player.x-40,player.y+80));
+			var temp:Point =  camera.pointToLocal(new Point(player.x,player.y - 50));
 			var barSize:Number = 50;
 			var ratio = barSize/100;
 			
@@ -655,17 +649,21 @@ package
 				_ce.addChild(zenBar);	
 			}
 			zenBar.graphics.clear();
-			zenBar.graphics.lineStyle(9, 0x000000, 1,true,null,"round",null,15);
-			zenBar.graphics.moveTo(temp.x, temp.y);
-			zenBar.graphics.lineTo(temp.x + barSize,temp.y);
+//			zenBar.graphics.lineStyle(9, 0x000000, 1,true,null,"round",null,15);
+//			zenBar.graphics.moveTo(temp.x, temp.y);
+//			zenBar.graphics.lineTo(temp.x + barSize,temp.y);
+//			
+//			zenBar.graphics.lineStyle(6, 0xFFFFFF, 1,true,null,"round",null,15);
+//			zenBar.graphics.moveTo(temp.x, temp.y);
+//			zenBar.graphics.lineTo(temp.x + (player.zen + missingHealth) * ratio,temp.y);
 			
-			zenBar.graphics.lineStyle(6, 0xFFFFFF, 1,true,null,"round",null,15);
-			zenBar.graphics.moveTo(temp.x, temp.y);
-			zenBar.graphics.lineTo(temp.x + (player.zen + missingHealth) * ratio,temp.y);
+			zenBar.graphics.lineStyle(3, 0xFFFFFF, 1,true,null,"square",null,15);
+			zenBar.graphics.moveTo(temp.x + barSize/2,temp.y);
+			zenBar.graphics.lineTo(temp.x - barSize/2,temp.y);
 			
-			zenBar.graphics.lineStyle(3, 0xFF00FF, 1,true,null,"round",null,15);
-			zenBar.graphics.moveTo(temp.x, temp.y);
-			zenBar.graphics.lineTo(temp.x + player.zen*ratio ,temp.y);
+			zenBar.graphics.lineStyle(3, 0xFF00FF, 1,true,null,"square",null,15);
+			zenBar.graphics.moveTo(temp.x + (player.zen*ratio)/2,temp.y);
+			zenBar.graphics.lineTo(temp.x - (player.zen*ratio)/2,temp.y);
 
 			if(getTimer()%10==0)
 				missingHealth = 0;

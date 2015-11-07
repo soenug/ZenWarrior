@@ -7,42 +7,35 @@ package
 	import starling.textures.Texture;
 	import starling.textures.TextureAtlas;
 
+
 	public class Assets
 	{
-		[Embed(source="../media/graphics/spritegenerator.png")]
-		public static const SpriteGeneratorImage:Class;
+		[Embed(source="../media/graphics/sprites.png")]
+		public static const spritesPNG:Class;
 		
-		[Embed(source="../media/graphics/spritegenerator.xml", mimeType="application/octet-stream")]
-		public static const SpriteGeneratorXML:Class;
-		
-		[Embed(source="../media/graphics/hero_still.png")]
-		public static const DummySprite:Class;
-		
-		[Embed(source="../media/graphics/hero_strong.png")]
-		public static const DashStrong:Class;
-		
-		[Embed(source="../media/graphics/hero_quick.png")]
-		public static const DashWeak:Class;
-		
-		[Embed(source="../media/graphics/hero_still_ghost.png")]
-		public static const hero_still_ghost:Class;
-		
-		[Embed(source="../media/graphics/hero_strong_ghost.png")]
-		public static const hero_strong_ghost:Class;
-		
-		[Embed(source="../media/graphics/hero_quick_ghost.png")]
-		public static const hero_quick_ghost:Class;
-		
-		[Embed(source="../media/graphics/particle.png")]
-		public static const ParticleSprite:Class;
-		
-		
-		[Embed(source="../media/graphics/monster.png")]
-		public static const MonsterSprite:Class;
+		[Embed(source="../media/graphics/sprites.xml", mimeType="application/octet-stream")]
+		public static const spritesXML:Class;
 
 		private static var gameTextures:Dictionary = new Dictionary();
 		private static var gameTextureAtlas:TextureAtlas;
 		private static var gameSounds:Dictionary = new Dictionary();
+		
+		//LIST OF ALL TEXTURE NAMES HERE
+		public static const HERO_IDLE:String = "hero_idle";
+		public static const HERO_WALK:String = "hero_walk";
+		public static const HERO_RUN:String = "hero_run";
+		public static const HERO_SPRINT:String = "hero_sprint";
+		public static const HERO_PIVOT:String = "hero_pivot";
+		public static const GHOST_DASH:String = "ghost_dash";
+		public static const HERO_DASH:String = "hero_dash";
+		public static const HERO_SLASH:String = "hero_slash";
+		
+		public static const ENEMY_SKULLBABY:String = "enemy_skullbaby.png";
+		public static const ENEMY_BULLET:String = "enemy_bullet.png";
+		
+		public static const HERO_ASSETS:Array.<String> = 
+			[HERO_WALK,HERO_IDLE,HERO_RUN,HERO_SPRINT,
+				HERO_PIVOT,GHOST_DASH,HERO_DASH,HERO_SLASH];
 		
 		public static function getTexture(name:String):Texture{
 			if(gameTextures[name] == undefined){
@@ -54,8 +47,8 @@ package
 		
 		public static function getAtlas():TextureAtlas{
 			if(gameTextureAtlas == null){
-				var texture:Texture = getTexture("SpriteGeneratorImage");
-				var xml:XML = XML(new SpriteGeneratorXML());
+				var texture:Texture = getTexture("spritesPNG");
+				var xml:XML = XML(new spritesXML());
 				gameTextureAtlas = new TextureAtlas(texture,xml);
 			}
 			return gameTextureAtlas;

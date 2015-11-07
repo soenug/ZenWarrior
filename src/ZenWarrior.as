@@ -7,11 +7,9 @@ package
 	import citrus.core.starling.StarlingCitrusEngine;
 	import citrus.sounds.CitrusSound;
 	
-	[SWF(width="5", height="300", frameRate="60", backgroundColor="#ffffff")]
+	[SWF(backgroundColor="#222222", frameRate="60", width="800", height="600")]
 	public class ZenWarrior extends StarlingCitrusEngine
 	{
-		
-		
 		private var _starling:Starling;
 		public function ZenWarrior()
 		{

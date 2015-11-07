@@ -59,25 +59,25 @@ package
 		private var _zenModifier:Number;
 		
 		public var l:Number = 0;
-		public const STILL:Number = l++;
+		public const IDLE:Number = l++;
 		public const WALK:Number = l++;
 		public const RUN:Number = l++;
 		public const SPRINT:Number = l++;
-		public const DASH_WEAK:Number = l++;
-		public const DASH_STRONG:Number = l++;
+		public const DASH:Number = l++;
+		public const SLASH:Number = l++;
 		public const PLAYER:Number = l++;
-		public const ROTATE:Number = l++;
+		public const PIVOT:Number = l++;
 		
 		public const states:Array.<String> = ["idle","walk","run","sprint","dash","slash","player","rotate"];
 		
-		public const STILL_IMAGE:Image = new Image(Assets.getTexture("DummySprite"));
-		public  const DASH_STRONG_IMAGE:Image = new Image(Assets.getTexture("DashStrong"));
-		public  const DASH_WEAK_IMAGE:Image = new Image(Assets.getTexture("DashWeak"));
-		
-		public  const STILL_IMAGE_GHOST:Image = new Image(Assets.getTexture("hero_still_ghost"));
-		public  const DASH_STRONG_IMAGE_GHOST:Image = new Image(Assets.getTexture("hero_strong_ghost"));
-		public  const DASH_WEAK_IMAGE_GHOST:Image = new Image(Assets.getTexture("hero_quick_ghost"));
-		
+//		public const STILL_IMAGE:Image = new Image(Assets.getTexture("DummySprite"));
+//		public  const DASH_STRONG_IMAGE:Image = new Image(Assets.getTexture("DashStrong"));
+//		public  const DASH_WEAK_IMAGE:Image = new Image(Assets.getTexture("DashWeak"));
+//		
+//		public  const STILL_IMAGE_GHOST:Image = new Image(Assets.getTexture("hero_still_ghost"));
+//		public  const DASH_STRONG_IMAGE_GHOST:Image = new Image(Assets.getTexture("hero_strong_ghost"));
+//		public  const DASH_WEAK_IMAGE_GHOST:Image = new Image(Assets.getTexture("hero_quick_ghost"));
+//		
 		private var _walkspeed:Number;
 		private var _runspeed:Number;
 		private var _sprintspeed:Number;
@@ -92,15 +92,17 @@ package
 			_ce = CitrusEngine.getInstance();
 			_box2D = _ce.state.getFirstObjectByType(Box2D) as Box2D;
 			
-			var ta:TextureAtlas = Assets.getAtlas();
-			var heroSequence:AnimationSequence = new AnimationSequence(ta, ["mc_idle","mc_walk","mc_run","mc_sprint","mc_rotate","mc_ghost_dash","mc_dash","mc_slash"],"mc_idle",60,false);
-			
 			super(name, params);
 
 			_walkspeed = maxSpeed*25;
 			_runspeed = maxSpeed*.50;
 			_sprintspeed = maxSpeed*.75;
-			_view = heroSequence;
+			
+			_view = new AnimationSequence(
+				Assets.getAtlas(), 
+				Assets.HERO_ASSETS,
+				Assets.HERO_IDLE,
+				60,false);
 			_width = 1;
 			_height = 1;
 		
@@ -300,14 +302,14 @@ package
 			
 			//swing silhouette receives 0% damage and deals 100 damage
 			_fixtureDef.shape = _swing_shape;
-			_fixtureDef.userData = DASH_WEAK;
+			_fixtureDef.userData = DASH;
 			_fixtureDef.filter.categoryBits = BDVars.SWORD_MASK;
 			_fixtureDef.filter.maskBits = BDVars.ENEMY_MASK;
 			_swing_fixture = body.CreateFixture(_fixtureDef);
 			
 			//slash silhouette receives 0% damage and deals 150 damage
 			_fixtureDef.shape = _slash_shape;
-			_fixtureDef.userData = DASH_STRONG;
+			_fixtureDef.userData = SLASH;
 			_fixtureDef.filter.categoryBits = BDVars.SWORD_MASK;
 			_fixtureDef.filter.maskBits = BDVars.ENEMY_MASK;
 			_slash_fixture = body.CreateFixture(_fixtureDef);
@@ -331,12 +333,15 @@ package
 			if(starlingart){
 				if(!colorFilter){
 					starlingart.filter = colorFilter = new ColorMatrixFilter();
+					colorFilter.adjustBrightness(1);
 				}else{
 					if(hurt){
-						colorFilter.adjustBrightness(1);
+						starlingart.alpha = 0;
+						//colorFilter.
 						hurt = false;
 					}else{
-						colorFilter.reset();
+						starlingart.alpha = 1;
+						//colorFilter.reset();
 					}
 				}
 				starlingart.alpha = zen/100;
@@ -364,26 +369,26 @@ package
 			}
 			
 			switch(_state){
-				case ROTATE:
-					animation = "mc_rotate";
+				case PIVOT:
+					animation = Assets.HERO_PIVOT;
 					break;
 				case WALK:
-					animation = "mc_walk";
+					animation = Assets.HERO_WALK;
 					break;
 				case RUN:
-					animation = "mc_run";
+					animation = Assets.HERO_RUN;
 					break;
 				case SPRINT:
-					animation = "mc_sprint";
+					animation = Assets.HERO_SPRINT;
 					break;
-				case STILL:
-					animation = "mc_idle";
+				case IDLE:
+					animation = Assets.HERO_IDLE;
 					break;
-				case DASH_WEAK:
-					animation = "mc_dash";
+				case DASH:
+					animation = Assets.HERO_DASH;
 					break;
-				case DASH_STRONG:
-					animation = "mc_slash";
+				case SLASH:
+					animation = Assets.HERO_SLASH;
 					break;
 			}
 			
