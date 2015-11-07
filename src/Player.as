@@ -1,5 +1,7 @@
 package
 {
+	import flash.geom.Point;
+	
 	import Box2D.Collision.b2Manifold;
 	import Box2D.Collision.Shapes.b2CircleShape;
 	import Box2D.Collision.Shapes.b2PolygonShape;
@@ -35,24 +37,12 @@ package
 		//negative numbers decrease forgiveness
 		private var collisionForgiveness:Number = .8;
 		
-		private var _sword_body:b2Body;
-		private var _sword_bDef:b2BodyDef;
-		private var _sword_fixture:b2Fixture;
-		private var _sword_fDef:b2FixtureDef;
-		private var _sword_shape:b2Shape;
-		private var _swordToHand_jointDef:b2RevoluteJointDef;
-		private var _swordToHand_joint:b2RevoluteJoint;
+		private var _swing_fixture:b2Fixture;
+		private var _swing_shape:b2PolygonShape;
 		
-
-		private var _hand_body:b2Body;
-		private var _hand_bDef:b2BodyDef;
-		private var _hand_fixture:b2Fixture;
-		private var _hand_fDef:b2FixtureDef;
-		private var _hand_shape:b2Shape;
-		private var _handDef:b2RevoluteJointDef;
-		private var _hand:b2RevoluteJoint;
-		private var _handToBody_jointDef:b2RevoluteJointDef;
-		private var _handToBody_joint:b2RevoluteJoint;
+		private var _slash_fixture:b2Fixture;
+		private var _slash_shape:b2PolygonShape;
+	
 		private var _minSpeed:Number;
 		private var _maxSpeed:Number;
 		private var _currentSpeed:Number;
@@ -66,8 +56,9 @@ package
 		public const MOVE:Number = l++;
 		public const DASH_WEAK:Number = l++;
 		public const DASH_STRONG:Number = l++;
+		public const PLAYER:Number = l++;
 		
-		public  const STILL_IMAGE:Image = new Image(Assets.getTexture("DummySprite"));
+		public const STILL_IMAGE:Image = new Image(Assets.getTexture("DummySprite"));
 		public  const DASH_STRONG_IMAGE:Image = new Image(Assets.getTexture("DashStrong"));
 		public  const DASH_WEAK_IMAGE:Image = new Image(Assets.getTexture("DashWeak"));
 		
@@ -194,56 +185,53 @@ package
 			_bodyDef.angle = _rotation;
 			_bodyDef.fixedRotation = true;
 			_bodyDef.allowSleep = false;
-			//			_bodyDef.fixedRotation = true;
-			//			_bodyDef.allowSleep = false;
-			
-//			_sword_bDef = new b2BodyDef();
-//			_sword_bDef.type = b2Body.b2_dynamicBody;
-//			_sword_bDef.position = new b2Vec2(_x, _y);
-//			_sword_bDef.angle = _rotation;
-//			
-//			_hand_bDef = new b2BodyDef();
-//			_hand_bDef.type = b2Body.b2_dynamicBody;
-//			_hand_bDef.position = new b2Vec2(_x, _y);
-//			_hand_bDef.angle = _rotation;
+	
 			
 		}
 		
-		override protected function createBody():void{
-			
-			super.createBody();
-			
-//			_sword_body = _box2D.world.CreateBody(_sword_bDef) as b2Body;
-//			_hand_body = _box2D.world.CreateBody(_hand_bDef) as b2Body;
-		}
+//		override protected function createBody():void{
+//			
+//			super.createBody();
+//		}
 		
 		
 		override protected function createShape():void{
 			
+			var offset:Point = new Point(0,0);
 			var shape:b2PolygonShape = new b2PolygonShape();
 			var radius:Number = 1;
+			var angle:Number = 0;
 			var vertices:Vector.<b2Vec2> = new Vector.<b2Vec2>();
-			vertices.push(new b2Vec2(0,0));
+			vertices.push(new b2Vec2(0 + offset.x,0 +  offset.y));
 			for (var i:int = 0; i < 18; i++) {
-				var angle:Number = i/16 * 2*Math.PI;
-				vertices.push(new b2Vec2( radius * Math.cos(angle), radius * Math.sin(angle) ));
+				angle = i/16 * 2*Math.PI;
+				vertices.push(new b2Vec2( radius * Math.cos(angle) +  offset.x, radius * Math.sin(angle) +  offset.y));
 			}
-			shape.SetAsVector(vertices,18);//SetAsOrientedBox(1.6,.25,new b2Vec2(-1,-1));
-			
-//			shape.SetAsOrientedBox(
-//				_width*collisionForgiveness,
-//				_height*collisionForgiveness,
-//				new b2Vec2(.5,.08));
+			shape.SetAsVector(vertices,18);
+
 			_shape = shape;
 			
-//			var sword_shape:b2PolygonShape = new b2PolygonShape();
-//			sword_shape.SetAsOrientedBox(1.6,.25,new b2Vec2(-1,-1));
-//			_sword_shape = sword_shape;
-//			
-//			var hand_shape:b2PolygonShape = new b2PolygonShape();
-//			hand_shape.SetAsOrientedBox(.25,.25,new b2Vec2(.5,-1));
-//			_hand_shape = hand_shape;
+			radius = 1
+			vertices = new Vector.<b2Vec2>();
+			vertices.push(new b2Vec2(0 +  offset.x,0+  offset.y));
+			for (i = 0; i < 6; i++) {
+				angle = i / 6.0 * .5* Math.PI - Math.PI/4;
+				radius+=.3;
+				vertices.push(new b2Vec2( radius * Math.cos(angle) +  offset.x, 1.2*radius * Math.sin(angle) +  offset.y));
+			}
+			_swing_shape = new b2PolygonShape();
+			_swing_shape.SetAsVector(vertices,7);
+
 			
+			var length:Number = 1.5;
+			var width:Number = .2;
+//			vertices = new Vector.<b2Vec2>();
+//			vertices.push(new b2Vec2(-.25,0));
+//			vertices.push(new b2Vec2(.25,0));
+//			vertices.push(new b2Vec2(-.25,radius));
+//			vertices.push(new b2Vec2(.25,radius));
+			_slash_shape = new b2PolygonShape();
+			_slash_shape.SetAsOrientedBox(length,width,new b2Vec2(length +  offset.x,width/2+  offset.y));
 		}
 		
 		override protected function defineFixture():void{
@@ -251,73 +239,42 @@ package
 			super.defineFixture();
 			_fixtureDef.friction = 0;
 			_fixtureDef.restitution = 0;
-//			
-//			_sword_fDef = new b2FixtureDef();
-//			_sword_fDef.shape = _sword_shape;
-//			_sword_fDef.density = 1;
-//			_sword_fDef.friction = 0.6;
-//			
-//			_hand_fDef = new b2FixtureDef();
-//			_hand_fDef.shape = _hand_shape;
-//			_hand_fDef.density = 1;
-//			_hand_fDef.friction = 0.6;
-			
-			//_fixtureDef.filter.categoryBits = PhysicsCollisionCategories.Get("GoodGuys");
-			//_fixtureDef.filter.maskBits = PhysicsCollisionCategories.GetAll();
-		
+			_fixtureDef.density = 1;
 		}
 		
 		override protected function createFixture():void{
 			
 			super.createFixture();
 			
+			
+			//player's body. User data is set to a 
+			//data pair indicating how much damage this
+			//fixture recieves and deals respectively
+			//receives 100% damage and deals 0 damage
+			//_fixtureDef.userData = PLAYER;
+			_fixtureDef.userData= PLAYER;
+			_fixtureDef.filter.categoryBits = BDVars.PLAYER_MASK;
+			_fixtureDef.filter.maskBits = BDVars.ENEMY_MASK + BDVars.WALL_MASK;
 			_fixture = _body.CreateFixture(_fixtureDef);
-//			_sword_fixture = body.CreateFixture(_sword_fDef);
-//			_hand_fixture = body.CreateFixture(_hand_fDef);
+			
+			//swing silhouette receives 0% damage and deals 100 damage
+			_fixtureDef.shape = _swing_shape;
+			_fixtureDef.userData = DASH_WEAK;
+			_fixtureDef.filter.categoryBits = BDVars.SWORD_MASK;
+			_fixtureDef.filter.maskBits = BDVars.ENEMY_MASK;
+			_swing_fixture = body.CreateFixture(_fixtureDef);
+			
+			//slash silhouette receives 0% damage and deals 150 damage
+			_fixtureDef.shape = _slash_shape;
+			_fixtureDef.userData = DASH_STRONG;
+			_fixtureDef.filter.categoryBits = BDVars.SWORD_MASK;
+			_fixtureDef.filter.maskBits = BDVars.ENEMY_MASK;
+			_slash_fixture = body.CreateFixture(_fixtureDef);
 			
 		}
 		
-		override protected function defineJoint():void{
-		
-//			_swordToHand_jointDef = new b2RevoluteJointDef();
-//			_swordToHand_jointDef.bodyA = _hand_body;
-//			_swordToHand_jointDef.bodyB = _sword_body;
-//			_swordToHand_jointDef.lowerAngle = -0.5 * Math.PI; // -90 degrees 
-//			_swordToHand_jointDef.lowerAngle =  0.25 * Math.PI; // 45 degrees 
-//			_swordToHand_jointDef.enableMotor = true;
-//			_swordToHand_jointDef.maxMotorTorque = 6
-//			_swordToHand_jointDef.motorSpeed = 5;
-//			_swordToHand_jointDef.Initialize(_hand_body,_sword_body, new b2Vec2(0,0));
-//			_swordToHand_jointDef.localAnchorA.Set(0,0);
-//			_swordToHand_jointDef.localAnchorB.Set(1,1);
-//			
-//			_handToBody_jointDef = new b2RevoluteJointDef();
-//			_handToBody_jointDef.bodyA = _hand_body;
-//			_handToBody_jointDef.bodyB = _body;
-//			_handToBody_jointDef.lowerAngle = -0.5 * Math.PI; // -90 degrees 
-//			_handToBody_jointDef.lowerAngle =  0.25 * Math.PI; // 45 degrees 
-//			_handToBody_jointDef.enableMotor = true;
-//			_handToBody_jointDef.maxMotorTorque = 6
-//			_handToBody_jointDef.motorSpeed = 0;
-//			_handToBody_jointDef.localAnchorA.Set(0,0);
-//			_handToBody_jointDef.localAnchorB.Set(1,1);
-		}
-		
-		
-		override protected function createJoint():void{
-			
-			super.createJoint();
-			
-			
-			
-//			_swordToHand_joint = _box2D.world.CreateJoint(_swordToHand_jointDef) as b2RevoluteJoint;
-//			_swordToHand_joint.SetUserData(this);
-			
-//			_handToBody_joint = _box2D.world.CreateJoint(_handToBody_jointDef) as b2RevoluteJoint;
-//			_handToBody_joint.SetUserData(this);
-			
-		}
-		
+		//override protected function defineJoint():void{}
+		//override protected function createJoint():void{}
 		override public function handleBeginContact(contact:b2Contact):void{}
 		override public function handleEndContact(contact:b2Contact):void{}
 		override public function handlePostSolve(contact:b2Contact, impulse:b2ContactImpulse):void{}
@@ -325,14 +282,6 @@ package
 		
 		public function attack(type:String):void
 		{
-//			trace("enter" );
-//			_sword_body.ApplyTorque(.2);
-//			switch(attack){
-//				case "dash":
-//					_sword_body.ApplyTorque(.2);
-//					trace("dash!");
-//					break;
-//			}
 			
 		}
 		

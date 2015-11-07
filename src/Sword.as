@@ -29,6 +29,8 @@ package
 	import citrus.physics.box2d.IBox2DPhysicsObject;
 	import citrus.view.ISpriteView;
 	
+	import enemies.Skullbaby;
+	
 	import starling.display.Image;
 	
 	public class Sword extends Box2DPhysicsObject
@@ -61,10 +63,8 @@ package
 			_player = params.player;
 			
 			super(name, params);
-			//_view = new Image(Assets.getTexture("DummySprite"));
 			_width = 1;
 			_height = 1;
-			//_ce.stage.addEventListener(Event.ENTER_FRAME,resetAttack);
 			
 		}
 		
@@ -92,21 +92,13 @@ package
 			_bodyDef.position = new b2Vec2(_x, _y);
 			_bodyDef.angle = 0;
 			_bodyDef.allowSleep = false;
-			//_bodyDef.fixedRotation = true;
-			//_bodyDef.angularDamping =.1;
-			
-			//_hand_bDef = new b2BodyDef();
-			//_hand_bDef.type = b2Body.b2_dynamicBody;
-			//_hand_bDef.position = new b2Vec2(_x, _y);
-			//_hand_bDef.angle = _rotation;
 			
 		}
 		
 		override protected function createBody():void{
 			
 			super.createBody();
-
-			//_hand_body = _box2D.world.CreateBody(_hand_bDef) as b2Body;
+			
 		}
 		
 		
@@ -121,34 +113,22 @@ package
 				vertices.push(new b2Vec2( radius * Math.cos(angle), 1.2*radius * Math.sin(angle) ));
 			}
 			var sword_shape:b2PolygonShape = new b2PolygonShape();
-			sword_shape.SetAsVector(vertices,7);//SetAsOrientedBox(1.6,.25,new b2Vec2(-1,-1));
+			sword_shape.SetAsVector(vertices,7);
 			_shape = sword_shape;
-			
-//			var hand_shape:b2PolygonShape = new b2PolygonShape();
-//			hand_shape.SetAsOrientedBox(.25,.25,new b2Vec2(.5,-1));
-			//_hand_shape = hand_shape;
 			
 		}
 		
 		override protected function defineFixture():void{
 			
 			super.defineFixture();
-			_fixtureDef.friction = 0;
-			_fixtureDef.restitution = 0;
-			
 			_fixtureDef = new b2FixtureDef();
 			_fixtureDef.shape = _shape;
 			_fixtureDef.density = 1;
-			_fixtureDef.friction = 0.6;
-			_fixtureDef.isSensor = true;
+			_fixtureDef.friction = 0;
+//			_fixtureDef.isSensor = true;
 			
-			//_hand_fDef = new b2FixtureDef();
-			//_hand_fDef.shape = _hand_shape;
-			//_hand_fDef.density = 1;
-			//_hand_fDef.friction = 0.6;
-			
-			//_fixtureDef.filter.categoryBits = PhysicsCollisionCategories.Get("GoodGuys");
-			//_fixtureDef.filter.maskBits = PhysicsCollisionCategories.GetAll();
+//			_fixtureDef.filter.categoryBits = PhysicsCollisionCategories.Get("Enemies");
+//			_fixtureDef.filter.maskBits = PhysicsCollisionCategories.GetAll();
 			
 		}
 		
@@ -157,7 +137,6 @@ package
 			super.createFixture();
 			
 			_fixture = _body.CreateFixture(_fixtureDef);
-//			_hand_fixture = _hand_body.CreateFixture(_hand_fDef);
 			
 		}
 		
@@ -165,17 +144,7 @@ package
 			
 			_swordToHand_jointDef = new b2WeldJointDef();
 			_swordToHand_jointDef.bodyA = _player.body;;
-			_swordToHand_jointDef.bodyB = _body;
-//			_swordToHand_jointDef.lowerAngle = 0 * Math.PI; // 0 degrees 
-//			_swordToHand_jointDef.upperAngle =  1 * Math.PI; // 180 degrees 
-//			_swordToHand_jointDef.enableMotor = true;
-//			_swordToHand_jointDef.referenceAngle = 0;
-//			_swordToHand_jointDef.enableLimit = true;
-//			_swordToHand_jointDef.maxMotorTorque = 6;
-//			_swordToHand_jointDef.motorSpeed = 0;
-//			_swordToHand_jointDef.localAnchorA.Set(0,0);
-//			_swordToHand_jointDef.localAnchorB.Set(0,0);
-						
+			_swordToHand_jointDef.bodyB = _body;						
 		}
 		
 		
@@ -183,13 +152,8 @@ package
 			
 			super.createJoint();
 			
-//			_handToPlayer_joint = _box2D.world.CreateJoint(_handToPlayer_jointDef) as b2WeldJoint;
-//			_handToPlayer_joint.SetUserData(this);
-			
 			_swordToHand_joint = _box2D.world.CreateJoint(_swordToHand_jointDef) as b2WeldJoint;
-//			_swordToHand_joint.SetUserData(this);
-			
-			
+			_swordToHand_joint.SetUserData(this);
 			
 		}
 		
@@ -197,42 +161,7 @@ package
 		override public function handleEndContact(contact:b2Contact):void{}
 		override public function handlePostSolve(contact:b2Contact, impulse:b2ContactImpulse):void{}
 		override public function handlePreSolve(contact:b2Contact, oldManifold:b2Manifold):void{}
-		
-		public function beginAttack(type:String):void
-		{
-			
-			trace("enter" );
-			_body.SetAngle(0);
-			_body.SetAngularVelocity(.5);
-//			switch(attack){
-//				case "dash":
-//					_body.ApplyTorque(.2);
-//					trace("dash!");
-//					break;
-//			}
-			
-		}
-		
-		
-		
-		protected function resetAttack(event:Event):void
-		{
-//			if(_swordToHand_joint.GetJointAngle() >= _swordToHand_joint.GetUpperLimit()){
-//				trace("too big");
-//				_swordToHand_joint.SetMotorSpeed(.01);
-//			}else if(_swordToHand_joint.GetJointAngle() <= _swordToHand_joint.GetLowerLimit()){
-//				_swordToHand_joint.SetMotorSpeed(-.01);
-//				trace("too small");
-//			}
-		}
-		
-		public function endAttack(type:String):Object
-		{
-			trace("end");
-			_body.SetAngle(0);
-			_body.SetAngularVelocity(0);
-			return null;
-		}
+	
 	}
 	
 	

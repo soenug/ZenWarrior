@@ -28,7 +28,8 @@ package
 	import Box2D.Common.Math.b2Vec2;
 	import Box2D.Dynamics.b2Body;
 	import Box2D.Dynamics.b2BodyDef;
-	import Box2D.Dynamics.b2DebugDraw;
+
+	
 	import Box2D.Dynamics.b2FixtureDef;
 	import Box2D.Dynamics.Contacts.b2Contact;
 	
@@ -55,8 +56,10 @@ package
 	import starling.display.Sprite;
 	import starling.events.Touch;
 	import starling.events.TouchEvent;
+	import starling.geom.Polygon;
 	import starling.textures.Texture;
 	import starling.utils.AssetManager;
+	import enemies.Skullbaby;
 
 
 	
@@ -92,7 +95,7 @@ package
 		private var particleAlpha:Number = .10;
 		private var speedList:Object;
 		private var atmosphereRange:Number = 700;
-		private var enemyThrowList:Vector.<CitrusSprite>;
+		private var enemyThrowList:Vector.<Skullbaby>;
 		private var timer:Timer;
 		private var projectileList:Vector.<Projectile>;
 		private var health:Number;
@@ -107,8 +110,8 @@ package
 		public var _box2D:Box2D;
 		private var sword:Sword;
 		private var projection:CitrusSprite;
-		private const DASH_STRONG_TIME:Number = .3;
-		private const DASH_WEAK_TIME:Number = .3;
+		private const DASH_WEAK_TIME:Number = .36;
+		private const DASH_STRONG_TIME:Number = DASH_WEAK_TIME;
 		private var cameraOffset:Point;
 		private var los:Number = 200;
 		private var debug:Boolean = false;
@@ -121,15 +124,14 @@ package
 		private var previousDisplacement:Number;
 		private var displacement:Number;
 		private var zenBar:Shape;
+		private var missingHealth:Number = 0;
 		
 		public function StarlingGameState() {
 			super();
 		}
 		
 		override public function initialize():void {
-			
-			
-			
+		
 			super.initialize();
 			health = 100;
 			
@@ -164,18 +166,15 @@ package
 			
 //			add(new Platform("bottom", {x:stage.stageWidth / 2, y:stage.stageHeight, width:stage.stageWidth}));
 //			add(new Platform("cloud", {x:250, y:250, width:170, oneWay:true}));
-//			
-//			var coin:Coin = new Coin("coin", {x:360, y:200});
-//			add(coin);
-//			
-//			var hero:Hero = new Hero("hero", {x:100, y:350, width:60, height:135});
-//			add(hero);
 			
 	
 			projection = new CitrusSprite("projection");
+			projection.registration = "center";
 			projection.visible = false;
 			
 			_box2D.world.SetGravity(new b2Vec2(0,0));
+			_box2D.world.SetContactListener(new GameContactListener());
+
 			//player uses STAGE COORDINATES
 			player= new Player("player", {x:100,y:200,maxSpeed:10,minSpeed:1,zenRegen:1/5,zen:100,zenModifier:1,currentSpeed:10});
 			sword = new Sword("sword", {"player":player});
@@ -184,9 +183,7 @@ package
 			add(player);
 			//add(sword);
 			
-//			box2D.debugView.debugMode(b2DebugDraw.e_shapeBit|b2DebugDraw.e_jointBit);
-//			(box2D.debugView.debugDrawer as b2DebugDraw).SetFlags(b2DebugDraw.e_shapeBit | b2DebugDraw.e_jointBit);
-			
+	
 //			var enemy:Enemy = new Enemy("enemy", {x:stage.stageWidth - 50, y:350, width:46, height:68, leftBound:20, rightBound:stage.stageWidth - 20});
 //			add(enemy);
 			
@@ -216,6 +213,10 @@ package
 			_ce.stage.addEventListener(MouseEvent.MOUSE_UP, touchEnd);
 			_ce.stage.addEventListener(Event.ENTER_FRAME, enterFrame, false, 0,true);
 		
+			if(!line){
+				line = new Shape();
+				_ce.addChild(line);
+			}
 			
 			generateParticles();
 			generateThrowingEnemy();
@@ -232,7 +233,7 @@ package
 			if(enemyThrowList){
 				for(var k:int = 0; k < enemyThrowList.length; k++){
 					if(k%(enemyThrowList.length/5)==0){
-						var enemy:CitrusSprite = enemyThrowList[k];
+						var enemy:Skullbaby = enemyThrowList[k];
 						var projectile:CitrusSprite = new CitrusSprite("enemy", {x: 100, y: 150, width: 1, height: 1});
 						projectile.registration = "center";
 						
@@ -269,11 +270,11 @@ package
 			timer.addEventListener(TimerEvent.TIMER, throwAttack );
 			
 			if(!enemyThrowList)
-				enemyThrowList = new Vector.<CitrusSprite>();
+				enemyThrowList = new Vector.<Skullbaby>();
 			var count:int = 6;
 			
 			while(count--){
-				var enemy:CitrusSprite = new CitrusSprite("enemy", {x: 100, y: 150, width: 1, height: 1});
+				var enemy:Skullbaby = new Skullbaby("skullbaby", {x: 100, y: 150, width: 1, height: 1});
 				enemy.registration = "center";
 				
 				var distance:Number = Math.random()*5+700;
@@ -281,19 +282,7 @@ package
 				
 				enemy.x = player.x + distance*Math.cos(angle);
 				enemy.y = player.y + distance*Math.sin(angle);
-			
-				var rect:Shape = new Shape();
-				rect.graphics.beginFill(0xFF0000);
-				var radius:int = 50;
-				rect.graphics.drawRect(radius,radius,radius,radius);	//does not affect global sprite pos
-				
-				var bmpData:BitmapData = new BitmapData(radius*2, radius*2, true, 0x000000);
-				bmpData.draw(rect);
-				
-				var texture:Texture = Assets.getTexture("MonsterSprite");
-				var image:Image = new Image(texture);
-				enemy.view = image;
-				
+	
 				add(enemy);
 				enemyThrowList.push(enemy);
 				
@@ -364,11 +353,6 @@ package
 			
 			color = 0xFF0000;
 			thickness = 1;
-			if(line){
-				if(_ce.contains(line)){
-					_ce.stage.removeChild(line);
-				}
-			}
 			
 			var cFLmouse:Point = _camera.pointFromLocal(_ce.mouseX, _ce.mouseY);
 //			offset = new Vector3D(cFLmouse.x, cFLmouse.y, getTimer(),0);
@@ -379,6 +363,7 @@ package
 		
 		private function touchEnd(e:MouseEvent):void{
 			
+			line.graphics.clear();
 //			if(displacement >= dragRange){
 //				player.view = player.DASH_STRONG_IMAGE;;
 //				player.state = player.DASH_STRONG;;
@@ -403,6 +388,7 @@ package
 			switch(player.state){
 				case player.DASH_WEAK:
 					player.zen-=25;
+					missingHealth+=25;
 					player.view = player.DASH_WEAK_IMAGE;
 					Tweener.addTween(player, 
 						{
@@ -415,7 +401,6 @@ package
 						});	
 					break;
 				case player.DASH_STRONG:
-					player.zen-=5;
 					player.view = player.DASH_STRONG_IMAGE;
 					Tweener.addTween(player, 
 						{
@@ -464,21 +449,15 @@ package
 			}
 //			
 			updateHUD();
-			if(gameOver())
+			if(gameOver()){
 				return;
+			}
 			
-			diagnosticPrint();
+			//diagnosticPrint();
 			player.updateZen();
 			animateAtmosphere();
 			animateEnemies();
 			animateProjectiles();
-				
-			if(line){
-				line.graphics.clear();
-				if(_ce.contains(line)){
-					_ce.removeChild(line);
-				}
-			}
 			
 			if(mouseDown){
 				
@@ -493,6 +472,7 @@ package
 				dx = (_ce.mouseX-offset.x); //+ 2*(_camera.camPos.x - cameraOffset.x);
 				dy = (_ce.mouseY-offset.y);// + 2*(_camera.camPos.y - cameraOffset.y);
 				
+				
 				var angle:Number = direction(_dummy,new Point(dx+player.x,dy+player.y));
 				var timeDelay:Number = (getTimer()-offset.z)/1000;
 				displacement = getDistance(new Point(0,0),new Point(dx,dy));
@@ -501,8 +481,10 @@ package
 				var modfunc:Number = (Math.pow(2, displacement/dragRange*3)-1)/7 ;
 				//f(x)*max + min
 				var movementRange:Number = modfunc * player.maxSpeed + player.minSpeed;
-				trace( movementRange);
+				//trace( movementRange);
 		
+				
+				
 				//move if the player is trying to move
 				if(displacement < 50){
 					displacement = 50;
@@ -524,14 +506,16 @@ package
 					previousDisplacement = displacement;
 				}
 				
+				projection.rotation = angle*180/Math.PI;
+				projection.x = player.x + dx;
+				projection.y = player.y + dy;
+				
 				if(color!=0x000000)
 					color -= 0x0F0000;
 				
 				if(thickness<10)
 					thickness+=.2;
 				
-				if(!line)
-					line = new Shape();
 				line.graphics.clear();
 				line.graphics.lineStyle(1, 0xFF00FF, 1,true,null,"round",null,15);
 				line.graphics.moveTo(offset.x, offset.y ); 
@@ -540,55 +524,14 @@ package
 				line.graphics.drawCircle(offset.x,offset.y,displacement+30);
 				line.graphics.lineStyle(1, 0xFF00FF, 1,true,null,"round",null,15);
 				line.graphics.drawCircle(offset.x,offset.y,displacement-20);
-				_ce.addChild(line);
-				
-				
-//				player.x+= Math.cos(angle)*movementRange;
-//				player.y+= Math.sin(angle)*movementRange;
-				
-				//make sure player doesn't go too fast
-//				if(displacement > player.maxSpeed){
-//					player.currentSpeed = player.maxSpeed;
-//				}else if(movementRange < player.minSpeed){
-//					player.currentSpeed = player.minSpeed;
-//				}else{
-//					player.currentSpeed = movementRange;
-//				}
-//				var controllerX:Number = offset.x+ displacement*Math.cos(angle);
-//				var controllerY:Number =  offset.y + displacement*Math.sin(angle); 
-//				var lowerX:Number =  offset.x + (displacement+displacement*modfunc)*Math.cos(angle);
-//				line.graphics.drawCircle(offset.x,offset.y,displacement+displacement*modfunc);
-//				line.graphics.drawCircle(offset.x,offset.y,displacement-displacement*modfunc);
-//			
-//				if( < controllerX 
 			
-//				var radTolerance:Number = 50*Math.PI/180;
-//				var distTolerance:Number = 10;
-//				//if angle is a number between +/- PI/3 previousangle
-//				if(previousAngle - radTolerance < angle && angle < previousAngle + radTolerance){
-//					player.x+= Math.cos(angle)*movementRange;
-//					player.y+= Math.sin(angle)*movementRange;
-//				}else if(angle){
-//					player.x+= Math.cos(angle)*movementRange;
-//					player.y+= Math.sin(angle)*movementRange;
-//					offset.x += dx;
-//					offset.y += dy;
-//					previousAngle = angle;
-//				}			
-//				if(previousMovementRange - distTolerance < movementRange 
-//					&& movementRange < previousMovementRange + distTolerance){
-//					directionCounter++;
-//				}else if(movementRange){
-//					directionCounter = 0;
-//				}
 				
 				previousdx = dx;
 				previousdy = dy;
 				
 				player.rotation= angle*180/Math.PI;	
-				projection.rotation = angle*180/Math.PI;
-				projection.x = _dummy.x+dx;
-				projection.y = _dummy.y+dy;
+				
+				
 				
 				if(timeDelay>DASH_STRONG_TIME){
 					projection.view = player.STILL_IMAGE_GHOST;;
@@ -651,16 +594,24 @@ package
 				_ce.addChild(zenBar);	
 			}
 			zenBar.graphics.clear();
-			zenBar.graphics.lineStyle(8, 0xFFFFFF, 1,true,null,"round",null,15);
+			zenBar.graphics.lineStyle(9, 0x000000, 1,true,null,"round",null,15);
 			zenBar.graphics.moveTo(temp.x, temp.y);
 			zenBar.graphics.lineTo(temp.x + barSize,temp.y);
-			zenBar.graphics.lineStyle(6, 0X000000, 1,true,null,"round",null,15);
+			
+			zenBar.graphics.lineStyle(6, 0xFFFFFF, 1,true,null,"round",null,15);
 			zenBar.graphics.moveTo(temp.x, temp.y);
-			zenBar.graphics.lineTo(temp.x + barSize,temp.y);
+			zenBar.graphics.lineTo(temp.x + (player.zen + missingHealth) * ratio,temp.y);
+			
 			zenBar.graphics.lineStyle(3, 0xFF00FF, 1,true,null,"round",null,15);
 			zenBar.graphics.moveTo(temp.x, temp.y);
-			zenBar.graphics.lineTo(temp.x +player.zen*ratio ,temp.y);
+			zenBar.graphics.lineTo(temp.x + player.zen*ratio ,temp.y);
 
+			if(getTimer()%10==0)
+				missingHealth = 0;
+			else{
+				missingHealth -= player.zenModifier*player.zenRegen;
+			}
+			
 			text.text = "Health: " + player.zen;
 			text2.text = "Count: " + enemyCount;
 			
@@ -678,6 +629,7 @@ package
 						player.y<=projectile.citrusSprite.y && 
 						player.y+player.height>=projectile.citrusSprite.y){
 						player.zen-=15;
+						missingHealth+=15;
 						remove(projectile.citrusSprite);
 						projectileList.splice(m,1);
 						projectile=null;
@@ -713,7 +665,7 @@ package
 					var sign:Number = 1;
 					if(k%2==0)
 						sign*=-1;
-					var enemy:CitrusSprite = enemyThrowList[k];
+					var enemy:Skullbaby = enemyThrowList[k];
 					var enemyPoint:Point = new Point(enemy.x,enemy.y);
 					var dummyPoint:Point = new Point(player.x,player.y);
 					var angleTo:Number = direction(enemyPoint, dummyPoint);
@@ -723,20 +675,14 @@ package
 					var dummyPointLocal:Point = camera.pointFromLocal(player.x,player.y);
 					var inner:Number = 100;
 					var outer:Number = 500;
-					
-					//if the player is close enough to kill
-					if(player.x-player.width<=enemy.x + enemy.width && 
-						player.x+player.width>=enemy.x - enemy.width &&
-						player.y-player.height<=enemy.y + enemy.height && 
-						player.y+player.height>=enemy.y - enemy.height){
-						
-						remove(enemy);
+				
+					//kill if dead
+					if(!(enemy.health > 0)){
+						enemy.kill = true;
 						enemyThrowList.splice(k,1);
-						enemy.destroy();
-						enemy=null;
 						continue;
 					}
-					
+
 					//enemy will always try to face hero
 					//skullbabies are silly though, will sometimes do flips for fun
 					enemy.rotation = 180/Math.PI*Math.tan(angleTo);
@@ -775,6 +721,34 @@ package
 			
 		}
 		
+		private function instersectOrientedBounds(bounds1:Rectangle, rad1:Number, bounds2:Rectangle, rad2:Number):Boolean
+		{
+			var A:Point= new Point(Math.cos(rad1*Math.PI/180), Math.sin(rad1*Math.PI/180));  // axis2= (-axis1.y,axis1.x)
+			var B:Point= new Point(Math.cos(rad2), Math.sin(rad2)); // axis2= (-axis1.y,axis1.x)
+			// Compute difference of box centers, D = C1-C0.
+			var D:Point = new Point(bounds2.x-bounds1.x, bounds2.y-bounds1.y);
+			var AbsAdB:Vector.<Number>= new Vector.<Number>(4,true); 
+			
+			// axis C0+t*A0 (proj B onto Ax axis)  =>  w0 + proj(B->A0)  =>  w0 + A0*B0 + A0*B1
+			AbsAdB[0]= Math.abs(A.x*B.x + A.y*B.y); //A0*B0
+			AbsAdB[1]= Math.abs(A.x*-B.y + A.y*B.x); //A0*B1
+			if (Math.abs(-A.y*D.x + A.x*D.y)*2 > bounds2.width + bounds2.width*AbsAdB[0] + bounds2.height*AbsAdB[1]) return false;
+			
+			// axis C0+t*A1 (proj B onto Ay axis)  => h0 + proj(B->A1)  =>  h0 + A1*B0 + A1*B1
+			AbsAdB[2] = Math.abs(-A.y*B.x + A.x*B.y); // A1*B0 
+			AbsAdB[3] = AbsAdB[0]; //A1*B1 = -Ay*-By + Ax*Bx
+			if (Math.abs(A.x*D.x + A.y*D.y)*2 > bounds2.width + bounds2.width*AbsAdB[2] + bounds2.height*AbsAdB[3]) return false;
+			
+			// axis C0+t*B0 (proj A onto Bx axis)   => w1 + proj(A->B0)  =>  w1 + B0*A0 + B0*A1
+			if (Math.abs(-B.y*D.x + B.x*D.y)*2 > bounds2.width + bounds2.width*AbsAdB[0] + bounds2.height*AbsAdB[2]) return false;
+			
+			// axis C0+t*B1 (proj A onto By axis)   => h1 + proj(A->B1)  => h1 + B1*A0 + B1*A1
+			if (Math.abs(B.x*D.x + B.y*D.y)*2 > bounds2.width + bounds2.width*AbsAdB[1] + bounds2.height*AbsAdB[3]) return false;
+			
+			return true;
+		}
+	
+		
 		private function animateAtmosphere():void
 		{
 			if(particleList){
@@ -799,6 +773,8 @@ package
 		private function gameOver():Boolean
 		{
 			if(player.zen<0 && !debug){
+				player.zen = -1;
+				missingHealth = 100;
 				text.text="DIE!";
 				text.scaleX = 50;
 				text.scaleY = 20;
@@ -843,6 +819,7 @@ package
 			var dY:Number = v2.y - v1.y;
 			return Math.sqrt(dX*dX+dY*dY);
 		}
-
+		
+		
 	}
 }
