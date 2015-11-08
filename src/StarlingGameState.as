@@ -706,8 +706,11 @@ package
 					
 					enemy.update(timeDelta);
 					
-					if(enemy.scheduledForDeath)
+					if(enemy.scheduledForDeath){
+						enemyThrowList.splice(k,1);
 						continue;
+					}
+						
 
 					//enemy will always try to face hero
 					//skullbabies are silly though, will sometimes do flips for fun

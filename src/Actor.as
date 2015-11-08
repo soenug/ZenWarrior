@@ -34,7 +34,6 @@ package
 		}
 		
 		override public function update(timeDelta:Number):void{
-			trace("upadte");
 			super.update(timeDelta);
 			updateHealth(timeDelta);
 		}

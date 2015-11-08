@@ -1,8 +1,9 @@
 package 
 {
-	import flash.events.Event;
+
 	import flash.geom.Point;
-	
+	import starling.events.Event;
+	import starling.events.EnterFrameEvent;
 	import Box2D.Collision.b2Manifold;
 	import Box2D.Collision.Shapes.b2CircleShape;
 	import Box2D.Collision.Shapes.b2PolygonShape;
@@ -35,6 +36,7 @@ package
 	
 	import starling.display.Image;
 	import starling.filters.ColorMatrixFilter;
+	import flash.utils.Dictionary;
 	
 	public class Skullbaby extends Enemy
 	{
@@ -58,27 +60,31 @@ package
 			_width = 1;
 			_height = 1;
 			
+			(_view as AnimationSequence).onAnimationComplete.add(onAnimationOver);
+			
 		}
 		
+		protected function onAnimationOver(name:String):void
+		{
+			trace("the",name,"animation just completed.");
+			if(name==Assets.ENEMY_SKULLBABY_DIE)
+				kill = true;
+		}	
 		
 		override protected function triggerDeathAnimation():void{
 			
 			scheduledForDeath = true;
-			_ce.stage.addEventListener(Assets.ENEMY_SKULLBABY_DIE, onDeathAnimationComplete);
+			
+			
 			animation = Assets.ENEMY_SKULLBABY_DIE;
-		
+			
 			if(starlingart){
 				starlingart.x += (96-64)/2;
 				starlingart.y += (96-64)/2;
 			}else{
-				
 				starlingart= (_ce.state.view.getArt(this) as StarlingArt);
 			}
 			
-		}
-		
-		protected function onDeathAnimationComplete(e:Event):void{
-			kill = true;
 		}
 		
 		override public function addPhysics():void {
