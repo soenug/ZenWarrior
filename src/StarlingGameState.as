@@ -63,6 +63,7 @@ package
 		private var previousDisplacement:Number;
 		private var displacement:Number;
 		private var zenBar:Shape;
+		private var invincible:Boolean = false;
 		
 		public function StarlingGameState() {
 			super();
@@ -136,33 +137,35 @@ package
 			
 			//debug is on or off
 			addDebugSettings();
-			
-			//enemy instantiaion example
-			//			var enemy:Enemy = new Enemy("enemy", {x:stage.stageWidth - 50, y:350, width:46, height:68, leftBound:20, rightBound:stage.stageWidth - 20});
-			//			add(enemy);
-			//platform instanitaion examnple
-			//			add(new Platform("bottom", {x:stage.stageWidth / 2, y:stage.stageHeight, width:stage.stageWidth}));
-			//			add(new Platform("cloud", {x:250, y:250, width:170, oneWay:true}));
 		}
 		
+		//contains a list of optional debug vars
 		private function addDebugSettings():void
-		{
+		{	
 			if(!debug)
 				return;
 			
-			_box2D.visible = true; //debug1
-			text= new TextField();
-			text.textColor = 0xFFFFFF;
-			text.text=Assets.HEALTH_DISPLAY+ player.currentHealth;
-			_ce.stage.addChild(text);
-			text.x = 50;
-			text.y = 50;
-			text2= new TextField();
-			text2.textColor = 0xFFFFFF;
-			text2.text=Assets.COUNT_DISPLAY + enemyThrowList.length;
-			_ce.stage.addChild(text2);
-			text2.x = 50;
-			text2.y = 100;
+			//fun stuff
+			invincible = true;
+			player.currentHealth = player.maxHealth = 1000;
+			_box2D.visible = false; 
+			var displayBoringStuff:Boolean = true;
+			
+			if(displayBoringStuff){
+				//boring stuff
+				text= new TextField();
+				text.textColor = 0xFFFFFF;
+				text.text=Assets.HEALTH_DISPLAY+ player.currentHealth;
+				_ce.stage.addChild(text);
+				text.x = 50;
+				text.y = 50;
+				text2= new TextField();
+				text2.textColor = 0xFFFFFF;
+				text2.text=Assets.COUNT_DISPLAY + enemyThrowList.length;
+				_ce.stage.addChild(text2);
+				text2.x = 50;
+				text2.y = 100;
+			}
 		}
 		
 		protected function throwAttack(event:TimerEvent):void
@@ -643,7 +646,7 @@ package
 		
 		private function gameOver():Boolean
 		{
-			if(player.currentHealth<0 && !debug){
+			if(player.currentHealth<0 && !invincible){
 				player.currentHealth = -1;
 				text.text="DIE!";
 				text.scaleX = 50;
