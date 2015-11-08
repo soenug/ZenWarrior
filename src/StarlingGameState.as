@@ -431,28 +431,12 @@ package
 				updateHUD(enemy);
 			}
 				
-//			switch(player.state){
-//				case player.STILL:
-//					player.animation = "hero_idle";
-//					break;
-//				case player.DASH_STRONG:
-//					player.animation = "mc_das";
-//					break;
-//				case player.DASH_WEAK:
-//					player.view = player.DASH_WEAK_IMAGE;
-//					break;
-//			}
-//			
 			var target:Point = new Point(
 				player.x+dx*2,
 				player.y+dy*2);
 			if(!_camera.contains(target.x,target.y)){
-				//_camera.easing = new Point(0,0);
 				_camera.deadZone = new Rectangle(0,0,0,0);
-				//_camera.switchToTarget(target);
 			}else{
-				//camera.easing = new Point(.25,.25);
-				//_camera.switchToTarget(player,1);
 				_camera.deadZone = new Rectangle(100,100,600,600);
 			}
 			
@@ -609,16 +593,8 @@ package
 		
 		private function animateProjectiles(timeDelta:Number):void
 		{
-			if(projectileList){
-				for(var m:int = 0; m< projectileList.length;m++){
-					var bullet:Bullet = projectileList[m];
-					
+			for each (var bullet:Bullet in projectileList){
 					bullet.update(timeDelta);
-//					//kill if dead
-//					if(!(bullet.currentHealth > 0)){
-//						bullet.kill = true;
-//					}
-				}
 			}
 		}
 		
@@ -729,7 +705,6 @@ package
 				for(var j:int = 0; j< particleList.length;j++){
 					var particle:CitrusSprite = particleList[j] as CitrusSprite;
 					if(getDistance(camera.pointFromLocal(player.x,player.y), camera.pointFromLocal(particle.x,particle.y))>atmosphereRange){
-//					if(!camera.containsRect(new Rectangle(particle.x, particle.y, particle.view.width, particle.view.height ))){
 						particle.view.alpha = 0;
 						Tweener.addTween(particle.view, {alpha:Math.random()*.3+.1, time:10});
 						var respawn:Point = camera.pointFromLocal(Math.random()*atmosphereRange+750*Math.cos(player.rotation), Math.random()*atmosphereRange+750*Math.sin(player.rotation));
@@ -764,27 +739,12 @@ package
 			
 			return false;
 		}
-		
-		private function min(a:Number, b:Number):Number
-		{
-			if(a<=b)
-				return a;
-			else 
-				return b;
-		}
-		
-		private function max(a:Number, b:Number):Number{
-			if(a>=b)
-				return a;
-			else 
-				return b;
-		}
 	
 		private function direction (v1:Point, v2:Point):Number
 		{
 			var dX:Number = v2.x - v1.x;
 			var dY:Number = v2.y - v1.y;
-			return Math.atan2(dY,dX);//*180/Math.PI;
+			return Math.atan2(dY,dX);
 		}
 		
 		private function getDistance (v1:Point, v2:Point):Number
@@ -793,7 +753,5 @@ package
 			var dY:Number = v2.y - v1.y;
 			return Math.sqrt(dX*dX+dY*dY);
 		}
-		
-		
 	}
 }

@@ -1,42 +1,15 @@
 package 
 {
 
-	import flash.geom.Point;
-	import starling.events.Event;
-	import starling.events.EnterFrameEvent;
-	import Box2D.Collision.b2Manifold;
-	import Box2D.Collision.Shapes.b2CircleShape;
 	import Box2D.Collision.Shapes.b2PolygonShape;
-	import Box2D.Collision.Shapes.b2Shape;
-	import Box2D.Common.Math.b2Mat22;
-	import Box2D.Common.Math.b2Transform;
 	import Box2D.Common.Math.b2Vec2;
 	import Box2D.Dynamics.b2Body;
 	import Box2D.Dynamics.b2BodyDef;
-	import Box2D.Dynamics.b2ContactImpulse;
-	import Box2D.Dynamics.b2Fixture;
 	import Box2D.Dynamics.b2FixtureDef;
-	import Box2D.Dynamics.Contacts.b2Contact;
-	import Box2D.Dynamics.Joints.b2JointDef;
-	import Box2D.Dynamics.Joints.b2RevoluteJoint;
-	import Box2D.Dynamics.Joints.b2RevoluteJointDef;
-	import Box2D.Dynamics.Joints.b2WeldJoint;
-	import Box2D.Dynamics.Joints.b2WeldJointDef;
 	
 	import citrus.core.CitrusEngine;
-	import citrus.events.CitrusEvent;
-	import citrus.objects.Box2DPhysicsObject;
-	import citrus.physics.PhysicsCollisionCategories;
-	import citrus.physics.box2d;
 	import citrus.physics.box2d.Box2D;
-	import citrus.physics.box2d.IBox2DPhysicsObject;
-	import citrus.view.ISpriteView;
-	import citrus.view.starlingview.AnimationSequence;
 	import citrus.view.starlingview.StarlingArt;
-	
-	import starling.display.Image;
-	import starling.filters.ColorMatrixFilter;
-	import flash.utils.Dictionary;
 	
 	public class Skullbaby extends Enemy
 	{

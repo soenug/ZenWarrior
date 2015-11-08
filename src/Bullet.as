@@ -6,10 +6,7 @@ package
 	import Box2D.Common.Math.b2Vec2;
 	
 	import citrus.core.CitrusEngine;
-	import citrus.objects.Box2DPhysicsObject;
 	import citrus.physics.box2d.Box2D;
-	import citrus.view.starlingview.AnimationSequence;
-	import citrus.view.starlingview.StarlingArt;
 	
 	import starling.display.Image;
 	import starling.textures.Texture;
@@ -28,7 +25,6 @@ package
 			
 			super(name, params);
 		
-			
 			//set up shape
 			var rect:Shape = new Shape();
 			rect.graphics.beginFill(0xFF0000);
@@ -78,7 +74,7 @@ package
 			_speed = value;
 		}
 
-		public function fire(){
+		public function fire():void{
 			body.SetLinearVelocity(new b2Vec2(_speed*Math.cos(_angle),_speed*Math.sin(_angle)));
 		}
 		

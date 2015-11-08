@@ -1,13 +1,6 @@
 package
 {
-	import flash.display.BitmapData;
-	import flash.display.Shape;
-	import flash.geom.Point;
-	
 	import citrus.objects.CitrusSprite;
-	
-	import starling.display.Image;
-	import starling.textures.Texture;
 
 	public class Projectile 
 	{
