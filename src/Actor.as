@@ -3,6 +3,7 @@ package
 	import Box2D.Dynamics.b2Fixture;
 	
 	import citrus.objects.Box2DPhysicsObject;
+	import citrus.view.starlingview.AnimationSequence;
 
 	public class Actor extends Box2DPhysicsObject
 	{
@@ -23,6 +24,15 @@ package
 			super(name, params);
 			_maxHealth = params.maxHealth;
 			_currentHealth = _maxHealth;
+			
+			//set view
+			_view = new AnimationSequence(
+				Assets.getAtlas(), 
+				Assets.getAnimation(name),
+				name+Assets.IDLE,
+				60,false);
+			
+			(_view as AnimationSequence).onAnimationComplete.add(onAnimationComplete);
 		}
 		
 
@@ -33,6 +43,13 @@ package
 			if(currentHealth<=0)
 				startDeathAnimation();
 		}
+		
+		protected function onAnimationComplete(animation:String):void
+		{
+			trace(name,"'s ", animation ,"animation just completed.");
+			if(animation==name+Assets.DIE)
+				kill = true;
+		}	
 		
 		override public function update(timeDelta:Number):void{
 			super.update(timeDelta);

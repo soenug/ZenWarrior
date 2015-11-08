@@ -41,19 +41,11 @@ package
 			var texture:Texture = Texture.fromBitmapData(bmpData);
 			var image:Image = new Image(texture);
 			view = Assets.getAtlas().getTexture(Assets.ENEMY_BULLET_IDLE);
-			_view = new AnimationSequence(
-				Assets.getAtlas(), 
-				Assets.getAnimation("enemy_bullet"),
-				Assets.ENEMY_BULLET+Assets.IDLE,
-				60,false);
 			
 			_speed = params.speed;
 			_angle = params.angle;
 			_width = .5;
 			_height = .5;
-			
-			_maxHealth = 1;
-			_currentHealth = _maxHealth;
 
 			_allianceCategory = BDVars.ENEMY_MASK;
 			_allianceMask = BDVars.ENEMY_MASK;

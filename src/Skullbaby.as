@@ -49,26 +49,20 @@ package
 			_box2D = _ce.state.getFirstObjectByType(Box2D) as Box2D;
 			
 			super(name, params);
-			_maxHealth = 100;
-			_currentHealth = _maxHealth;
-			_view = new AnimationSequence(
-				Assets.getAtlas(),
-				Assets.getAnimation("enemy_skullbaby"),
-				Assets.ENEMY_SKULLBABY_IDLE,
-				60,false);
+		
 			_width = 1;
 			_height = 1;
 			
-			(_view as AnimationSequence).onAnimationComplete.add(onAnimationOver);
+			
 			
 		}
 		
-		protected function onAnimationOver(name:String):void
-		{
-			trace("the",name,"animation just completed.");
-			if(name==Assets.ENEMY_SKULLBABY_DIE)
-				kill = true;
-		}	
+//		protected function onAnimationOver(name:String):void
+//		{
+//			trace("the",name,"animation just completed.");
+//			if(name==Assets.ENEMY_SKULLBABY_DIE)
+//				kill = true;
+//		}	
 		
 //		override protected function startDeathAnimation():void{
 //			

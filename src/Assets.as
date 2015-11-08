@@ -23,8 +23,6 @@ package
 
 		private static var gameTextures:Dictionary = new Dictionary();
 		private static var gameTextureAtlas:TextureAtlas;
-		private static var gameAnimations:Dictionary = new Dictionary();
-		private static var gameSounds:Dictionary = new Dictionary();
 		
 		//LIST ALL STRINGS HERE
 		public static const HEALTH_DISPLAY:String = "HEALTH:  ";
@@ -53,6 +51,7 @@ package
 		public static const ENEMY_BULLET:String = "enemy_bullet";
 		public static const ENEMY_BULLET_IDLE:String = "enemy_bullet_idle";
 		
+		//ALL ANIMATIONS DEFINED HERE
 		public static const ANIMATIONS:Object = {
 			hero:
 				[HERO_WALK,HERO_IDLE,HERO_RUN,HERO_SPRINT,

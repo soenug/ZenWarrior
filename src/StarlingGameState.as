@@ -252,7 +252,7 @@ package
 						var enemyPoint:Point = new Point(enemy.x,enemy.y);
 						var dummyPoint:Point = new Point(player.x,player.y);
 						var angleTo:Number = direction(enemyPoint, dummyPoint);
-						var bullet:Bullet = new Bullet(Assets.ENEMY_BULLET, {x:enemy.x, y:enemy.y, speed:7, angle:angleTo});
+						var bullet:Bullet = new Bullet(Assets.ENEMY_BULLET, {x:enemy.x, y:enemy.y, speed:7, angle:angleTo, maxHealth:1});
 						add(bullet);
 						projectileList.push(bullet);
 					}
@@ -271,7 +271,7 @@ package
 			var count:int = 6;
 			
 			while(count--){
-				var enemy:Skullbaby = new Skullbaby(Assets.ENEMY_SKULLBABY, {x: 100, y: 150, width: 1, height: 1});
+				var enemy:Skullbaby = new Skullbaby(Assets.ENEMY_SKULLBABY, {x: 100, y: 150, width: 1, height: 1, maxHealth: 100});
 				enemy.registration = "center";
 				
 				var distance:Number = Math.random()*5+700;

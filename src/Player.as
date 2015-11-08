@@ -119,12 +119,6 @@ package
 			_runspeed = maxSpeed*.50;
 			_sprintspeed = maxSpeed*.75;
 			
-			_view = new AnimationSequence(
-				Assets.getAtlas(), 
-				Assets.getAnimation("hero"),
-				Assets.HERO_IDLE,
-				60,false);
-			
 			_width = 1;
 			_height = 1;
 			
