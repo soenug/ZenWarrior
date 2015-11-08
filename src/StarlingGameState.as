@@ -58,12 +58,13 @@ package
 		private var projection:CitrusSprite;
 		private const DASH_WEAK_TIME:Number = .36;
 		private const DASH_STRONG_TIME:Number = DASH_WEAK_TIME;
-		private var debug:Boolean = true;
+		private var cheat:Boolean = true;
 		private var dragRange:Number = 200;
 		private var previousDisplacement:Number;
 		private var displacement:Number;
 		private var zenBar:Shape;
 		private var invincible:Boolean = false;
+		private var disableRecoil:Boolean;
 		
 		public function StarlingGameState() {
 			super();
@@ -135,19 +136,22 @@ package
 			generateParticles();
 			generateThrowingEnemy();
 			
-			//debug is on or off
-			addDebugSettings();
+			//cheat on or cheat off
+			addCheatSettings();
 		}
 		
-		//contains a list of optional debug vars
-		private function addDebugSettings():void
+		//contains a list of optional cheat vars
+		private function addCheatSettings():void
 		{	
-			if(!debug)
+			if(!cheat)
 				return;
 			
+			//debug options:
 			//fun stuff
-			invincible = true;
-			player.currentHealth = player.maxHealth = 1000;
+			disableRecoil = true;
+			player.healthRegen = 1;
+			invincible = false;
+			player.currentHealth = player.maxHealth = 100;
 			_box2D.visible = false; 
 			var displayBoringStuff:Boolean = true;
 			
@@ -302,8 +306,9 @@ package
 			var angle:Number = direction(_dummy,new Point(player.x + dx,player.y + dy));
 			switch(player.state){
 				case player.DASH:
-					player.currentHealth-=10;
-					player.damage();
+					if(!disableRecoil){
+						player.currentHealth-=10;
+					}
 					Tweener.addTween(player, 
 						{
 							x:player.x + dx*1.35,
@@ -337,16 +342,19 @@ package
 		override public function update(timeDelta:Number):void{
 			super.update(timeDelta);
 			
+			player.update(timeDelta);
+			player.updateState();
+			player.updateAlpha();
 			animateProjectiles(timeDelta);
 			animateEnemies(timeDelta);
+			animateAtmosphere();
 		}
 		
 		private function enterFrame(e:*):void{
 
 			zenBar.graphics.clear();
-			player.updateState();
-//			if(updatePlayerAlpha)
-			player.updateAlpha();
+			
+			updateHUD(player);
 			
 			for each(var enemy:Skullbaby in enemyThrowList){
 				updateHUD(enemy);
@@ -361,142 +369,150 @@ package
 				_camera.deadZone = new Rectangle(100,100,600,600);
 			}
 			
-			updateHUD(player);
 			if(gameOver()){
 				return;
 			}
 			
-			animateAtmosphere();
+		
 			
 			if(mouseDown){
-				
-				var _camera_pointFromLocal_ce_mouse:Point = _camera.pointFromLocal(_ce.mouseX, _ce.mouseY);
-				var _camera_pointFromLocal_offset:Point = _camera.pointFromLocal(offset.x, offset.y);
-				var _dummy:Point  = new Point(player.x, player.y);
-				var _camera_pointToLocal_dummy:Point = _camera.pointToLocal(_dummy);
-				
-				//get how far mouse has moved 	
-				dx = (_ce.mouseX-offset.x);
-				dy = (_ce.mouseY-offset.y);
-				
-				//get direction of movement
-				//get the timedelay
-				//get the magnitude of displacement
-				//cap displacement at "dragRange"
-				var angle:Number = direction(_dummy,new Point(dx+player.x,dy+player.y));
-				var timeDelay:Number = (getTimer()-offset.z)/1000;
-				displacement = getDistance(new Point(0,0),new Point(dx,dy));
-				displacement = Math.min(displacement, dragRange);
-				
-				//below is a function that adjusts the growth rate of the
-				//player speed
-				
-				//the function grows slowly then quickly to give
-				//fine-tuned motion at the beginning of player movement
-				
-				//use displacement as x where 0 <= displacement <= dragRange
-				//f(x) = ( 2^x- 1)/7  with domain 0 <= x <= 3 and range 0 <= y <=1
-				var modfunc:Number = (Math.pow(2, displacement/dragRange*3)-1)/7 ;
-				
-				//the function now takes into account player speed bounds by doing
-				//player's current speed = f(x)*max + min
-				var movementRange:Number = modfunc * player.maxSpeed + player.minSpeed;
-				
-				//update the player speed (if necessary, so far is not)
-				player.currentSpeed = movementRange;
-				
-				//set state and animation based on speed
-				if(movementRange>player.sprintspeed){
-					player.state = player.SPRINT;
-				}else if(movementRange>player.runspeed){
-					player.state = player.RUN;
-				}else if(movementRange>player.walkspeed || displacement > 50){
-					player.state = player.WALK;
-				}else{
-				
-					//this subroutine determines if the player
-					//is pivoting about a stationary point
-					
-					//if so it sets the state to player.PIVOT
-					
-					//get the summation of the last 15 angles
-					var keyAngle:Number =0;
-					for each(var num:Number in lastAngles){
-						keyAngle += num;
-					}
-					
-					//average them
-					keyAngle /= lastAngles.length;
-					
-					//take difference of current angle
-					keyAngle -= angle;
-					
-					//remove oldest angle
-					if(lastAngles.length > 15){
-						lastAngles.splice(0,1);
-					}
-					
-					//add current angle
-					lastAngles.push(angle);
-					
-					//check to see if there was insignificant 
-					//change in angle
-					if(Math.abs(keyAngle*180/Math.PI) < .5){
-						player.state = player.IDLE;
-					}else{
-						//otherwise change was significant
-						player.state = player.PIVOT;
-					}
-				}
-				
-				//move if the player is trying to move
-				if(displacement < 50){
-					displacement = 50;
-				}else if(
-					previousDisplacement-previousDisplacement+30
-						> displacement || displacement > 
-						previousDisplacement+previousDisplacement-20){
-				}else if(displacement <= dragRange){
-					player.x+= Math.cos(angle)*movementRange;
-					player.y+= Math.sin(angle)*movementRange;
-				}
-				
-				if(!previousDisplacement){
-					previousDisplacement = displacement;
-				}else if(getTimer()%3==0){
-					previousDisplacement = displacement;
-				}
-				
-				projection.rotation = angle*180/Math.PI;
-				projection.x = player.x + dx;
-				projection.y = player.y + dy;
-				
-				line.graphics.clear();
-				line.graphics.lineStyle(1, 0xFF00FF, 1,true,null,"round",null,15);
-				line.graphics.moveTo(offset.x, offset.y ); 
-				line.graphics.lineTo(offset.x+ displacement*Math.cos(angle) , offset.y + displacement*Math.sin(angle)); 
-				line.graphics.lineStyle(1, 0xFF00FF, 1,true,null,"round",null,15);
-				line.graphics.drawCircle(offset.x,offset.y,displacement+30);
-				line.graphics.lineStyle(1, 0xFF00FF, 1,true,null,"round",null,15);
-				line.graphics.drawCircle(offset.x,offset.y,displacement-20);
+				runPlayerLogic();
+			}
+			cheatingFrames();
+		}
+		
+		private function runPlayerLogic():void
+		{
+			var _camera_pointFromLocal_ce_mouse:Point = _camera.pointFromLocal(_ce.mouseX, _ce.mouseY);
+			var _camera_pointFromLocal_offset:Point = _camera.pointFromLocal(offset.x, offset.y);
+			var _dummy:Point  = new Point(player.x, player.y);
+			var _camera_pointToLocal_dummy:Point = _camera.pointToLocal(_dummy);
 			
-				player.rotation= angle*180/Math.PI;	
+			//get how far mouse has moved 	
+			dx = (_ce.mouseX-offset.x);
+			dy = (_ce.mouseY-offset.y);
+			
+			//get direction of movement
+			//get the timedelay
+			//get the magnitude of displacement
+			//cap displacement at "dragRange"
+			var angle:Number = direction(_dummy,new Point(dx+player.x,dy+player.y));
+			var timeDelay:Number = (getTimer()-offset.z)/1000;
+			displacement = getDistance(new Point(0,0),new Point(dx,dy));
+			displacement = Math.min(displacement, dragRange);
+			
+			//below is a function that adjusts the growth rate of the
+			//player speed
+			
+			//the function grows slowly then quickly to give
+			//fine-tuned motion at the beginning of player movement
+			
+			//use displacement as x where 0 <= displacement <= dragRange
+			//f(x) = ( 2^x- 1)/7  with domain 0 <= x <= 3 and range 0 <= y <=1
+			var modfunc:Number = (Math.pow(2, displacement/dragRange*3)-1)/7 ;
+			
+			//the function now takes into account player speed bounds by doing
+			//player's current speed = f(x)*max + min
+			var movementRange:Number = modfunc * player.maxSpeed + player.minSpeed;
+			
+			//update the player speed (if necessary, so far is not)
+			player.currentSpeed = movementRange;
+			
+			//set state and animation based on speed
+			if(movementRange>player.sprintspeed){
+				player.state = player.SPRINT;
+			}else if(movementRange>player.runspeed){
+				player.state = player.RUN;
+			}else if(movementRange>player.walkspeed || displacement > 50){
+				player.state = player.WALK;
+			}else{
 				
-				if(timeDelay>DASH_STRONG_TIME){
-					projection.visible = false;
-				}else if(timeDelay>DASH_WEAK_TIME){
-					projection.visible = true;
-				}else if(timeDelay>0){
-					projection.visible = true;
+				//this subroutine determines if the player
+				//is pivoting about a stationary point
+				
+				//if so it sets the state to player.PIVOT
+				
+				//get the summation of the last 15 angles
+				var keyAngle:Number =0;
+				for each(var num:Number in lastAngles){
+					keyAngle += num;
+				}
+				
+				//average them
+				keyAngle /= lastAngles.length;
+				
+				//take difference of current angle
+				keyAngle -= angle;
+				
+				//remove oldest angle
+				if(lastAngles.length > 15){
+					lastAngles.splice(0,1);
+				}
+				
+				//add current angle
+				lastAngles.push(angle);
+				
+				//check to see if there was insignificant 
+				//change in angle
+				if(Math.abs(keyAngle*180/Math.PI) < .5){
+					player.state = player.IDLE;
+				}else{
+					//otherwise change was significant
+					player.state = player.PIVOT;
 				}
 			}
+			
+			//move if the player is trying to move
+			if(displacement < 50){
+				displacement = 50;
+			}else if(
+				previousDisplacement-previousDisplacement+30
+				> displacement || displacement > 
+				previousDisplacement+previousDisplacement-20){
+			}else if(displacement <= dragRange){
+				player.x+= Math.cos(angle)*movementRange;
+				player.y+= Math.sin(angle)*movementRange;
+			}
+			
+			if(!previousDisplacement){
+				previousDisplacement = displacement;
+			}else if(getTimer()%3==0){
+				previousDisplacement = displacement;
+			}
+			
+			projection.rotation = angle*180/Math.PI;
+			projection.x = player.x + dx;
+			projection.y = player.y + dy;
+			
+			line.graphics.clear();
+			line.graphics.lineStyle(1, 0xFF00FF, 1,true,null,"round",null,15);
+			line.graphics.moveTo(offset.x, offset.y ); 
+			line.graphics.lineTo(offset.x+ displacement*Math.cos(angle) , offset.y + displacement*Math.sin(angle)); 
+			line.graphics.lineStyle(1, 0xFF00FF, 1,true,null,"round",null,15);
+			line.graphics.drawCircle(offset.x,offset.y,displacement+30);
+			line.graphics.lineStyle(1, 0xFF00FF, 1,true,null,"round",null,15);
+			line.graphics.drawCircle(offset.x,offset.y,displacement-20);
+			
+			player.rotation= angle*180/Math.PI;	
+			
+			if(timeDelay>DASH_STRONG_TIME){
+				projection.visible = false;
+			}else if(timeDelay>DASH_WEAK_TIME){
+				projection.visible = true;
+			}else if(timeDelay>0){
+				projection.visible = true;
+			}
+		}
+		
+		private function cheatingFrames():void{
+			if(!cheat) 
+				return;
+			text.text=Assets.HEALTH_DISPLAY + player.currentHealth;
+			text2.text=Assets.COUNT_DISPLAY + enemyThrowList.length;
 		}
 		
 		private function updateHUD(actor:Actor):void
 		{
-			text.text=Assets.HEALTH_DISPLAY + player.currentHealth;
-			text2.text=Assets.COUNT_DISPLAY + enemyThrowList.length;
-			
 			var temp:Point =  camera.pointToLocal(new Point(actor.x,actor.y - 50));
 			var barSize:Number = 50;
 			var ratio:Number = barSize/actor.maxHealth;
@@ -509,7 +525,6 @@ package
 			zenBar.graphics.lineStyle(3, 0xFF00FF, 1,true,null,"square",null,15);
 			zenBar.graphics.moveTo(temp.x + (health*ratio)/2,temp.y);
 			zenBar.graphics.lineTo(temp.x - (health*ratio)/2,temp.y);
-			
 		}
 		
 		private function animateProjectiles(timeDelta:Number):void
@@ -526,7 +541,6 @@ package
 				//update enemies logic
 				for(var k:int = 0; k < enemyThrowList.length; k++){
 					var speed:Number = 10;
-					var acceleration:Number = 2;
 					var angularSpeed:Number = 2/180*Math.PI;
 					var sign:Number = 1;
 					if(k%2==0)
@@ -537,19 +551,15 @@ package
 					var angleTo:Number = direction(enemyPoint, dummyPoint);
 					var angleFrom:Number = direction(dummyPoint, enemyPoint);
 					var distance:Number = getDistance(dummyPoint,enemyPoint);
-					var movePoint:Point = camera.pointFromLocal(enemy.x,enemy.y);
-					var dummyPointLocal:Point = camera.pointFromLocal(player.x,player.y);
 					var inner:Number = 100;
 					var outer:Number = 500;
-					
 					
 					enemy.update(timeDelta);
 					
 					if(enemy.scheduledForDeath){
 						enemyThrowList.splice(k,1);
 						continue;
-					}
-						
+					}	
 
 					//enemy will always try to face hero
 					//skullbabies are silly though, will sometimes do flips for fun
@@ -577,7 +587,7 @@ package
 						enemy.y += speed*Math.sin(angleTo) + (after.y - before.y);
 						continue;
 						
-						//hero too close to enemy, enemy must dodge
+					//hero too close to enemy, enemy must dodge
 					}if(distance<inner){
 						enemy.x -= 2*speed*Math.cos(angleTo);
 						enemy.y -= 2*speed*Math.sin(angleTo);
@@ -588,34 +598,6 @@ package
 			}
 			
 		}
-		
-		private function instersectOrientedBounds(bounds1:Rectangle, rad1:Number, bounds2:Rectangle, rad2:Number):Boolean
-		{
-			var A:Point= new Point(Math.cos(rad1*Math.PI/180), Math.sin(rad1*Math.PI/180));  // axis2= (-axis1.y,axis1.x)
-			var B:Point= new Point(Math.cos(rad2), Math.sin(rad2)); // axis2= (-axis1.y,axis1.x)
-			// Compute difference of box centers, D = C1-C0.
-			var D:Point = new Point(bounds2.x-bounds1.x, bounds2.y-bounds1.y);
-			var AbsAdB:Vector.<Number>= new Vector.<Number>(4,true); 
-			
-			// axis C0+t*A0 (proj B onto Ax axis)  =>  w0 + proj(B->A0)  =>  w0 + A0*B0 + A0*B1
-			AbsAdB[0]= Math.abs(A.x*B.x + A.y*B.y); //A0*B0
-			AbsAdB[1]= Math.abs(A.x*-B.y + A.y*B.x); //A0*B1
-			if (Math.abs(-A.y*D.x + A.x*D.y)*2 > bounds2.width + bounds2.width*AbsAdB[0] + bounds2.height*AbsAdB[1]) return false;
-			
-			// axis C0+t*A1 (proj B onto Ay axis)  => h0 + proj(B->A1)  =>  h0 + A1*B0 + A1*B1
-			AbsAdB[2] = Math.abs(-A.y*B.x + A.x*B.y); // A1*B0 
-			AbsAdB[3] = AbsAdB[0]; //A1*B1 = -Ay*-By + Ax*Bx
-			if (Math.abs(A.x*D.x + A.y*D.y)*2 > bounds2.width + bounds2.width*AbsAdB[2] + bounds2.height*AbsAdB[3]) return false;
-			
-			// axis C0+t*B0 (proj A onto Bx axis)   => w1 + proj(A->B0)  =>  w1 + B0*A0 + B0*A1
-			if (Math.abs(-B.y*D.x + B.x*D.y)*2 > bounds2.width + bounds2.width*AbsAdB[0] + bounds2.height*AbsAdB[2]) return false;
-			
-			// axis C0+t*B1 (proj A onto By axis)   => h1 + proj(A->B1)  => h1 + B1*A0 + B1*A1
-			if (Math.abs(B.x*D.x + B.y*D.y)*2 > bounds2.width + bounds2.width*AbsAdB[1] + bounds2.height*AbsAdB[3]) return false;
-			
-			return true;
-		}
-	
 		
 		private function animateAtmosphere():void
 		{
@@ -628,7 +610,6 @@ package
 						var respawn:Point = camera.pointFromLocal(Math.random()*atmosphereRange+750*Math.cos(player.rotation), Math.random()*atmosphereRange+750*Math.sin(player.rotation));
 						particle.x = respawn.x;
 						particle.y = respawn.y;
-						
 					}
 					particle.x += speedList[j].x;
 					particle.y += speedList[j].y;

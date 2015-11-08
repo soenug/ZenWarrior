@@ -218,6 +218,11 @@ package
 			
 		}
 		
+		override public function update(timeDelta:Number):void{
+			updateState();
+			updateAlpha();
+		}
+		
 		override protected function createFixture():void{
 			
 			super.createFixture();
@@ -271,15 +276,6 @@ package
 				starlingart= (_ce.state.view.getArt(this) as StarlingArt);
 			}
 		}
-		
-//		public function updateZen():void
-//		{
-//			currentHealth=currentHealth+zenRegen*zenModifier;
-//			if(currentHealth>maxHealth){
-//				currentHealth=maxHealth;
-//			}
-//		}
-		
 		
 		public function damage():void{
 			hurt = true;

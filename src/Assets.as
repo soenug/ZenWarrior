@@ -10,6 +10,9 @@ package
 
 	public class Assets
 	{
+		[Embed(source="../media/graphics/title_main_title.png")]
+		public static const titleMain:Class;
+		
 		[Embed(source="../media/graphics/sprites.png")]
 		public static const spritesPNG:Class;
 		

@@ -22,36 +22,7 @@ package
 			_box2D = _ce.state.getFirstObjectByType(Box2D) as Box2D;
 			
 			super(name, params);
-		
-			_width = 1;
-			_height = 1;
-			
-			
-			
 		}
-		
-//		protected function onAnimationOver(name:String):void
-//		{
-//			trace("the",name,"animation just completed.");
-//			if(name==Assets.ENEMY_SKULLBABY_DIE)
-//				kill = true;
-//		}	
-		
-//		override protected function startDeathAnimation():void{
-//			
-//			scheduledForDeath = true;
-//			
-//			
-//			animation = Assets.ENEMY_SKULLBABY_DIE;
-//			
-//			if(starlingart){
-//				starlingart.x += (96-64)/2;
-//				starlingart.y += (96-64)/2;
-//			}else{
-//				starlingart= (_ce.state.view.getArt(this) as StarlingArt);
-//			}
-//			
-//		}
 		
 		override public function addPhysics():void {
 			
@@ -79,26 +50,18 @@ package
 			_bodyDef.allowSleep = false;
 		}
 		
-//		override protected function createBody():void{
-//			
-//			super.createBody();
-//		}
-		
-		
 		override protected function createShape():void{
 			
 			var shape:b2PolygonShape = new b2PolygonShape();
 			var radius:Number = 1;
 			var vertices:Vector.<b2Vec2> = new Vector.<b2Vec2>();
 			vertices.push(new b2Vec2(0,0));
-			for (var i:int = 0; i < 18; i++) {
+			for (var i:int = 0; i < 17; i++) {
 				var angle:Number = i/16 * 2*Math.PI;
 				vertices.push(new b2Vec2( radius * Math.cos(angle), radius * Math.sin(angle) ));
 			}
 			shape.SetAsVector(vertices,18);
-			
 			_shape = shape;
-			
 		}
 		
 		override protected function defineFixture():void{
@@ -110,7 +73,6 @@ package
 			_fixtureDef.shape = _shape;
 			_fixtureDef.density = 1;
 			_fixtureDef.friction = 0.6;
-			
 		}
 		
 		override protected function createFixture():void{
@@ -124,17 +86,5 @@ package
 			_fixture = _body.CreateFixture(_fixtureDef);
 			
 		}
-		
-	
-//		override protected function defineJoint():void{}
-//		override protected function createJoint():void{}
-		
-//		override public function handleBeginContact(contact:b2Contact):void{}
-//		override public function handleEndContact(contact:b2Contact):void{}
-//		override public function handlePostSolve(contact:b2Contact, impulse:b2ContactImpulse):void{}
-//		override public function handlePreSolve(contact:b2Contact, oldManifold:b2Manifold):void{}
-
-	}
-	
-	
+	}	
 }
