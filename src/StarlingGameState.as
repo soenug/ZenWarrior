@@ -86,7 +86,6 @@ package
 		private var touchX:Number;
 		private var touchY:Number;
 		private var line:Shape;
-		private var color:Number;
 		private var factor:Number = 0.75;
 		private var dy:Number;
 		private var dx:Number;
@@ -116,9 +115,6 @@ package
 		private var debug:Boolean = true;
 		private var previousAngle:Number;
 		private var previousMovementRange:Number;
-		private var directionCounter:int;
-		private var previousdx:Number;
-		private var previousdy:Number;
 		private var dragRange:Number = 200;
 		private var previousDisplacement:Number;
 		private var displacement:Number;
@@ -140,7 +136,6 @@ package
 			
 			// load assets, then draw screen
 			loadAssets();
-			color = 0xFF0000;
 			
 			dx = dy = 0;
 			
@@ -152,7 +147,7 @@ package
 			_box2D.world.SetContactListener(new GameContactListener());
 		
 			//player uses STAGE COORDINATES
-			player= new Player(Assets.HERO, {x:100,y:200,maxSpeed:10,minSpeed:1,zenRegen:1/5,zen:100,zenModifier:1,currentSpeed:10});
+			player= new Player(Assets.HERO, {x:100,y:200,maxSpeed:10,minSpeed:1,zenRegen:1/5,zen:100,zenModifier:1,currentSpeed:10,maxHealth:100});
 			add(player);
 			
 			//add player projection
@@ -347,11 +342,8 @@ package
 		
 		private function touchStart(e:MouseEvent):void{
 			player.state = player.WALK;
-			player.zenModifier = .95;
+			player.healing = .95;
 			mouseDown = true;
-			
-			color = 0xFF0000;
-			thickness = 1;
 			
 			var cFLmouse:Point = _camera.pointFromLocal(_ce.mouseX, _ce.mouseY);
 //			offset = new Vector3D(cFLmouse.x, cFLmouse.y, getTimer(),0);
@@ -367,7 +359,7 @@ package
 //				player.view = player.DASH_STRONG_IMAGE;;
 //				player.state = player.DASH_STRONG;;
 //			}
-			player.zenModifier = 1;
+			player.healing = 1;
 			projection.visible = false;
 			
 			var _camera_pointFromLocal_ce_mouse:Point = _camera.pointFromLocal(_ce.mouseX, _ce.mouseY);
@@ -469,10 +461,7 @@ package
 				return;
 			}
 			
-			//diagnosticPrint();
-			//player.updateHealth();
 			animateAtmosphere();
-		//	animateEnemies();
 			
 			if(mouseDown){
 				
@@ -481,25 +470,37 @@ package
 				var _dummy:Point  = new Point(player.x, player.y);
 				var _camera_pointToLocal_dummy:Point = _camera.pointToLocal(_dummy);
 				
-//				dx = (_camera_pointFromLocal_ce_mouse.x-offset.x); //+ 2*(_camera.camPos.x - cameraOffset.x);
-//				dy = (_camera_pointFromLocal_ce_mouse.y-offset.y);// + 2*(_camera.camPos.y - cameraOffset.y);
+				//get how far mouse has moved 	
+				dx = (_ce.mouseX-offset.x);
+				dy = (_ce.mouseY-offset.y);
 				
-				dx = (_ce.mouseX-offset.x); //+ 2*(_camera.camPos.x - cameraOffset.x);
-				dy = (_ce.mouseY-offset.y);// + 2*(_camera.camPos.y - cameraOffset.y);
-				
-				
+				//get direction of movement
+				//get the timedelay
+				//get the magnitude of displacement
+				//cap displacement at "dragRange"
 				var angle:Number = direction(_dummy,new Point(dx+player.x,dy+player.y));
 				var timeDelay:Number = (getTimer()-offset.z)/1000;
 				displacement = getDistance(new Point(0,0),new Point(dx,dy));
 				displacement = Math.min(displacement, dragRange);
+				
+				//below is a function that adjusts the growth rate of the
+				//player speed
+				
+				//the function grows slowly then quickly to give
+				//fine-tuned motion at the beginning of player movement
+				
+				//use displacement as x where 0 <= displacement <= dragRange
 				//f(x) = ( 2^x- 1)/7  with domain 0 <= x <= 3 and range 0 <= y <=1
 				var modfunc:Number = (Math.pow(2, displacement/dragRange*3)-1)/7 ;
-				//f(x)*max + min
+				
+				//the function now takes into account player speed bounds by doing
+				//player's current speed = f(x)*max + min
 				var movementRange:Number = modfunc * player.maxSpeed + player.minSpeed;
+				
+				//update the player speed (if necessary, so far is not)
 				player.currentSpeed = movementRange;
 				
-
-				
+				//set state and animation based on speed
 				if(movementRange>player.sprintspeed){
 					player.state = player.SPRINT;
 				}else if(movementRange>player.runspeed){
@@ -508,19 +509,22 @@ package
 					player.state = player.WALK;
 				}else{
 				
+					//this subroutine determines if the player
+					//is pivoting about a stationary point
+					
+					//if so it sets the state to player.PIVOT
 					
 					//get the summation of the last 15 angles
-					lastAngle=0;
+					var keyAngle:Number =0;
 					for each(var num:Number in lastAngles){
-						lastAngle += num;
+						keyAngle += num;
 					}
 					
 					//average them
-					lastAngle /= lastAngles.length;
+					keyAngle /= lastAngles.length;
 					
 					//take difference of current angle
-					lastAngle -= angle;
-					//trace(Math.abs(lastAngle*180/Math.PI));
+					keyAngle -= angle;
 					
 					//remove oldest angle
 					if(lastAngles.length > 15){
@@ -532,19 +536,13 @@ package
 					
 					//check to see if there was insignificant 
 					//change in angle
-					if(Math.abs(lastAngle*180/Math.PI) < .5){
+					if(Math.abs(keyAngle*180/Math.PI) < .5){
 						player.state = player.IDLE;
 					}else{
-						if(lastState != player.PIVOT)
-							player.state = player.PIVOT;
+						//otherwise change was significant
+						player.state = player.PIVOT;
 					}
 				}
-			
-				
-				if(!lastAngle)
-					lastAngle =0;
-				
-				lastState = player.state;
 				
 				//move if the player is trying to move
 				if(displacement < 50){
@@ -553,9 +551,6 @@ package
 					previousDisplacement-previousDisplacement+30
 						> displacement || displacement > 
 						previousDisplacement+previousDisplacement-20){
-					
-//						offset.x += dx;
-//						offset.y += dy;
 				}else if(displacement <= dragRange){
 					player.x+= Math.cos(angle)*movementRange;
 					player.y+= Math.sin(angle)*movementRange;
@@ -571,12 +566,6 @@ package
 				projection.x = player.x + dx;
 				projection.y = player.y + dy;
 				
-				if(color!=0x000000)
-					color -= 0x0F0000;
-				
-				if(thickness<10)
-					thickness+=.2;
-				
 				line.graphics.clear();
 				line.graphics.lineStyle(1, 0xFF00FF, 1,true,null,"round",null,15);
 				line.graphics.moveTo(offset.x, offset.y ); 
@@ -586,12 +575,7 @@ package
 				line.graphics.lineStyle(1, 0xFF00FF, 1,true,null,"round",null,15);
 				line.graphics.drawCircle(offset.x,offset.y,displacement-20);
 			
-				
-				previousdx = dx;
-				previousdy = dy;
-				
 				player.rotation= angle*180/Math.PI;	
-				
 				
 				if(timeDelay>DASH_STRONG_TIME){
 					projection.visible = false;
@@ -600,9 +584,6 @@ package
 				}else if(timeDelay>0){
 					projection.visible = true;
 				}
-				
-			}else{
-			
 			}
 		}
 		

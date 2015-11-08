@@ -44,17 +44,6 @@ package
 	
 	public class Player extends Actor
 	{
-		
-		//value to offset underlying physics object size 
-		//positive numbers increase forgiveness while
-		//negative numbers decrease forgiveness
-		
-		private var attackYin:Number =1;
-		private var attackYang:Number =1;
-		private var defenseYin:Number =1;
-		private var defenseYang:Number =1;
-		private var collisionForgiveness:Number = .8;
-		
 		private var _swing_fixture:b2Fixture;
 		private var _swing_shape:b2PolygonShape;
 		
@@ -64,8 +53,6 @@ package
 		private var _minSpeed:Number;
 		private var _maxSpeed:Number;
 		private var _currentSpeed:Number;
-		private var _zenRegen:Number;
-		private var _zenModifier:Number;
 		
 		//player states
 		public const IDLE:Number = 0;
@@ -84,20 +71,7 @@ package
 		
 		public const states:Array.<String> = ["idle","walk","run","sprint","dash","slash","pivot","striking"];
 		public const regions:Array.<String>= ["player","slash","dash"];
-		public const regionInformation:Object = {
-			player:	{ vulnerability:1, damage:0 },
-			slash:	{ vulnerability:0, damage:150 },
-			dash:	{ vulnerability:0, damage:100 }
-		};
 		
-//		public const STILL_IMAGE:Image = new Image(Assets.getTexture("DummySprite"));
-//		public  const DASH_STRONG_IMAGE:Image = new Image(Assets.getTexture("DashStrong"));
-//		public  const DASH_WEAK_IMAGE:Image = new Image(Assets.getTexture("DashWeak"));
-//		
-//		public  const STILL_IMAGE_GHOST:Image = new Image(Assets.getTexture("hero_still_ghost"));
-//		public  const DASH_STRONG_IMAGE_GHOST:Image = new Image(Assets.getTexture("hero_strong_ghost"));
-//		public  const DASH_WEAK_IMAGE_GHOST:Image = new Image(Assets.getTexture("hero_quick_ghost"));
-//		
 		private var _walkspeed:Number;
 		private var _runspeed:Number;
 		private var _sprintspeed:Number;
@@ -105,8 +79,6 @@ package
 		private var starlingart:StarlingArt;
 		private var hurt:Boolean;
 		private var colorFilter:ColorMatrixFilter;
-		private var _previousZen:Number;
-		
 		
 		public function Player(name:String, params:Object=null)
 		{
@@ -122,24 +94,11 @@ package
 			_width = 1;
 			_height = 1;
 			
-			_maxHealth = 100;
-			_currentHealth = _maxHealth;
-			
 			_allianceCategory = BDVars.PLAYER_MASK;
 			_allianceMask = BDVars.PLAYER_MASK;
 		
 		}
 		
-		public function get previousZen():Number
-		{
-			return _previousZen;
-		}
-
-		public function set previousZen(value:Number):void
-		{
-			_previousZen = value;
-		}
-
 		public function get walkspeed():Number
 		{
 			return _walkspeed;
@@ -170,16 +129,6 @@ package
 			_sprintspeed = value;
 		}
 
-		public function get zenModifier():Number
-		{
-			return _zenModifier;
-		}
-
-		public function set zenModifier(value:Number):void
-		{
-			_zenModifier = value;
-		}
-
 		public function get zen():Number
 		{
 			return currentHealth;
@@ -188,16 +137,6 @@ package
 		public function set zen(value:Number):void
 		{
 			currentHealth = value;
-		}
-
-		public function get zenRegen():Number
-		{
-			return _zenRegen;
-		}
-
-		public function set zenRegen(value:Number):void
-		{
-			_zenRegen = value;
 		}
 
 		public function get currentSpeed():Number
@@ -343,14 +282,12 @@ package
 				}else{
 					if(hurt){
 						starlingart.alpha = 0;
-						//colorFilter.
 						hurt = false;
 					}else{
 						starlingart.alpha = 1;
-						//colorFilter.reset();
 					}
 				}
-				//starlingart.alpha = currentHealth/100;
+				starlingart.alpha = currentHealth/100;
 			}else{
 				
 				starlingart= (_ce.state.view.getArt(this) as StarlingArt);
