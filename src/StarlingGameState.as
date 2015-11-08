@@ -2,127 +2,67 @@ package
 {
 	import flash.display.Bitmap;
 	import flash.display.BitmapData;
-	import flash.display.InteractiveObject;
 	import flash.display.Shape;
 	import flash.display.Sprite;
-	import flash.events.Event;
+//	import flash.events.Event;
 	import flash.events.MouseEvent;
 	import flash.events.TimerEvent;
-	import flash.events.TransformGestureEvent;
 	import flash.geom.ColorTransform;
 	import flash.geom.Point;
 	import flash.geom.Rectangle;
 	import flash.geom.Vector3D;
-	import flash.media.Camera;
-	import flash.media.Sound;
 	import flash.text.TextField;
-	import flash.ui.Multitouch;
-	import flash.ui.MultitouchInputMode;
 	import flash.utils.Timer;
 	import flash.utils.getTimer;
-	import flash.utils.setTimeout;
-	
-	import Box2D.Collision.Shapes.b2PolygonShape;
-	import Box2D.Common.Math.b2Mat22;
-	import Box2D.Common.Math.b2Math;
 	import Box2D.Common.Math.b2Vec2;
 	import Box2D.Dynamics.b2Body;
-	import Box2D.Dynamics.b2BodyDef;
-	import Box2D.Dynamics.b2FixtureDef;
-	import Box2D.Dynamics.Contacts.b2Contact;
-	
 	import caurina.transitions.Tweener;
-	
-	import citrus.core.CitrusGroup;
 	import citrus.core.starling.StarlingState;
-	import citrus.objects.Box2DPhysicsObject;
 	import citrus.objects.CitrusSprite;
-	import citrus.objects.platformer.box2d.Coin;
-	import citrus.objects.platformer.box2d.Enemy;
-	import citrus.objects.platformer.box2d.Hero;
-	import citrus.objects.platformer.box2d.Platform;
-	import citrus.objects.platformer.nape.Platform;
 	import citrus.physics.box2d.Box2D;
-	import citrus.sounds.CitrusSound;
-	import citrus.sounds.CitrusSoundInstance;
 	import citrus.view.ACitrusCamera;
-	import citrus.view.spriteview.SpriteArt;
 	import citrus.view.starlingview.StarlingArt;
 	import citrus.view.starlingview.StarlingCamera;
-	
 	import starling.display.Image;
-	import starling.display.MovieClip;
-	import starling.display.Quad;
-	import starling.display.Sprite;
 	import starling.events.Touch;
-	import starling.events.TouchEvent;
-	import starling.geom.Polygon;
 	import starling.textures.Texture;
 	import starling.utils.AssetManager;
+	import starling.events.TouchEvent;
+	import starling.events.Event;
+//	import starling.events.
 
-
-	
-	
-	//[SWF(width="5", height="300", frameRate="60", backgroundColor="#ffffff")]
 	public class StarlingGameState extends StarlingState
 	{
 		private var mouseDown:Boolean = false;
 		private var offset:Vector3D = new Vector3D();
 		
-		
-		//particle list
+		//entity lists
 		private var particleList:Vector.<CitrusSprite>;
+		private var enemyThrowList:Vector.<Skullbaby>;
+		private var projectileList:Vector.<Bullet>;
 		
-		// "dummy" is the name of the character
+		// "player" is the name of the character
 		private var player:Player;
-		private var dummyImage:Image;
-		
-		
 		private var lastAngles:Vector.<Number> = new Vector.<Number>();
-		//protected var camTarget:Point = new Point();
 		protected var _camera:StarlingCamera;
 		private var assets:AssetManager;
-		private var touch:Touch;
-		private var touchX:Number;
-		private var touchY:Number;
 		private var line:Shape;
-		private var factor:Number = 0.75;
-		private var dy:Number;
-		private var dx:Number;
-		private var original:Vector3D;
-		private var thickness:Number = 1;
-		private var particleAlpha:Number = .10;
+		private var dy:Number=0;
+		private var dx:Number=0;
 		private var speedList:Object;
 		private var atmosphereRange:Number = 700;
-		private var enemyThrowList:Vector.<Skullbaby>;
 		private var timer:Timer;
-		private var projectileList:Vector.<Bullet>;
-		private var health:Number;
 		private var text:TextField ;
-		private var healthbar:flash.display.Sprite;
-		private var bmp:Bitmap;
 		private var text2:TextField;
-		private var enemyCount:int;
-		private const PPM:Number = 100;
-		private var body:b2Body;
-		private var sp:CitrusSprite;
 		public var _box2D:Box2D;
 		private var projection:CitrusSprite;
 		private const DASH_WEAK_TIME:Number = .36;
 		private const DASH_STRONG_TIME:Number = DASH_WEAK_TIME;
-		private var cameraOffset:Point;
-		private var los:Number = 200;
 		private var debug:Boolean = true;
-		private var previousAngle:Number;
-		private var previousMovementRange:Number;
 		private var dragRange:Number = 200;
 		private var previousDisplacement:Number;
 		private var displacement:Number;
 		private var zenBar:Shape;
-		private var missingHealth:Number = 0;
-		private var lastState:Number;
-		private var lastAngle:Number;
-		private var updatePlayerAlpha:Boolean;
 		
 		public function StarlingGameState() {
 			super();
@@ -131,14 +71,9 @@ package
 		override public function initialize():void {
 		
 			super.initialize();
-			view.loadManager.onLoadComplete.add(onLoad);
-			health = 100;
 			
 			// load assets, then draw screen
 			loadAssets();
-			
-			dx = dy = 0;
-			
 			
 			 //create the physics
 			_box2D = new Box2D("box2D");
@@ -156,7 +91,6 @@ package
 			projection.visible = false;
 			projection.view = new Image(Assets.getAtlas().getTexture(Assets.GHOST_DASH+"0000"));
 			add(projection);
-			
 			
 			//ADD GRAPHICS
 			//init zenbar
@@ -188,18 +122,19 @@ package
 			_camera.deadZone = new Rectangle(100,100,600,600);
 			_camera.reset();
 		
+			//add some event listeners
 			_ce.stage.addEventListener(MouseEvent.MOUSE_DOWN, touchStart);
 			_ce.stage.addEventListener(MouseEvent.MOUSE_UP, touchEnd);
 			_ce.stage.addEventListener(Event.ENTER_FRAME, enterFrame, false, 0,true);
-		
 			
 			//set up looping animations
 			StarlingArt.setLoopAnimations(Assets.getAnimation("loop"));
 			
+			//add some things to stage
 			generateParticles();
 			generateThrowingEnemy();
 			
-			
+			//debug is on or off
 			addDebugSettings();
 			
 			//enemy instantiaion example
@@ -218,20 +153,16 @@ package
 			_box2D.visible = true; //debug1
 			text= new TextField();
 			text.textColor = 0xFFFFFF;
-			text.text=Assets.HEALTH_DISPLAY+ health;
+			text.text=Assets.HEALTH_DISPLAY+ player.currentHealth;
 			_ce.stage.addChild(text);
 			text.x = 50;
 			text.y = 50;
 			text2= new TextField();
 			text2.textColor = 0xFFFFFF;
-			text2.text=Assets.COUNT_DISPLAY;
+			text2.text=Assets.COUNT_DISPLAY + enemyThrowList.length;
 			_ce.stage.addChild(text2);
 			text2.x = 50;
 			text2.y = 100;
-		}
-		
-		private function onLoad(e:Event):void {
-			updatePlayerAlpha = true;
 		}
 		
 		protected function throwAttack(event:TimerEvent):void
@@ -279,7 +210,6 @@ package
 				enemyThrowList.push(enemy);
 				
 			}
-			enemyCount=enemyThrowList.length;
 		}
 		
 		private function generateParticles():void{
@@ -346,10 +276,7 @@ package
 			mouseDown = true;
 			
 			var cFLmouse:Point = _camera.pointFromLocal(_ce.mouseX, _ce.mouseY);
-//			offset = new Vector3D(cFLmouse.x, cFLmouse.y, getTimer(),0);
 			offset = new Vector3D(_ce.mouseX, _ce.mouseY, getTimer(),0);
-			cameraOffset = new Point(_camera.camPos.x,_camera.camPos.y);
-			original = new Vector3D(_ce.mouseX, _ce.mouseY, getTimer(),0);
 		}
 		
 		private function touchEnd(e:MouseEvent):void{
@@ -380,8 +307,6 @@ package
 				case player.DASH:
 					player.currentHealth-=10;
 					player.damage();
-					missingHealth+=25;
-//					player.view = player.DASH_WEAK_IMAGE;
 					Tweener.addTween(player, 
 						{
 							x:player.x + dx*1.35,
@@ -602,9 +527,6 @@ package
 		{
 			if(enemyThrowList){
 				
-				//update the count
-				enemyCount = enemyThrowList.length
-				
 				//update enemies logic
 				for(var k:int = 0; k < enemyThrowList.length; k++){
 					var speed:Number = 10;
@@ -723,14 +645,13 @@ package
 		{
 			if(player.currentHealth<0 && !debug){
 				player.currentHealth = -1;
-				missingHealth = 100;
 				text.text="DIE!";
 				text.scaleX = 50;
 				text.scaleY = 20;
 				return true;
 			}
 			
-			if(enemyCount==0){
+			if(enemyThrowList.length==0){
 				text2.text="WIN!";
 				text2.scaleX = 50;
 				text2.scaleY = 20;
