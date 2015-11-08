@@ -25,17 +25,22 @@ package
 		}
 		
 
-		public function updateHealth():void{
-			currentHealth += healing*healthRegen;
+		public function updateHealth(timeDelta:Number):void{
+			currentHealth += healing*healthRegen*timeDelta;
 			if(currentHealth>maxHealth)
 				currentHealth=maxHealth;
 			if(currentHealth<=0)
-				triggerDeath();
+				triggerDeathAnimation();
 		}
 		
-		private function triggerDeath():void
+		override public function update(timeDelta:Number):void{
+			trace("upadte");
+			super.update(timeDelta);
+			updateHealth(timeDelta);
+		}
+		
+		protected function triggerDeathAnimation():void
 		{
-			// TODO Auto Generated method stub
 			
 		}
 		

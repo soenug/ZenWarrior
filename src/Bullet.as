@@ -38,7 +38,8 @@ package
 			
 			var texture:Texture = Texture.fromBitmapData(bmpData);
 			var image:Image = new Image(texture);
-			view = image;
+			view = Assets.getAtlas().getTexture(Assets.ENEMY_BULLET);
+				//image;
 			
 			_speed = params.speed;
 			_angle = params.angle;

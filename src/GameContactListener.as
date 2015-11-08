@@ -41,7 +41,6 @@ package
 			if(!dataA || !dataB)
 				return;
 			
-			
 			Actor.mixActors(dataA as Actor,dataB as Actor);
 		}
 		override public function EndContact(contact:b2Contact):void{}
@@ -51,69 +50,45 @@ package
 		override public function PreSolve(contact:b2Contact, oldManifold:b2Manifold):void{
 		
 			//trace("presolve");
+			var bodyA:b2Body = contact.GetFixtureA().GetBody();
+			var bodyB:b2Body = contact.GetFixtureB().GetBody();
 			
-//			var player:Player;
-//			var playerbox:b2Fixture;
-//			var enemy:Enemy;
-//			var bullet:Bullet;
-//			var enemybox:b2Fixture;
-//			var damage:Number=0;
-			//			trace("oh boy I feel something happening");
+			var fixtureA:b2Fixture = contact.GetFixtureA();
+			var fixtureB:b2Fixture = contact.GetFixtureB();
 			
-			//make sure that shiznit existzzz
+			var dataA:Actor = bodyA.GetUserData() as Actor;
+			var dataB:Actor = bodyB.GetUserData() as Actor;
 			
-			//trace(dataA.name + " is getting frisky with " + dataB.name);
+			var player:Player;
+			var playerbox:b2Fixture;
+			var enemy:Enemy;
+			var enemybox:b2Fixture;
+
+			//get player
+			if(dataA is Player){
+				player = dataA as Player;
+				playerbox = fixtureA;
+			}else if(dataB is Player){
+				player = dataB as Player;
+				playerbox = fixtureB;
+			}
+
+			//get enemy
+			if(dataA is Enemy){
+				enemy = dataA as Enemy;
+				enemybox = fixtureA;
+			}else if(dataB is Enemy){
+				enemy = dataB as Enemy;
+				enemybox = fixtureB;
+			}
 			
+			//disable contact for a moment
+			if(player && enemy){
+				if(playerbox.GetUserData() != player.PRIMARY){
+					contact.SetEnabled(false);
+				}
+			}
 			
-			
-//			if(dataA is Player){
-//				player = dataA as Player;
-//				playerbox = fixtureA;
-//			}else if(dataB is Player){
-//				player = dataB as Player;
-//				playerbox = fixtureB;
-//			}
-//			
-//			if(dataA is Bullet && dataB is Player){
-//				player = dataB as Player;
-//				player.zen-=15;
-//				player.damage();
-//				bullet = dataA as Bullet;
-//				bullet.kill = true;
-//			}else if(dataB is Player && dataA is Bullet){
-//				player = dataA as Player;
-//				player.zen-=15;
-//				player.damage();
-//				bullet = dataB as Bullet;
-//				bullet.kill = true;
-//			}
-//			
-//			//get enemy
-//			if(dataA is Enemy){
-//				enemy = dataA as Enemy;
-//				enemybox = fixtureA;
-//			}else if(dataB is Enemy){
-//				enemy = dataB as Enemy;
-//				enemybox = fixtureB;
-//			}
-//			
-//			if(player && enemy){
-//				trace(player.state + " and " + playerbox.GetUserData().name);
-//				if(playerbox.GetUserData() != player.PRIMARY){
-//					contact.SetEnabled(false);
-//				}
-//				if(player.state == playerbox.GetUserData()){
-//					
-//					enemy.health = 0;
-//				}
-//			}
-			
-		
-			//			enemy.health = -1;
-			//			player.zen	 -= (playerbox.GetUserData() as Point).x*(enemybox.GetUserData() as Point).y;
-			//			enemy.health -= (enemybox.GetUserData() as Point).x*(playerbox.GetUserData() as Point).y;
-			
-		
 		}
 	}
 }

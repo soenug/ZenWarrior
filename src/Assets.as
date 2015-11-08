@@ -30,12 +30,17 @@ package
 		public static const HERO_DASH:String = "hero_dash";
 		public static const HERO_SLASH:String = "hero_slash";
 		
-		public static const ENEMY_SKULLBABY:String = "enemy_skullbaby.png";
+		public static const ENEMY_SKULLBABY_IDLE:String = "enemy_skullbaby.png";
+		public static const ENEMY_SKULLBABY_DIE:String = "enemy_skullbaby_die";
 		public static const ENEMY_BULLET:String = "enemy_bullet.png";
 		
 		public static const HERO_ASSETS:Array.<String> = 
 			[HERO_WALK,HERO_IDLE,HERO_RUN,HERO_SPRINT,
 				HERO_PIVOT,GHOST_DASH,HERO_DASH,HERO_SLASH];
+		
+		public static var ENEMY_SKULLBABY_ASSETS:Array.<String> = 
+			[ENEMY_SKULLBABY_IDLE,ENEMY_SKULLBABY_DIE];
+		
 		
 		public static function getTexture(name:String):Texture{
 			if(gameTextures[name] == undefined){

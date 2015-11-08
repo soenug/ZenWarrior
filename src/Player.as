@@ -21,6 +21,8 @@ package
 	import Box2D.Dynamics.Joints.b2RevoluteJoint;
 	import Box2D.Dynamics.Joints.b2RevoluteJointDef;
 	
+	import caurina.transitions.Tweener;
+	
 	import citrus.core.CitrusEngine;
 	import citrus.objects.Box2DPhysicsObject;
 	import citrus.objects.platformer.awayphysics.Hero;
@@ -73,13 +75,14 @@ package
 		public const DASH:Number = 4;
 		public const SLASH:Number = 5;
 		public const PIVOT:Number = 6;
+		public const STRIKING:Number = 7;
 		
 		//player regions
 		public const PRIMARY:Number = 0;
 		public const SWORD_SLASH:Number = 1;
 		public const SWORD_DASH:Number = 2;
 		
-		public const states:Array.<String> = ["idle","walk","run","sprint","dash","slash","pivot"];
+		public const states:Array.<String> = ["idle","walk","run","sprint","dash","slash","pivot","striking"];
 		public const regions:Array.<String>= ["player","slash","dash"];
 		public const regionInformation:Object = {
 			player:	{ vulnerability:1, damage:0 },
@@ -288,7 +291,7 @@ package
 			_swing_shape.SetAsVector(vertices,7);
 
 			//create slash region fixture
-			var length:Number = 1.5;
+			var length:Number = 2.2;
 			var width:Number = .1;
 			_slash_shape = new b2PolygonShape();
 			_slash_shape.SetAsOrientedBox(length,width,new b2Vec2(length +  offset.x,width/2+  offset.y));
@@ -359,13 +362,14 @@ package
 			}
 		}
 		
-		public function updateZen():void
-		{
-			currentHealth=currentHealth+zenRegen*zenModifier;
-			if(currentHealth>maxHealth){
-				currentHealth=maxHealth;
-			}
-		}
+//		public function updateZen():void
+//		{
+//			currentHealth=currentHealth+zenRegen*zenModifier;
+//			if(currentHealth>maxHealth){
+//				currentHealth=maxHealth;
+//			}
+//		}
+		
 		
 		public function damage():void{
 			hurt = true;
@@ -397,17 +401,25 @@ package
 					animation = Assets.HERO_DASH;
 					break;
 				case SLASH:
-					animation = Assets.HERO_SLASH;
+					animation = Assets.HERO_SLASH
 					break;
+				case STRIKING:
+					//add delay before transitioning back
+					Tweener.addTween(this, 
+						{time: .4,
+							onComplete: 
+							function completed():void{
+								animation = Assets.HERO_IDLE;
+							}
+						});	
+					break;
+				
 			}
 			
 			//update previous state
 			_lastState = _state;
 		}
 		
-		public function getRegionInfo(type:Number):Object{
-			return regionInformation[type];
-		}
 	}
 	
 	

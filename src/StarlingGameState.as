@@ -50,7 +50,6 @@ package
 	import citrus.view.starlingview.StarlingArt;
 	import citrus.view.starlingview.StarlingCamera;
 	
-	
 	import starling.display.Image;
 	import starling.display.MovieClip;
 	import starling.display.Quad;
@@ -161,7 +160,7 @@ package
 			
 			 
 			_box2D = new Box2D("box2D");
-			_box2D.visible = false;
+			_box2D.visible = false; //debug1
 			add(_box2D);
 			
 			
@@ -184,6 +183,13 @@ package
 			
 			add(projection);
 			add(player);
+			
+			
+			if(!zenBar){
+				zenBar = new Shape();
+				_ce.addChild(zenBar);	
+			}
+			
 			
 //			var enemy:Enemy = new Enemy("enemy", {x:stage.stageWidth - 50, y:350, width:46, height:68, leftBound:20, rightBound:stage.stageWidth - 20});
 //			add(enemy);
@@ -400,11 +406,12 @@ package
 						{
 							x:player.x+dx*.05,// + dx*1.35,
 							y:player.y+dx*.05,// + dy*1.35,
-							time: .3,
+							time: .1,
 							transition:"easeOut",
 							overwrite:true
-							,onComplete: function completed():void{player.state=player.IDLE; }
+							,onComplete: function completed():void{player.state=player.STRIKING; }
 						});	
+					
 					break;
 				default:
 					break;
@@ -414,12 +421,22 @@ package
 			dx = dy = 0;
 		}
 		
+		override public function update(timeDelta:Number):void{
+			super.update(timeDelta);
+			
+			animateEnemies(timeDelta);
+		}
 		
 		private function enterFrame(e:*):void{
-	
+
+			zenBar.graphics.clear();
 			player.updateState();
 //			if(updatePlayerAlpha)
-				player.updateAlpha();
+			player.updateAlpha();
+			
+			for each(var enemy:Skullbaby in enemyThrowList){
+				updateHUD(enemy);
+			}
 				
 //			switch(player.state){
 //				case player.STILL:
@@ -445,16 +462,16 @@ package
 				//_camera.switchToTarget(player,1);
 				_camera.deadZone = new Rectangle(100,100,600,600);
 			}
-//			
-			updateHUD();
+			
+			updateHUD(player);
 			if(gameOver()){
 				return;
 			}
 			
 			//diagnosticPrint();
-			player.updateHealth();
+			//player.updateHealth();
 			animateAtmosphere();
-			animateEnemies();
+		//	animateEnemies();
 			animateProjectiles();
 			
 			if(mouseDown){
@@ -622,26 +639,22 @@ package
 			//cFL(stage) == cCL(stage)
 		}
 		
-		private function updateHUD():void
+		private function updateHUD(actor:Actor):void
 		{
+			text.text="Health:  " + player.currentHealth;
 			
-			var temp:Point =  camera.pointToLocal(new Point(player.x,player.y - 50));
+			var temp:Point =  camera.pointToLocal(new Point(actor.x,actor.y - 50));
 			var barSize:Number = 50;
-			var ratio:Number = barSize/player.maxHealth;
-			
-			if(!zenBar){
-				zenBar = new Shape();
-				_ce.addChild(zenBar);	
-			}
-			zenBar.graphics.clear();
+			var ratio:Number = barSize/actor.maxHealth;
+			var health:Number = Math.max(actor.currentHealth,0);
 			
 			zenBar.graphics.lineStyle(3, 0xFFFFFF, 1,true,null,"square",null,15);
 			zenBar.graphics.moveTo(temp.x + barSize/2,temp.y);
 			zenBar.graphics.lineTo(temp.x - barSize/2,temp.y);
 			
 			zenBar.graphics.lineStyle(3, 0xFF00FF, 1,true,null,"square",null,15);
-			zenBar.graphics.moveTo(temp.x + (player.currentHealth*ratio)/2,temp.y);
-			zenBar.graphics.lineTo(temp.x - (player.currentHealth*ratio)/2,temp.y);
+			zenBar.graphics.moveTo(temp.x + (health*ratio)/2,temp.y);
+			zenBar.graphics.lineTo(temp.x - (health*ratio)/2,temp.y);
 			
 		}
 		
@@ -664,7 +677,7 @@ package
 			}
 		}
 		
-		private function animateEnemies():void
+		private function animateEnemies(timeDelta:Number):void
 		{
 			if(enemyThrowList){
 				
@@ -689,13 +702,12 @@ package
 					var dummyPointLocal:Point = camera.pointFromLocal(player.x,player.y);
 					var inner:Number = 100;
 					var outer:Number = 500;
-				
-					//kill if dead
-					if(!(enemy.currentHealth > 0)){
-						enemy.kill = true;
-						enemyThrowList.splice(k,1);
+					
+					
+					enemy.update(timeDelta);
+					
+					if(enemy.scheduledForDeath)
 						continue;
-					}
 
 					//enemy will always try to face hero
 					//skullbabies are silly though, will sometimes do flips for fun

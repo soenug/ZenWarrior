@@ -1,6 +1,7 @@
 package 
 {
 	import flash.events.Event;
+	import flash.geom.Point;
 	
 	import Box2D.Collision.b2Manifold;
 	import Box2D.Collision.Shapes.b2CircleShape;
@@ -22,19 +23,24 @@ package
 	import Box2D.Dynamics.Joints.b2WeldJointDef;
 	
 	import citrus.core.CitrusEngine;
+	import citrus.events.CitrusEvent;
 	import citrus.objects.Box2DPhysicsObject;
 	import citrus.physics.PhysicsCollisionCategories;
 	import citrus.physics.box2d;
 	import citrus.physics.box2d.Box2D;
 	import citrus.physics.box2d.IBox2DPhysicsObject;
 	import citrus.view.ISpriteView;
+	import citrus.view.starlingview.AnimationSequence;
+	import citrus.view.starlingview.StarlingArt;
 	
 	import starling.display.Image;
-	import flash.geom.Point;
+	import starling.filters.ColorMatrixFilter;
 	
 	public class Skullbaby extends Enemy
 	{
 		private const ATTACK:Number = 0;
+		private var starlingart:StarlingArt;
+		public var scheduledForDeath:Boolean;
 		
 		public function Skullbaby(name:String, params:Object=null)
 		{
@@ -44,14 +50,37 @@ package
 			super(name, params);
 			_maxHealth = 100;
 			_currentHealth = _maxHealth;
-			_view = Assets.getAtlas().getTexture(Assets.ENEMY_SKULLBABY);
+			_view = new AnimationSequence(
+				Assets.getAtlas(), 
+				Assets.ENEMY_SKULLBABY_ASSETS,
+				Assets.ENEMY_SKULLBABY_IDLE,
+				60,false);
 			_width = 1;
 			_height = 1;
 			
 		}
 		
 		
-
+		override protected function triggerDeathAnimation():void{
+			
+			scheduledForDeath = true;
+			_ce.stage.addEventListener(Assets.ENEMY_SKULLBABY_DIE, onDeathAnimationComplete);
+			animation = Assets.ENEMY_SKULLBABY_DIE;
+		
+			if(starlingart){
+				starlingart.x += (96-64)/2;
+				starlingart.y += (96-64)/2;
+			}else{
+				
+				starlingart= (_ce.state.view.getArt(this) as StarlingArt);
+			}
+			
+		}
+		
+		protected function onDeathAnimationComplete(e:Event):void{
+			kill = true;
+		}
+		
 		override public function addPhysics():void {
 			
 			if (!_box2D)
