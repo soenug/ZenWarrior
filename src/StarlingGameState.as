@@ -277,18 +277,12 @@ package
 			player.state = player.WALK;
 			player.healing = .95;
 			mouseDown = true;
-			
-			var cFLmouse:Point = _camera.pointFromLocal(_ce.mouseX, _ce.mouseY);
 			offset = new Vector3D(_ce.mouseX, _ce.mouseY, getTimer(),0);
 		}
 		
 		private function touchEnd(e:MouseEvent):void{
 			
 			line.graphics.clear();
-//			if(displacement >= dragRange){
-//				player.view = player.DASH_STRONG_IMAGE;;
-//				player.state = player.DASH_STRONG;;
-//			}
 			player.healing = 1;
 			projection.visible = false;
 			
@@ -321,12 +315,11 @@ package
 						});	
 					break;
 				case player.SLASH:
-//					player.view = player.DASH_STRONG_IMAGE;
 					Tweener.addTween(player, 
 						{
 							x:player.x+dx*.05,// + dx*1.35,
 							y:player.y+dx*.05,// + dy*1.35,
-							time: .1,
+							time: .17,
 							transition:"easeOut",
 							overwrite:true
 							,onComplete: function completed():void{player.state=player.STRIKING; }

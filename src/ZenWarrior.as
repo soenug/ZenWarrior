@@ -13,20 +13,11 @@ package
 		private var _starling:Starling;
 		public function ZenWarrior()
 		{
-//			super();
-//			
-//			// support autoOrients
-//			stage.align = StageAlign.TOP_LEFT;
-			//stage.displayState.FULL_SCREEN;
 			stage.scaleMode = StageScaleMode.SHOW_ALL;
-//			_starling = new Starling(Game, stage);
-//			_starling.start();
-			
 		}
 		
 		override public function initialize():void {
 			sound.addSound("MenuMusic", { sound:"media/sounds/sacredgrove.wav" ,loops:-1 });
-
 			setUpStarling(true);
 			
 		}
