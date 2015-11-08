@@ -121,9 +121,10 @@ package
 			
 			_view = new AnimationSequence(
 				Assets.getAtlas(), 
-				Assets.HERO_ASSETS,
+				Assets.getAnimation("hero"),
 				Assets.HERO_IDLE,
 				60,false);
+			
 			_width = 1;
 			_height = 1;
 			

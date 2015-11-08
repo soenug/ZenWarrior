@@ -15,12 +15,28 @@ package
 		
 		[Embed(source="../media/graphics/sprites.xml", mimeType="application/octet-stream")]
 		public static const spritesXML:Class;
+		
+//		[Embed(source="../media/fonts/zenzai_itacha/zenzai_itacha.tff",fontName = "zen",mimeType = "application/x-font",
+//        advancedAntiAliasing="true",
+//        embedAsCFF="false")]
+//		public static const zenzaiTTF:Class;
 
 		private static var gameTextures:Dictionary = new Dictionary();
 		private static var gameTextureAtlas:TextureAtlas;
+		private static var gameAnimations:Dictionary = new Dictionary();
 		private static var gameSounds:Dictionary = new Dictionary();
 		
+		//LIST ALL STRINGS HERE
+		public static const HEALTH_DISPLAY:String = "HEALTH:  ";
+		public static const COUNT_DISPLAY:String = "COUNT:  ";
+		
+		//ASSET HELPERS
+		public static const DIE:String = "_die";
+		public static const IDLE:String = "_idle";
+		public static const ASSETS:String = "_assets";
+		
 		//LIST OF ALL TEXTURE NAMES HERE
+		public static const HERO:String = "hero";
 		public static const HERO_IDLE:String = "hero_idle";
 		public static const HERO_WALK:String = "hero_walk";
 		public static const HERO_RUN:String = "hero_run";
@@ -30,17 +46,24 @@ package
 		public static const HERO_DASH:String = "hero_dash";
 		public static const HERO_SLASH:String = "hero_slash";
 		
-		public static const ENEMY_SKULLBABY_IDLE:String = "enemy_skullbaby.png";
+		public static const ENEMY_SKULLBABY:String = "enemy_skullbaby";
+		public static const ENEMY_SKULLBABY_IDLE:String = "enemy_skullbaby_idle";
 		public static const ENEMY_SKULLBABY_DIE:String = "enemy_skullbaby_die";
-		public static const ENEMY_BULLET:String = "enemy_bullet.png";
 		
-		public static const HERO_ASSETS:Array.<String> = 
-			[HERO_WALK,HERO_IDLE,HERO_RUN,HERO_SPRINT,
-				HERO_PIVOT,GHOST_DASH,HERO_DASH,HERO_SLASH];
+		public static const ENEMY_BULLET:String = "enemy_bullet";
+		public static const ENEMY_BULLET_IDLE:String = "enemy_bullet_idle";
 		
-		public static var ENEMY_SKULLBABY_ASSETS:Array.<String> = 
-			[ENEMY_SKULLBABY_IDLE,ENEMY_SKULLBABY_DIE];
-		
+		public static const ANIMATIONS:Object = {
+			hero:
+				[HERO_WALK,HERO_IDLE,HERO_RUN,HERO_SPRINT,
+					HERO_PIVOT,GHOST_DASH,HERO_DASH,HERO_SLASH],
+			enemy_skullbaby:
+				[ENEMY_SKULLBABY_IDLE,ENEMY_SKULLBABY_DIE],
+			enemy_bullet:
+				[ENEMY_BULLET_IDLE],
+			loop:
+				[HERO_WALK,HERO_RUN,HERO_SPRINT,HERO_PIVOT]
+		};
 		
 		public static function getTexture(name:String):Texture{
 			if(gameTextures[name] == undefined){
@@ -48,6 +71,10 @@ package
 				gameTextures[name] = Texture.fromBitmap(bitmap);
 			}
 			return gameTextures[name];
+		}
+		
+		public static function getAnimation(name:String):Array{
+			return ANIMATIONS[name];
 		}
 		
 		public static function getAtlas():TextureAtlas{
@@ -58,6 +85,7 @@ package
 			}
 			return gameTextureAtlas;
 		}
+	
 	}
 	
 }

@@ -8,6 +8,8 @@ package
 	import citrus.core.CitrusEngine;
 	import citrus.objects.Box2DPhysicsObject;
 	import citrus.physics.box2d.Box2D;
+	import citrus.view.starlingview.AnimationSequence;
+	import citrus.view.starlingview.StarlingArt;
 	
 	import starling.display.Image;
 	import starling.textures.Texture;
@@ -38,8 +40,12 @@ package
 			
 			var texture:Texture = Texture.fromBitmapData(bmpData);
 			var image:Image = new Image(texture);
-			view = Assets.getAtlas().getTexture(Assets.ENEMY_BULLET);
-				//image;
+			view = Assets.getAtlas().getTexture(Assets.ENEMY_BULLET_IDLE);
+			_view = new AnimationSequence(
+				Assets.getAtlas(), 
+				Assets.getAnimation("enemy_bullet"),
+				Assets.ENEMY_BULLET+Assets.IDLE,
+				60,false);
 			
 			_speed = params.speed;
 			_angle = params.angle;
@@ -57,6 +63,12 @@ package
 		public function get angle():Number
 		{
 			return _angle;
+		}
+		
+		override protected function startDeathAnimation():void{
+			
+			kill = true;
+			
 		}
 
 		public function set angle(value:Number):void

@@ -16,6 +16,7 @@ package
 		protected var _active:b2Fixture;
 		protected var _allianceCategory:uint = BDVars.NONE_MASK;		//the category of this actor
 		protected var _allianceMask:uint = BDVars.NONE_MASK;			//categories this actor will not attack
+		protected var _scheduledForDeath:Boolean;
 		
 		public function Actor(name:String, params:Object=null)
 		{
@@ -30,7 +31,7 @@ package
 			if(currentHealth>maxHealth)
 				currentHealth=maxHealth;
 			if(currentHealth<=0)
-				triggerDeathAnimation();
+				startDeathAnimation();
 		}
 		
 		override public function update(timeDelta:Number):void{
@@ -38,9 +39,10 @@ package
 			updateHealth(timeDelta);
 		}
 		
-		protected function triggerDeathAnimation():void
+		protected function startDeathAnimation():void
 		{
-			
+			scheduledForDeath = true;
+			animation = name+"_die";
 		}
 		
 		public function get healing():int
@@ -187,6 +189,17 @@ package
 		{
 			_healthRegen = value;
 		}
+
+		public function get scheduledForDeath():Boolean
+		{
+			return _scheduledForDeath;
+		}
+
+		public function set scheduledForDeath(value:Boolean):void
+		{
+			_scheduledForDeath = value;
+		}
+
 
 	}
 }

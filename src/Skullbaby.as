@@ -42,7 +42,6 @@ package
 	{
 		private const ATTACK:Number = 0;
 		private var starlingart:StarlingArt;
-		public var scheduledForDeath:Boolean;
 		
 		public function Skullbaby(name:String, params:Object=null)
 		{
@@ -53,8 +52,8 @@ package
 			_maxHealth = 100;
 			_currentHealth = _maxHealth;
 			_view = new AnimationSequence(
-				Assets.getAtlas(), 
-				Assets.ENEMY_SKULLBABY_ASSETS,
+				Assets.getAtlas(),
+				Assets.getAnimation("enemy_skullbaby"),
 				Assets.ENEMY_SKULLBABY_IDLE,
 				60,false);
 			_width = 1;
@@ -71,21 +70,21 @@ package
 				kill = true;
 		}	
 		
-		override protected function triggerDeathAnimation():void{
-			
-			scheduledForDeath = true;
-			
-			
-			animation = Assets.ENEMY_SKULLBABY_DIE;
-			
-			if(starlingart){
-				starlingart.x += (96-64)/2;
-				starlingart.y += (96-64)/2;
-			}else{
-				starlingart= (_ce.state.view.getArt(this) as StarlingArt);
-			}
-			
-		}
+//		override protected function startDeathAnimation():void{
+//			
+//			scheduledForDeath = true;
+//			
+//			
+//			animation = Assets.ENEMY_SKULLBABY_DIE;
+//			
+//			if(starlingart){
+//				starlingart.x += (96-64)/2;
+//				starlingart.y += (96-64)/2;
+//			}else{
+//				starlingart= (_ce.state.view.getArt(this) as StarlingArt);
+//			}
+//			
+//		}
 		
 		override public function addPhysics():void {
 			

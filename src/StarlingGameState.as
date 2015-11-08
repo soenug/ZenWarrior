@@ -145,61 +145,42 @@ package
 			dx = dy = 0;
 			
 			
-			text= new TextField();
-			text.text="Health: "+ health;
-			_ce.stage.addChild(text);
-			text.x = 50;
-			text.y = 50;
-			text2= new TextField();
-			text2.text="Count: ???";
-			_ce.stage.addChild(text2);
-			text2.x = 50;
-			text2.y = 100;
-			
-			
-			
-			 
+			 //create the physics
 			_box2D = new Box2D("box2D");
-			_box2D.visible = false; //debug1
 			add(_box2D);
-			
-			
-			view.camera.enabled = true;
-			_camera = view.camera as StarlingCamera; // a reference for future use
-			
-//			add(new Platform("bottom", {x:stage.stageWidth / 2, y:stage.stageHeight, width:stage.stageWidth}));
-//			add(new Platform("cloud", {x:250, y:250, width:170, oneWay:true}));
+			_box2D.world.SetGravity(new b2Vec2(0,0));
+			_box2D.world.SetContactListener(new GameContactListener());
 		
+			//player uses STAGE COORDINATES
+			player= new Player(Assets.HERO, {x:100,y:200,maxSpeed:10,minSpeed:1,zenRegen:1/5,zen:100,zenModifier:1,currentSpeed:10});
+			add(player);
+			
+			//add player projection
 			projection = new CitrusSprite("projection");
 			projection.registration = "center";
 			projection.visible = false;
 			projection.view = new Image(Assets.getAtlas().getTexture(Assets.GHOST_DASH+"0000"));
-			
-			_box2D.world.SetGravity(new b2Vec2(0,0));
-			_box2D.world.SetContactListener(new GameContactListener());
-
-			//player uses STAGE COORDINATES
-			player= new Player("player", {x:100,y:200,maxSpeed:10,minSpeed:1,zenRegen:1/5,zen:100,zenModifier:1,currentSpeed:10});
-			
 			add(projection);
-			add(player);
 			
 			
+			//ADD GRAPHICS
+			//init zenbar
 			if(!zenBar){
 				zenBar = new Shape();
 				_ce.addChild(zenBar);	
 			}
 			
+			//init line
+			if(!line){
+				line = new Shape();
+				_ce.addChild(line);
+			}
 			
-//			var enemy:Enemy = new Enemy("enemy", {x:stage.stageWidth - 50, y:350, width:46, height:68, leftBound:20, rightBound:stage.stageWidth - 20});
-//			add(enemy);
-			
+			//init camera
+			view.camera.enabled = true;
+			_camera = view.camera as StarlingCamera; // a reference for future use
 			_camera.setUp(player,null,new Point(0.5,0.5));
-			//_camera.switchToTarget(hero,.5,null);
-			
 			_camera.bounds = new Rectangle(-10000,-10000,20000,20000);
-			//_camera.parallaxMode = ACitrusCamera.PARALLAX_MODE_DEPTH;
-			
 			_camera.allowRotation = true;
 			_camera.allowZoom = true;
 			_camera.easing.setTo(.25, .25);
@@ -211,33 +192,52 @@ package
 			_camera.reset();
 			_camera.deadZone = new Rectangle(100,100,600,600);
 			_camera.reset();
-			//var coin:Coin = new Coin("coin", {x:360, y:200, view:"levels/SoundPatchDemo/jewel.png"});
-//		
-//			coin.onBeginContact.add(coinTouched);
-//			hero.onGiveDamage.add(heroAttack);
-//			hero.onTakeDamage.add(heroHurt);
-//			
+		
 			_ce.stage.addEventListener(MouseEvent.MOUSE_DOWN, touchStart);
 			_ce.stage.addEventListener(MouseEvent.MOUSE_UP, touchEnd);
 			_ce.stage.addEventListener(Event.ENTER_FRAME, enterFrame, false, 0,true);
 		
-			if(!line){
-				line = new Shape();
-				_ce.addChild(line);
-			}
 			
-			StarlingArt.setLoopAnimations([Assets.HERO_WALK,Assets.HERO_RUN,Assets.HERO_SPRINT,Assets.HERO_PIVOT]);
+			//set up looping animations
+			StarlingArt.setLoopAnimations(Assets.getAnimation("loop"));
 			
 			generateParticles();
 			generateThrowingEnemy();
+			
+			
+			addDebugSettings();
+			
+			//enemy instantiaion example
+			//			var enemy:Enemy = new Enemy("enemy", {x:stage.stageWidth - 50, y:350, width:46, height:68, leftBound:20, rightBound:stage.stageWidth - 20});
+			//			add(enemy);
+			//platform instanitaion examnple
+			//			add(new Platform("bottom", {x:stage.stageWidth / 2, y:stage.stageHeight, width:stage.stageWidth}));
+			//			add(new Platform("cloud", {x:250, y:250, width:170, oneWay:true}));
+		}
+		
+		private function addDebugSettings():void
+		{
+			if(!debug)
+				return;
+			
+			_box2D.visible = true; //debug1
+			text= new TextField();
+			text.textColor = 0xFFFFFF;
+			text.text=Assets.HEALTH_DISPLAY+ health;
+			_ce.stage.addChild(text);
+			text.x = 50;
+			text.y = 50;
+			text2= new TextField();
+			text2.textColor = 0xFFFFFF;
+			text2.text=Assets.COUNT_DISPLAY;
+			_ce.stage.addChild(text2);
+			text2.x = 50;
+			text2.y = 100;
 		}
 		
 		private function onLoad(e:Event):void {
-			trace("fired");
 			updatePlayerAlpha = true;
 		}
-		
-	
 		
 		protected function throwAttack(event:TimerEvent):void
 		{
@@ -252,7 +252,7 @@ package
 						var enemyPoint:Point = new Point(enemy.x,enemy.y);
 						var dummyPoint:Point = new Point(player.x,player.y);
 						var angleTo:Number = direction(enemyPoint, dummyPoint);
-						var bullet:Bullet = new Bullet("bullet", {x:enemy.x, y:enemy.y, speed:7, angle:angleTo});
+						var bullet:Bullet = new Bullet(Assets.ENEMY_BULLET, {x:enemy.x, y:enemy.y, speed:7, angle:angleTo});
 						add(bullet);
 						projectileList.push(bullet);
 					}
@@ -271,7 +271,7 @@ package
 			var count:int = 6;
 			
 			while(count--){
-				var enemy:Skullbaby = new Skullbaby("skullbaby", {x: 100, y: 150, width: 1, height: 1});
+				var enemy:Skullbaby = new Skullbaby(Assets.ENEMY_SKULLBABY, {x: 100, y: 150, width: 1, height: 1});
 				enemy.registration = "center";
 				
 				var distance:Number = Math.random()*5+700;
@@ -424,6 +424,7 @@ package
 		override public function update(timeDelta:Number):void{
 			super.update(timeDelta);
 			
+			animateProjectiles(timeDelta);
 			animateEnemies(timeDelta);
 		}
 		
@@ -472,7 +473,6 @@ package
 			//player.updateHealth();
 			animateAtmosphere();
 		//	animateEnemies();
-			animateProjectiles();
 			
 			if(mouseDown){
 				
@@ -606,42 +606,10 @@ package
 			}
 		}
 		
-		private function diagnosticPrint():void
-		{
-			var p:Point;
-
-			trace("\n\n\n");
-			
-			p = new Point(_ce.mouseX,_ce.mouseY);
-			trace("\nMouse Position: (" + p.x + ", " + p.y + ")");
-			p = _camera.pointToLocal(p);
-			trace("cTL Mouse Position: (" + p.x + ", " + p.y + ")");
-			p = _camera.pointFromLocal(_ce.mouseX,_ce.mouseY);
-			trace("cFL Mouse Position: (" + p.x + ", " + p.y + ")");
-			
-			p = new Point(player.x,player.y);
-			trace("\nPlayer Position: (" + p.x + ", " + p.y + ")");
-			p = _camera.pointToLocal(p);
-			trace("cTL Player Position: (" + p.x + ", " + p.y + ")");
-			p = _camera.pointFromLocal(player.x,player.y);
-			trace("cFL Player Position: (" + p.x + ", " + p.y + ")");
-			
-			p = new Point(_camera.center.x,_camera.center.y);
-			trace("\nCamera Position: (" + p.x + ", " + p.y + ")");
-			p = _camera.pointToLocal(p);
-			trace("cTL Camera Position: (" + p.x + ", " + p.y + ")");
-			p = _camera.pointFromLocal(_camera.center.x,_camera.center.y);
-			trace("cFL Camera Position: (" + p.x + ", " + p.y + ")");
-			
-			//cFL(stage) == ce
-			//cTL(ce) == stage
-			//cTL(stage) == cTL(stage)
-			//cFL(stage) == cCL(stage)
-		}
-		
 		private function updateHUD(actor:Actor):void
 		{
-			text.text="Health:  " + player.currentHealth;
+			text.text=Assets.HEALTH_DISPLAY + player.currentHealth;
+			text2.text=Assets.COUNT_DISPLAY + enemyThrowList.length;
 			
 			var temp:Point =  camera.pointToLocal(new Point(actor.x,actor.y - 50));
 			var barSize:Number = 50;
@@ -658,21 +626,17 @@ package
 			
 		}
 		
-		private function animateProjectiles():void
+		private function animateProjectiles(timeDelta:Number):void
 		{
 			if(projectileList){
 				for(var m:int = 0; m< projectileList.length;m++){
 					var bullet:Bullet = projectileList[m];
-//					//animate projectile if it is on screen
-//					if(camera.contains(bullet.x,bullet.y)){
-//
-//					}
+					
+					bullet.update(timeDelta);
 //					//kill if dead
-					if(!(bullet.currentHealth > 0)){
-						bullet.kill = true;
-//						enemyThrowList.splice(m,1);
-//						continue;
-					}
+//					if(!(bullet.currentHealth > 0)){
+//						bullet.kill = true;
+//					}
 				}
 			}
 		}
