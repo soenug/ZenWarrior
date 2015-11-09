@@ -164,12 +164,13 @@ package citrus.utils.objectmakers
 			for ( i = 0; i < max; i++ ) 
 			{
 				RubeClass = vRubeClass[i];
-				className = getQualifiedClassName( RubeClass )
+				className = "G" + getQualifiedClassName( RubeClass );
 				className = className.substr( className.lastIndexOf("::") + 2, className.length );
 				//---------------------------------------------------
 				if ( className == citrusClass 
 				||   className == "Rube" + citrusClass )
 				{
+					trace(className);
 					rubeObject = new RubeClass( oBody.name, oParams, oBody );
 				}
 			}

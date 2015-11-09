@@ -1,0 +1,144 @@
+
+{
+  "collisionbitplanes" : 
+  {
+    "names" : 
+    [
+      "bitplane1",
+      "bitplane2",
+      "bitplane3",
+      "bitplane4",
+      "bitplane5",
+      "bitplane6",
+      "bitplane7",
+      "bitplane8",
+      "bitplane9",
+      "bitplane10",
+      "bitplane11",
+      "bitplane12",
+      "bitplane13",
+      "bitplane14",
+      "bitplane15",
+      "bitplane16",
+      "bitplane17",
+      "bitplane18",
+      "bitplane19",
+      "bitplane20",
+      "bitplane21",
+      "bitplane22",
+      "bitplane23",
+      "bitplane24",
+      "bitplane25",
+      "bitplane26",
+      "bitplane27",
+      "bitplane28",
+      "bitplane29",
+      "bitplane30",
+      "bitplane31",
+      "bitplane32"
+    ]
+  },
+  "customPropertyDefs" : 
+  [
+    
+    {
+      "class" : "body",
+      "comboboxEntries" : 
+      [
+        
+        {
+          "entry" : "Ground"
+        },
+        
+        {
+          "entry" : "Wall"
+        },
+        
+        {
+          "entry" : "Water"
+        }
+      ],
+      "displayName" : "Citrus Class",
+      "name" : "citrusClass",
+      "type" : "string"
+    }
+  ],
+  "metaworld" : 
+  {
+    "allowSleep" : true,
+    "autoClearForces" : true,
+    "continuousPhysics" : true,
+    "exportOptions" : 
+    {
+      "compactCommonFloats" : true,
+      "compactZeroVecs" : true,
+      "saveFullPathForImages" : false,
+      "saveFullPathForSamplerOutput" : false,
+      "saveImagePathsRelativeToRUBEFile" : false,
+      "saveSamplerOutputPathsRelativeToRUBEFile" : false,
+      "useGsonFormat" : false,
+      "useHumanReadableFloats" : true,
+      "usePrettyPrint" : true
+    },
+    "gravity" : 0,
+    "metasampler" : 
+    [
+      
+      {
+        "alphaEdgeThreshold" : 0.5,
+        "center" : 0,
+        "height" : 22.00180053710938,
+        "id" : 1,
+        "name" : "sampler0",
+        "opacity" : 1,
+        "outputHeight" : 669,
+        "outputWidth" : 603,
+        "paths" : 
+        [
+          
+          {
+            "controlPoints" : 
+            {
+              "x" : 
+              [
+                -0.267563521862030,
+                -0.08819132298231125,
+                0.09118083864450455,
+                0.2705530822277069,
+                0.4499252736568451,
+                0.2675634920597076,
+                0.08819130808115006,
+                -0.09118088334798813,
+                -0.2705530822277069,
+                -0.4499252736568451,
+                -0.267563521862030
+              ],
+              "y" : 
+              [
+                0.1255605220794678,
+                0.3572496175765991,
+                0.4573991298675537,
+                0.4603886604309082,
+                -0.3976083695888519,
+                -0.4469357132911682,
+                -0.4768310785293579,
+                -0.4588938355445862,
+                -0.3348281085491180,
+                -0.1121076419949532,
+                0.1255605220794678
+              ]
+            },
+            "maxPoints" : 100,
+            "minAngle" : 15,
+            "type" : "polygon"
+          }
+        ]
+      }
+    ],
+    "positionIterations" : 3,
+    "stepsPerSecond" : 60.0,
+    "subStepping" : false,
+    "velocityIterations" : 8,
+    "warmStarting" : true
+  }
+}

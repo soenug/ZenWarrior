@@ -11,10 +11,12 @@ package
 	import flash.geom.Point;
 	import flash.geom.Rectangle;
 	import flash.geom.Vector3D;
+	import flash.system.Capabilities;
 	import flash.text.TextField;
 	import flash.utils.Timer;
 	import flash.utils.getTimer;
 	
+	import Box2D.Collision.Shapes.b2Shape;
 	import Box2D.Common.Math.b2Vec2;
 	import Box2D.Dynamics.b2Body;
 	
@@ -73,7 +75,7 @@ package
 		private var projection:CitrusSprite;
 		private const DASH_WEAK_TIME:Number = .36;
 		private const DASH_STRONG_TIME:Number = DASH_WEAK_TIME;
-		private var cheat:Boolean = true;
+		private var cheat:Boolean = false;
 		private var dragRange:Number = 200;
 		private var previousDisplacement:Number;
 		private var displacement:Number;
@@ -82,7 +84,7 @@ package
 		private var disableRecoil:Boolean;
 		private var wall:Wall;
 		//heuristically determined to be accurate up to 50,000 pixels
-		private var PPM:Number = 1+ 1*.8+ 1/4*.1 + 1/32*.1 + 1/256*.1 + 1/512*.1;;
+		private var PPM:Number = 1+ 1*.8+ 1/4*.1 + 1/32*.1 + 1/256*.1 + 1/512*.1;
 		
 		public function StarlingGameState() {
 			super();
@@ -101,6 +103,20 @@ package
 			_box2D.world.SetGravity(new b2Vec2(0,0));
 			_box2D.world.SetContactListener(new GameContactListener());
 		
+			//generate RUBE level
+			var JSONData:String = Assets.getJSON("Ground");
+			
+			var vCustomClass:Vector.<Class> = new Vector.<Class>();
+			vCustomClass.push( Ground );
+			
+			trace(JSONData.length);
+			
+			var vRubeObjects:Vector.<IRubeObject> = ObjectMakerStarling2.FromRUBE( 
+				JSONData,
+				vCustomClass,
+				_ce as StarlingCitrusEngine);
+			
+			
 			//player uses STAGE COORDINATES
 			player= new Player(Assets.HERO, {x:100,y:200,maxSpeed:10,minSpeed:1,healthRegen:1/5,healing:1,currentSpeed:10,maxHealth:100000});
 			add(player);
@@ -138,20 +154,25 @@ package
 			}
 			
 			//init camera
+			var s:Number = 2;
+			var w:Number = Capabilities.screenResolutionX;
+			var h:Number = Capabilities.screenResolutionY;
+			atmosphereRange = Math.sqrt(w*w+h*h);
+			var o:Number = 1/5;
 			view.camera.enabled = true;
 			_camera = view.camera as StarlingCamera; // a reference for future use
 			_camera.setUp(player,null,new Point(0.5,0.5));
-			_camera.bounds = new Rectangle(-10000,-10000,2*25000,2*25000);
+			_camera.bounds = new Rectangle(-10000,-10000,20000,20000);
 			_camera.allowRotation = true;
 			_camera.allowZoom = true;
-			_camera.easing.setTo(.25, .25);
+			_camera.easing.setTo(.05, .05);
 			_camera.rotationEasing = 1;
 			_camera.zoomEasing = 1;	
-			_camera.zoomFit(700, 700, true);
+			_camera.zoomFit(w,h, true);
 			_camera.boundsMode = ACitrusCamera.BOUNDS_MODE_ADVANCED;
 			_camera.parallaxMode = ACitrusCamera.PARALLAX_MODE_DEPTH;
 			_camera.reset();
-			_camera.deadZone = new Rectangle(100,100,600,600);
+			//_camera.deadZone = new Rectangle(0,0,w*.20,h*.20);
 			_camera.reset();
 		
 			//add some event listeners
@@ -169,23 +190,20 @@ package
 			//cheat on or cheat off
 			addCheatSettings();
 			
-			var JSONData:String = Assets.getJSON("Ground");
-			
-			var vCustomClass:Vector.<Class> = new Vector.<Class>();
-			vCustomClass.push( Ground );
-			
-			var vRubeObjects:Vector.<IRubeObject> = ObjectMakerStarling2.FromRUBE( 
-				JSONData,
-				vCustomClass,
-				_ce as StarlingCitrusEngine);
+		
 			
 			var ground:Ground            = getObjectByName( "ground" ) as Ground;	
 //			var heroAnim:AnimationSequence = new AnimationSequence( Assets.getAtlas(),
 //				[], 
 //				"idle", 60, false);
-			trace(ground);
+//			trace(ground);
 //			ground.view                     = 
 //				Assets.getTexture(Assets.GROUND);
+//			var shape:b2Shape = ground.body.GetFixtureList().GetShape().Copy();
+	
+			trace(ground.body.GetFixtureList().GetAABB().upperBound.x - ground.body.GetFixtureList().GetAABB().lowerBound.x);
+			trace(ground.body.GetFixtureList().GetAABB().upperBound.y - ground.body.GetFixtureList().GetAABB().lowerBound.y);
+			trace(ground.width, " ", ground.height);
 		}
 		
 		//contains a list of optional cheat vars
@@ -200,23 +218,22 @@ package
 			player.healthRegen = 1;
 			invincible = false;
 			//player.currentHealth = player.maxHealth = 100;
-			_box2D.visible = true; 
-			var displayBoringStuff:Boolean = true;
+			_box2D.visible = false; 
 			
-			if(displayBoringStuff){
+			if(cheat){
 				//boring stuff
-				text= new TextField();
-				text.textColor = 0xFFFFFF;
-				text.text=Assets.HEALTH_DISPLAY+ player.currentHealth;
-				_ce.stage.addChild(text);
-				text.x = 50;
-				text.y = 50;
-				text2= new TextField();
-				text2.textColor = 0xFFFFFF;
-				text2.text=Assets.COUNT_DISPLAY + enemyThrowList.length;
-				_ce.stage.addChild(text2);
-				text2.x = 50;
-				text2.y = 100;
+//				text= new TextField();
+//				text.textColor = 0xFFFFFF;
+//				text.text=Assets.HEALTH_DISPLAY+ player.currentHealth;
+//				_ce.stage.addChild(text);
+//				text.x = 50;
+//				text.y = 50;
+//				text2= new TextField();
+//				text2.textColor = 0xFFFFFF;
+//				text2.text=Assets.COUNT_DISPLAY + enemyThrowList.length;
+//				_ce.stage.addChild(text2);
+//				text2.x = 50;
+//				text2.y = 100;
 			}
 		}
 		
@@ -270,7 +287,7 @@ package
 		private function generateParticles():void{
 			speedList = new Vector.<Point>(); 
 			particleList= new Vector.<CitrusSprite>();
-			var count:int = 5;
+			var count:int = 7;
 			
 			while(count-->0){
 				
@@ -287,7 +304,7 @@ package
 				
 				var colorTransform:ColorTransform = new ColorTransform(1,1,1,Math.random()*.3+.1,255,0,255,0);
 				circle.graphics.beginFill(0x000000);
-				var radius:int = Math.random()*200 + 10 + ((Math.random()>.9)? 50*Math.random():0) + ((Math.random()>.95)? 100*Math.random():0);
+				var radius:int = Math.random()*200 ;//+ 10 + ((Math.random()>.9)? 50*Math.random():0) + ((Math.random()>.95)? 100*Math.random():0);
 				particle.parallaxX = 200/radius;
 				particle.parallaxY = 200/radius;
 				circle.graphics.drawCircle(radius,radius,radius);
@@ -389,6 +406,10 @@ package
 		}
 		
 		override public function update(timeDelta:Number):void{
+			if(gameOver()){
+				return;
+			}
+			
 			super.update(timeDelta);
 			
 			player.update(timeDelta);
@@ -401,6 +422,10 @@ package
 		
 		private function enterFrame(e:*):void{
 
+			if(gameOver()){
+				return;
+			}
+			
 			zenBar.graphics.clear();
 			updateHUD(player);
 			
@@ -417,9 +442,7 @@ package
 //				_camera.deadZone = new Rectangle(100,100,600,600);
 //			}
 			
-//			if(gameOver()){
-//				return;
-//			}
+			
 			
 			
 			if(mouseDown){
@@ -516,7 +539,7 @@ package
 				previousDisplacement-previousDisplacement+30
 				> displacement || displacement > 
 				previousDisplacement+previousDisplacement-20){
-			}else if(displacement <= dragRange){
+			}else if(displacement <= dragRange) {
 				player.x+= Math.cos(angle)*movementRange;
 				player.y+= Math.sin(angle)*movementRange;
 			}
@@ -554,8 +577,8 @@ package
 		private function cheatingFrames():void{
 			if(!cheat) 
 				return;
-			text.text=Assets.HEALTH_DISPLAY + player.currentHealth;
-			text2.text=Assets.COUNT_DISPLAY + enemyThrowList.length;
+//			text.text=Assets.HEALTH_DISPLAY + player.currentHealth;
+//			text2.text=Assets.COUNT_DISPLAY + enemyThrowList.length;
 		}
 		
 		private function updateHUD(actor:Actor):void
@@ -667,20 +690,32 @@ package
 		
 		private function gameOver():Boolean
 		{
-			if(player.currentHealth<0 && !invincible){
+			
+			if(enemyThrowList.length==0){
 				player.currentHealth = -1;
-				text.text="DIE!";
+				text2= new TextField();
+				text2.textColor = 0xFFFFFF;
+				_ce.stage.addChild(text2);
+				text2.x = 50;
+				text2.y = 50;
+				text2.text=" YOU \nWON!";
+				text2.scaleX = 50;
+				text2.scaleY = 20;
+				return true;
+			}else if(player.currentHealth<0 && !invincible){
+				player.currentHealth = -1;
+				text= new TextField();
+				text.textColor = 0xFFFFFF;
+				_ce.stage.addChild(text);
+				text.x = 50;
+				text.y = 50;
+				text.text="GAME \nOVER!";
 				text.scaleX = 50;
 				text.scaleY = 20;
 				return true;
 			}
 			
-			if(enemyThrowList.length==0){
-				text2.text="WIN!";
-				text2.scaleX = 50;
-				text2.scaleY = 20;
-				return true;
-			}
+				
 			
 			return false;
 		}

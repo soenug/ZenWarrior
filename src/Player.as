@@ -63,6 +63,7 @@ package
 		private var colorFilter:ColorMatrixFilter;
 		private var grounded:Boolean;
 		private var timer:Timer;
+		private var groundContacts:Array;
 		
 		public function Player(name:String, params:Object=null)
 		{
@@ -83,6 +84,8 @@ package
 			
 			_allianceCategory = BDVars.PLAYER_MASK;
 			_allianceMask = BDVars.PLAYER_MASK;
+			
+			groundContacts = new Array();
 			
 			timer = new Timer(100,1);
 			timer.addEventListener(TimerEvent.TIMER, startFallAnimation);
@@ -247,12 +250,35 @@ package
 		protected function startFallAnimation(event:TimerEvent):void
 		{
 			//timer.removeEventListener(TimerEvent.TIMER, startFallAnimation);
-//			if(!grounded && state!=DASH){
-				if(colorFilter){
-					colorFilter.reset();
-					colorFilter.tint(0xFF0000);
+			if(!grounded && state!=DASH){
+				var w:Number = starlingart.content.width;
+				var h:Number = starlingart.content.height;
+				if(starlingart){
+					Tweener.addTween(starlingart.content,
+						{
+							alpha:0
+							,x:0
+							,y:0
+							,width:1
+							,height:1
+							,time:4
+							,onComplete: function func():void{ currentHealth = 0}
+						}
+						
+					);
+					Tweener.addTween(this,
+						{
+							currentHealth:0
+							,time:4
+						}
+						
+					);
 				}
-//			}
+//				if(colorFilter){
+//					colorFilter.reset();
+//					colorFilter.tint(0xFF0000);
+//				}
+			}
 		}
 		
 		override protected function createFixture():void{
@@ -293,13 +319,14 @@ package
 			if(collider is Ground){
 				grounded = true;
 				
+				groundContacts.push(contact);
 				trace("Timer stopped at ",timer.currentCount );
 				timer.stop();
 		
-				if(colorFilter){
-					colorFilter.reset();
-					colorFilter.tint(0x0000FF);
-				}
+//				if(colorFilter){
+//					colorFilter.reset();
+//					colorFilter.tint(0x0000FF);
+//				}
 			}
 		}
 		override public function handleEndContact(contact:b2Contact):void{
@@ -308,18 +335,33 @@ package
 			if(collider is Ground){
 				grounded = false;
 				
-				timer.reset();
-				timer.start();
-				trace("Timer started at ",timer.currentCount );
+				groundContacts.pop();
 				
-				if(colorFilter){
-					colorFilter.reset();
-					colorFilter.tint(0x00FF00);
+				if(groundContacts.length == 0){
+					timer.reset();
+					timer.start();
 				}
+				trace("Timer started at ",timer.currentCount );
+//				
+//				if(colorFilter){
+//					colorFilter.reset();
+//					colorFilter.tint(0x00FF00);
+//				}
 			}
 		}
 		override public function handlePostSolve(contact:b2Contact, impulse:b2ContactImpulse):void{}
-		override public function handlePreSolve(contact:b2Contact, oldManifold:b2Manifold):void{}
+		override public function handlePreSolve(contact:b2Contact, oldManifold:b2Manifold):void{
+		
+			var collider:IBox2DPhysicsObject = Box2DUtils.CollisionGetOther(this, contact);
+			if(collider is Ground){
+				
+				trace("does presolve?");
+				timer.stop();
+				
+//				(state == WALK || state == RUN || state ==SPRINT)){
+//					state = IDLE;
+			}
+		}
 	
 		
 		public function updateAlpha():void{
