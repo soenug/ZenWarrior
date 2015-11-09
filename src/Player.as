@@ -1,6 +1,8 @@
 package
 {
+	import flash.events.TimerEvent;
 	import flash.geom.Point;
+	import flash.utils.Timer;
 	
 	import Box2D.Collision.b2Manifold;
 	import Box2D.Collision.Shapes.b2PolygonShape;
@@ -15,6 +17,8 @@ package
 	
 	import citrus.core.CitrusEngine;
 	import citrus.physics.box2d.Box2D;
+	import citrus.physics.box2d.Box2DUtils;
+	import citrus.physics.box2d.IBox2DPhysicsObject;
 	import citrus.view.starlingview.StarlingArt;
 	
 	import starling.filters.ColorMatrixFilter;
@@ -57,6 +61,8 @@ package
 		private var starlingart:StarlingArt;
 		private var hurt:Boolean;
 		private var colorFilter:ColorMatrixFilter;
+		private var grounded:Boolean;
+		private var timer:Timer;
 		
 		public function Player(name:String, params:Object=null)
 		{
@@ -168,7 +174,7 @@ package
 			_bodyDef.type = b2Body.b2_dynamicBody;
 			_bodyDef.position = new b2Vec2(_x, _y);
 			_bodyDef.angle = _rotation;
-			_bodyDef.linearDamping = .1;
+			_bodyDef.linearDamping = 10;
 			_bodyDef.fixedRotation = true;
 			_bodyDef.allowSleep = false;
 	
@@ -221,6 +227,18 @@ package
 		override public function update(timeDelta:Number):void{
 			updateState();
 			updateAlpha();
+			if(!grounded){
+				timer = new Timer(1000);
+				timer.start();
+				timer.addEventListener(TimerEvent.TIMER, startFallAnimation);
+			}
+		}
+		
+		protected function startFallAnimation(event:TimerEvent):void
+		{
+			timer.removeEventListener(TimerEvent.TIMER, startFallAnimation);
+			if(!grounded)
+				_currentHealth = 0;
 		}
 		
 		override protected function createFixture():void{
@@ -231,8 +249,12 @@ package
 			//string indicating this
 			_fixtureDef.userData= { name:"player", vulnerability:1, damage:0, recoil: 0, state:IDLE};
 			_fixtureDef.filter.categoryBits = BDVars.PLAYER_MASK;
-			_fixtureDef.filter.maskBits = BDVars.ENEMY_MASK + BDVars.WALL_MASK + BDVars.BULLET_MASK;
+			_fixtureDef.filter.maskBits = BDVars.ENEMY_MASK + 
+				BDVars.WALL_MASK + 
+				BDVars.BULLET_MASK+ 
+				BDVars.PLATFORM_MASK;;
 			_fixture = _body.CreateFixture(_fixtureDef);
+		
 			
 			//dashing region
 			_fixtureDef.userData = { name:"dash", vulnerability:0, damage:25, recoil: 0, state:DASH};
@@ -253,7 +275,14 @@ package
 		override public function handleBeginContact(contact:b2Contact):void{}
 		override public function handleEndContact(contact:b2Contact):void{}
 		override public function handlePostSolve(contact:b2Contact, impulse:b2ContactImpulse):void{}
-		override public function handlePreSolve(contact:b2Contact, oldManifold:b2Manifold):void{}
+		override public function handlePreSolve(contact:b2Contact, oldManifold:b2Manifold):void{
+			var collider:IBox2DPhysicsObject = Box2DUtils.CollisionGetOther(this, contact);
+			trace(" anything" );
+			
+			if(collider is Platform){
+				grounded = true;
+			}
+		}
 	
 		
 		public function updateAlpha():void{

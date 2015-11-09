@@ -10,8 +10,11 @@ package
 
 	public class Assets
 	{
-		[Embed(source="../media/graphics/title_main_title.png")]
-		public static const titleMain:Class;
+		[Embed(source="../media/graphics/menu/menu_bg.png")]
+		public static const MenuBg:Class;
+		
+		[Embed(source="../levels/level1.swf")]
+		public static const Level1:Class
 		
 		[Embed(source="../media/graphics/sprites.png")]
 		public static const spritesPNG:Class;
@@ -54,6 +57,9 @@ package
 		public static const ENEMY_BULLET:String = "enemy_bullet";
 		public static const ENEMY_BULLET_IDLE:String = "enemy_bullet_idle";
 		
+		public static const WALL:String = "wall";
+		public static const WALL_IDLE:String = "wall_idle";
+		
 		//ALL ANIMATIONS DEFINED HERE
 		public static const ANIMATIONS:Object = {
 			hero:
@@ -63,6 +69,8 @@ package
 				[ENEMY_SKULLBABY_IDLE,ENEMY_SKULLBABY_DIE],
 			enemy_bullet:
 				[ENEMY_BULLET_IDLE],
+			wall:
+				[WALL+IDLE],
 			loop:
 				[HERO_WALK,HERO_RUN,HERO_SPRINT,HERO_PIVOT]
 		};

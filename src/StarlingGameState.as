@@ -4,7 +4,7 @@ package
 	import flash.display.BitmapData;
 	import flash.display.Shape;
 	import flash.display.Sprite;
-//	import flash.events.Event;
+	import flash.display.StageDisplayState;
 	import flash.events.MouseEvent;
 	import flash.events.TimerEvent;
 	import flash.geom.ColorTransform;
@@ -14,21 +14,26 @@ package
 	import flash.text.TextField;
 	import flash.utils.Timer;
 	import flash.utils.getTimer;
+	
 	import Box2D.Common.Math.b2Vec2;
 	import Box2D.Dynamics.b2Body;
+	
 	import caurina.transitions.Tweener;
+	
 	import citrus.core.starling.StarlingState;
 	import citrus.objects.CitrusSprite;
 	import citrus.physics.box2d.Box2D;
 	import citrus.view.ACitrusCamera;
 	import citrus.view.starlingview.StarlingArt;
 	import citrus.view.starlingview.StarlingCamera;
+	
 	import starling.display.Image;
+	import starling.events.Event;
 	import starling.events.Touch;
+	import starling.events.TouchEvent;
 	import starling.textures.Texture;
 	import starling.utils.AssetManager;
-	import starling.events.TouchEvent;
-	import starling.events.Event;
+
 //	import starling.events.
 
 	public class StarlingGameState extends StarlingState
@@ -65,6 +70,9 @@ package
 		private var zenBar:Shape;
 		private var invincible:Boolean = false;
 		private var disableRecoil:Boolean;
+		private var wall:Wall;
+		//heuristically determined to be accurate up to 50,000 pixels
+		private var PPM:Number = 1+ 1*.8+ 1/4*.1 + 1/32*.1 + 1/256*.1 + 1/512*.1;;
 		
 		public function StarlingGameState() {
 			super();
@@ -84,8 +92,20 @@ package
 			_box2D.world.SetContactListener(new GameContactListener());
 		
 			//player uses STAGE COORDINATES
-			player= new Player(Assets.HERO, {x:100,y:200,maxSpeed:10,minSpeed:1,zenRegen:1/5,zen:100,zenModifier:1,currentSpeed:10,maxHealth:100});
+			player= new Player(Assets.HERO, {x:100,y:200,maxSpeed:10,minSpeed:1,healthRegen:1/5,healing:1,currentSpeed:10,maxHealth:100000});
 			add(player);
+			
+			wall = new Wall(Assets.WALL, {});
+			add(wall);
+			
+			var box:Box = new Box(Assets.WALL, {x:200, y:0});
+			add(box);
+			
+			var platform:Platform = new Platform(Assets.WALL, {width: 1000, height: 2000});
+			add(platform);
+			
+			var ice:Ice = new Ice(Assets.WALL, {x:400, y:0});
+			add(ice);
 			
 			//add player projection
 			projection = new CitrusSprite("projection");
@@ -111,7 +131,7 @@ package
 			view.camera.enabled = true;
 			_camera = view.camera as StarlingCamera; // a reference for future use
 			_camera.setUp(player,null,new Point(0.5,0.5));
-			_camera.bounds = new Rectangle(-10000,-10000,20000,20000);
+			_camera.bounds = new Rectangle(-10000,-10000,2*25000,2*25000);
 			_camera.allowRotation = true;
 			_camera.allowZoom = true;
 			_camera.easing.setTo(.25, .25);
@@ -152,7 +172,7 @@ package
 			player.healthRegen = 1;
 			invincible = false;
 			player.currentHealth = player.maxHealth = 100;
-			_box2D.visible = false; 
+			_box2D.visible = true; 
 			var displayBoringStuff:Boolean = true;
 			
 			if(displayBoringStuff){
@@ -278,6 +298,7 @@ package
 		}
 		
 		private function touchStart(e:MouseEvent):void{
+					
 			player.state = player.WALK;
 			player.healing = .95;
 			mouseDown = true;
@@ -353,25 +374,24 @@ package
 		private function enterFrame(e:*):void{
 
 			zenBar.graphics.clear();
-			
 			updateHUD(player);
 			
 			for each(var enemy:Skullbaby in enemyThrowList){
 				updateHUD(enemy);
 			}
-				
-			var target:Point = new Point(
-				player.x+dx*2,
-				player.y+dy*2);
-			if(!_camera.contains(target.x,target.y)){
-				_camera.deadZone = new Rectangle(0,0,0,0);
-			}else{
-				_camera.deadZone = new Rectangle(100,100,600,600);
-			}
+//				
+//			var target:Point = new Point(
+//				player.x+dx*2,
+//				player.y+dy*2);
+//			if(!_camera.contains(target.x,target.y)){
+//				_camera.deadZone = new Rectangle(0,0,0,0);
+//			}else{
+//				_camera.deadZone = new Rectangle(100,100,600,600);
+//			}
 			
-			if(gameOver()){
-				return;
-			}
+//			if(gameOver()){
+//				return;
+//			}
 			
 		
 			
