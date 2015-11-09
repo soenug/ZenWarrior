@@ -20,12 +20,22 @@ package
 	
 	import caurina.transitions.Tweener;
 	
+	import citrus.core.starling.StarlingCitrusEngine;
 	import citrus.core.starling.StarlingState;
 	import citrus.objects.CitrusSprite;
+	import citrus.objects.rube.IRubeObject;
 	import citrus.physics.box2d.Box2D;
+	import citrus.utils.objectmakers.ObjectMakerStarling2;
 	import citrus.view.ACitrusCamera;
+	import citrus.view.starlingview.AnimationSequence;
 	import citrus.view.starlingview.StarlingArt;
 	import citrus.view.starlingview.StarlingCamera;
+	
+	import examples.rube.objects.BraidEnemy;
+	import examples.rube.objects.BraidHero;
+	import examples.rube.objects.Key;
+	
+	import rube.IRubeObject;
 	
 	import starling.display.Image;
 	import starling.events.Event;
@@ -95,17 +105,17 @@ package
 			player= new Player(Assets.HERO, {x:100,y:200,maxSpeed:10,minSpeed:1,healthRegen:1/5,healing:1,currentSpeed:10,maxHealth:100000});
 			add(player);
 			
-			wall = new Wall(Assets.WALL, {});
-			add(wall);
+//			wall = new Wall(Assets.WALL, {});
+//			add(wall);
+//			
+//			var box:Box = new Box(Assets.WALL, {x:200, y:0});
+//			add(box);
+//			
+//			var platform:Ground = new Ground(Assets.WALL, {width: 1000, height: 2000});
+//			add(platform);
 			
-			var box:Box = new Box(Assets.WALL, {x:200, y:0});
-			add(box);
-			
-			var platform:Platform = new Platform(Assets.WALL, {width: 1000, height: 2000});
-			add(platform);
-			
-			var ice:Ice = new Ice(Assets.WALL, {x:400, y:0});
-			add(ice);
+//			var ice:Ice = new Ice(Assets.WALL, {x:400, y:0});
+//			add(ice);
 			
 			//add player projection
 			projection = new CitrusSprite("projection");
@@ -158,6 +168,24 @@ package
 			
 			//cheat on or cheat off
 			addCheatSettings();
+			
+			var JSONData:String = Assets.getJSON("Ground");
+			
+			var vCustomClass:Vector.<Class> = new Vector.<Class>();
+			vCustomClass.push( Ground );
+			
+			var vRubeObjects:Vector.<IRubeObject> = ObjectMakerStarling2.FromRUBE( 
+				JSONData,
+				vCustomClass,
+				_ce as StarlingCitrusEngine);
+			
+			var ground:Ground            = getObjectByName( "ground" ) as Ground;	
+//			var heroAnim:AnimationSequence = new AnimationSequence( Assets.getAtlas(),
+//				[], 
+//				"idle", 60, false);
+			trace(ground);
+//			ground.view                     = 
+//				Assets.getTexture(Assets.GROUND);
 		}
 		
 		//contains a list of optional cheat vars
@@ -171,7 +199,7 @@ package
 			disableRecoil = true;
 			player.healthRegen = 1;
 			invincible = false;
-			player.currentHealth = player.maxHealth = 100;
+			//player.currentHealth = player.maxHealth = 100;
 			_box2D.visible = true; 
 			var displayBoringStuff:Boolean = true;
 			
@@ -393,7 +421,6 @@ package
 //				return;
 //			}
 			
-		
 			
 			if(mouseDown){
 				runPlayerLogic();

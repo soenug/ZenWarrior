@@ -19,6 +19,9 @@ package
 		[Embed(source="../media/graphics/sprites.png")]
 		public static const spritesPNG:Class;
 		
+		[Embed(source="../media/graphics/ground.png")]
+		public static const ground:Class;
+		
 		[Embed(source="../media/graphics/sprites.xml", mimeType="application/octet-stream")]
 		public static const spritesXML:Class;
 		
@@ -26,7 +29,11 @@ package
 //        advancedAntiAliasing="true",
 //        embedAsCFF="false")]
 //		public static const zenzaiTTF:Class;
-
+		
+		[Embed(source="../rube/ground.json", mimeType="application/octet-stream")]
+		private static const GroundJSON:Class;
+		
+		private static var JSONAssets:Dictionary = new Dictionary();
 		private static var gameTextures:Dictionary = new Dictionary();
 		private static var gameTextureAtlas:TextureAtlas;
 		
@@ -60,6 +67,8 @@ package
 		public static const WALL:String = "wall";
 		public static const WALL_IDLE:String = "wall_idle";
 		
+		public static const GROUND:String = "ground";
+		
 		//ALL ANIMATIONS DEFINED HERE
 		public static const ANIMATIONS:Object = {
 			hero:
@@ -71,6 +80,8 @@ package
 				[ENEMY_BULLET_IDLE],
 			wall:
 				[WALL+IDLE],
+			ground:
+				[GROUND+IDLE],
 			loop:
 				[HERO_WALK,HERO_RUN,HERO_SPRINT,HERO_PIVOT]
 		};
@@ -95,7 +106,14 @@ package
 			}
 			return gameTextureAtlas;
 		}
-	
+		
+		public static function getJSON(name:String):String{
+			if(JSONAssets[name] == undefined){
+				var json:String = String(new GroundJSON());
+				JSONAssets[name] = json;
+			}
+			return JSONAssets[name];
+		}
 	}
 	
 }

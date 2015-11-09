@@ -2,10 +2,10 @@ package
 {
 	import citrus.objects.Box2DPhysicsObject;
 	
-	public class Enemy extends Actor
+	public class ZenEnemy extends Actor
 	{
 		
-		public function Enemy(name:String, params:Object=null)
+		public function ZenEnemy(name:String, params:Object=null)
 		{
 			super(name, params);
 			

@@ -12,9 +12,11 @@ package
 	import Box2D.Dynamics.Contacts.b2Contact;
 	
 	import citrus.objects.Box2DPhysicsObject;
+	import citrus.physics.box2d.Box2DContactListener;
+	import citrus.physics.box2d.IBox2DPhysicsObject;
 	
 
-	public class GameContactListener extends b2ContactListener
+	public class GameContactListener extends Box2DContactListener
 	{
 		public function GameContactListener()
 		{
@@ -22,6 +24,9 @@ package
 		}
 		
 		override public function BeginContact(contact:b2Contact):void{
+		
+			super.BeginContact(contact);
+			
 			//trace(" something happens");
 			if(!contact)
 				return;
@@ -35,20 +40,27 @@ package
 			var dataA:Actor = bodyA.GetUserData() as Actor;
 			var dataB:Actor = bodyB.GetUserData() as Actor;
 			
-			dataA.active = fixtureA;
-			dataB.active = fixtureB;
-			
 			if(!dataA || !dataB)
 				return;
 			
+			dataA.active = fixtureA;
+			dataB.active = fixtureB;
+			
+			
+			
 			Actor.mixActors(dataA as Actor,dataB as Actor);
 		}
-		override public function EndContact(contact:b2Contact):void{}
+		override public function EndContact(contact:b2Contact):void{
+			
+			super.EndContact(contact);
+			
+		}
 		override public function PostSolve(contact:b2Contact, impulse:b2ContactImpulse):void{
-			//trace("postsolve");
+//			super.PostSolve(contact,b2ContactImpulse);
 		}
 		override public function PreSolve(contact:b2Contact, oldManifold:b2Manifold):void{
-		
+			super.PreSolve(contact,oldManifold);
+			
 			//trace("presolve");
 			var bodyA:b2Body = contact.GetFixtureA().GetBody();
 			var bodyB:b2Body = contact.GetFixtureB().GetBody();
@@ -61,7 +73,7 @@ package
 			
 			var player:Player;
 			var playerbox:b2Fixture;
-			var enemy:Enemy;
+			var enemy:ZenEnemy;
 			var enemybox:b2Fixture;
 
 			//get player
@@ -74,11 +86,11 @@ package
 			}
 
 			//get enemy
-			if(dataA is Enemy){
-				enemy = dataA as Enemy;
+			if(dataA is ZenEnemy){
+				enemy = dataA as ZenEnemy;
 				enemybox = fixtureA;
-			}else if(dataB is Enemy){
-				enemy = dataB as Enemy;
+			}else if(dataB is ZenEnemy){
+				enemy = dataB as ZenEnemy;
 				enemybox = fixtureB;
 			}
 			

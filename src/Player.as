@@ -75,12 +75,17 @@ package
 			_runspeed = maxSpeed*.50;
 			_sprintspeed = maxSpeed*.75;
 			
+			_beginContactCallEnabled = true;
+			_endContactCallEnabled = true;
+			
 			_width = 1;
 			_height = 1;
 			
 			_allianceCategory = BDVars.PLAYER_MASK;
 			_allianceMask = BDVars.PLAYER_MASK;
-		
+			
+			timer = new Timer(100,1);
+			timer.addEventListener(TimerEvent.TIMER, startFallAnimation);
 		}
 		
 		public function get walkspeed():Number
@@ -177,6 +182,7 @@ package
 			_bodyDef.linearDamping = 10;
 			_bodyDef.fixedRotation = true;
 			_bodyDef.allowSleep = false;
+			_bodyDef.userData = this;
 	
 		}
 		
@@ -227,18 +233,26 @@ package
 		override public function update(timeDelta:Number):void{
 			updateState();
 			updateAlpha();
-			if(!grounded){
-				timer = new Timer(1000);
-				timer.start();
-				timer.addEventListener(TimerEvent.TIMER, startFallAnimation);
-			}
+			
+			//this code allows the player to 
+			//fly if he dashes continuously
+			//will be used later to implement water-skipping
+//			if(state==DASH && !grounded){
+//				trace("Timer restarted because player is dashing" );
+//				timer.reset();
+//				timer.start();
+//			}
 		}
 		
 		protected function startFallAnimation(event:TimerEvent):void
 		{
-			timer.removeEventListener(TimerEvent.TIMER, startFallAnimation);
-			if(!grounded)
-				_currentHealth = 0;
+			//timer.removeEventListener(TimerEvent.TIMER, startFallAnimation);
+//			if(!grounded && state!=DASH){
+				if(colorFilter){
+					colorFilter.reset();
+					colorFilter.tint(0xFF0000);
+				}
+//			}
 		}
 		
 		override protected function createFixture():void{
@@ -252,7 +266,7 @@ package
 			_fixtureDef.filter.maskBits = BDVars.ENEMY_MASK + 
 				BDVars.WALL_MASK + 
 				BDVars.BULLET_MASK+ 
-				BDVars.PLATFORM_MASK;;
+				BDVars.PLATFORM_MASK;
 			_fixture = _body.CreateFixture(_fixtureDef);
 		
 			
@@ -272,17 +286,40 @@ package
 			
 		}
 
-		override public function handleBeginContact(contact:b2Contact):void{}
-		override public function handleEndContact(contact:b2Contact):void{}
-		override public function handlePostSolve(contact:b2Contact, impulse:b2ContactImpulse):void{}
-		override public function handlePreSolve(contact:b2Contact, oldManifold:b2Manifold):void{
-			var collider:IBox2DPhysicsObject = Box2DUtils.CollisionGetOther(this, contact);
-			trace(" anything" );
+		override public function handleBeginContact(contact:b2Contact):void{
+	
 			
-			if(collider is Platform){
+			var collider:IBox2DPhysicsObject = Box2DUtils.CollisionGetOther(this, contact);
+			if(collider is Ground){
 				grounded = true;
+				
+				trace("Timer stopped at ",timer.currentCount );
+				timer.stop();
+		
+				if(colorFilter){
+					colorFilter.reset();
+					colorFilter.tint(0x0000FF);
+				}
 			}
 		}
+		override public function handleEndContact(contact:b2Contact):void{
+			
+			var collider:IBox2DPhysicsObject = Box2DUtils.CollisionGetOther(this, contact);
+			if(collider is Ground){
+				grounded = false;
+				
+				timer.reset();
+				timer.start();
+				trace("Timer started at ",timer.currentCount );
+				
+				if(colorFilter){
+					colorFilter.reset();
+					colorFilter.tint(0x00FF00);
+				}
+			}
+		}
+		override public function handlePostSolve(contact:b2Contact, impulse:b2ContactImpulse):void{}
+		override public function handlePreSolve(contact:b2Contact, oldManifold:b2Manifold):void{}
 	
 		
 		public function updateAlpha():void{

@@ -11,7 +11,7 @@ package
 	import citrus.physics.box2d.Box2D;
 	import citrus.view.starlingview.StarlingArt;
 	
-	public class Skullbaby extends Enemy
+	public class Skullbaby extends ZenEnemy
 	{
 		private const ATTACK:Number = 0;
 		private var starlingart:StarlingArt;
