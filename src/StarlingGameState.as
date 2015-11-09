@@ -118,8 +118,9 @@ package
 			
 			
 			//player uses STAGE COORDINATES
-			player= new Player(Assets.HERO, {x:100,y:200,maxSpeed:10,minSpeed:1,healthRegen:1/5,healing:1,currentSpeed:10,maxHealth:100000});
+			player= new Player(Assets.HERO, {x:-375,y:50,maxSpeed:10,minSpeed:1,healthRegen:1/5,healing:1,currentSpeed:10,maxHealth:100000});
 			add(player);
+			player.rotation = 135;
 			
 //			wall = new Wall(Assets.WALL, {});
 //			add(wall);
