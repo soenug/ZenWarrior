@@ -126,7 +126,7 @@ package
 			xyGhost = new CitrusSprite("projection", {x:-375,y:50});
 			xyGhost.registration = "center";
 			xyGhost.view = new Image(Assets.getAtlas().getTexture(Assets.HERO_IDLE+"0000"));
-			xyGhost.visible = true;
+			xyGhost.visible = false;
 			add(xyGhost);
 			
 			
@@ -280,6 +280,8 @@ package
 				enemy.x = player.x + distance*Math.cos(angle);
 				enemy.y = player.y + distance*Math.sin(angle);
 	
+				enemy.group = 3;
+				
 				add(enemy);
 				enemyThrowList.push(enemy);
 				
@@ -317,6 +319,8 @@ package
 				var texture:Texture = Texture.fromBitmapData(bmpData);
 				var image:Image = new Image(texture);
 				particle.view = image;
+				
+				particle.group = 4;
 				
 				particleList.push(particle);
 				speedList.push(new Point((Math.random()-.5)*5/radius,(Math.random()-.5)*5/radius));
