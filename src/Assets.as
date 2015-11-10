@@ -22,6 +22,9 @@ package
 		[Embed(source="../media/graphics/ground.png")]
 		public static const ground:Class;
 		
+		[Embed(source="../media/graphics/rock.png")]
+		public static const rock:Class;
+		
 		[Embed(source="../media/graphics/sprites.xml", mimeType="application/octet-stream")]
 		public static const spritesXML:Class;
 		
@@ -67,6 +70,9 @@ package
 		public static const WALL:String = "wall";
 		public static const WALL_IDLE:String = "wall_idle";
 		
+		public static const ROCK:String = "rock";
+		public static const ROCK_IDLE:String = "rock_idle";
+		
 		public static const GROUND:String = "ground";
 		
 		//ALL ANIMATIONS DEFINED HERE
@@ -82,6 +88,8 @@ package
 				[WALL+IDLE],
 			ground:
 				[GROUND+IDLE],
+			rock:
+				[ROCK+IDLE],
 			loop:
 				[HERO_WALK,HERO_RUN,HERO_SPRINT,HERO_PIVOT]
 		};

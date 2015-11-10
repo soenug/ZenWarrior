@@ -22,6 +22,7 @@ package
 	
 	import caurina.transitions.Tweener;
 	
+	import citrus.core.CitrusObject;
 	import citrus.core.starling.StarlingCitrusEngine;
 	import citrus.core.starling.StarlingState;
 	import citrus.objects.CitrusSprite;
@@ -39,6 +40,7 @@ package
 	
 	import rube.IRubeObject;
 	
+	import starling.display.DisplayObject;
 	import starling.display.Image;
 	import starling.events.Event;
 	import starling.events.Touch;
@@ -102,6 +104,7 @@ package
 			add(_box2D);
 			_box2D.world.SetGravity(new b2Vec2(0,0));
 			_box2D.world.SetContactListener(new GameContactListener());
+			_box2D.visible = false;
 		
 			//generate RUBE level
 			var JSONData:String = Assets.getJSON("Ground");
@@ -202,6 +205,18 @@ package
 //				Assets.getTexture(Assets.GROUND);
 //			var shape:b2Shape = ground.body.GetFixtureList().GetShape().Copy();
 	
+//			while(this.numChildren <  this.objects.length);
+//			var swap:Number = 0;
+//			for(var index:Number = 1; index < this.objects.length; index++){
+//				trace(objects[index]);
+//				if(objects[index] is Ground){
+//					swap++;
+//				}else{
+//					this.swapChildrenAt(index,swap);
+//				}
+//			}
+			
+//			
 			trace(ground.body.GetFixtureList().GetAABB().upperBound.x - ground.body.GetFixtureList().GetAABB().lowerBound.x);
 			trace(ground.body.GetFixtureList().GetAABB().upperBound.y - ground.body.GetFixtureList().GetAABB().lowerBound.y);
 			trace(ground.width, " ", ground.height);
@@ -219,7 +234,7 @@ package
 			player.healthRegen = 1;
 			invincible = false;
 			//player.currentHealth = player.maxHealth = 100;
-			_box2D.visible = false; 
+			 
 			
 			if(cheat){
 				//boring stuff
@@ -412,7 +427,18 @@ package
 			}
 			
 			super.update(timeDelta);
-			
+//			for each(var obj:CitrusObject in this.objects){
+//				obj.update(timeDelta);
+//			}
+//			var swap:Number = 0;
+//			for(var index:Number = 1; index < this.objects.length; index++){
+//								trace(objects[index]);
+//								if(objects[index] is Ground){
+//									swap++;
+//								}else{
+//									this.swapChildrenAt(index,swap);
+//								}
+//							}
 			player.update(timeDelta);
 			player.updateState();
 			player.updateAlpha();

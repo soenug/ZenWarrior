@@ -152,7 +152,7 @@ package citrus.utils.objectmakers
 			//-------------------------------------------------------
 			//-------------------------------------------------------
 			var vRubeClass:Vector.<Class> = vCustomClasses.slice();
-			vRubeClass.push( RubeHero, RubePlatform, RubeMovingPlatform, RubeTreadmill, RubeEnemy, RubeCoin, RubeTeleporter, RubeSensor, RubeObject );
+			vRubeClass.push( RubeHero, RubePlatform, RubeMovingPlatform, RubeTreadmill, RubeEnemy, RubeCoin, RubeTeleporter, RubeSensor );
 			//-------------------------------------------------------
 			var RubeClass:Class;
 			var className:String;
@@ -163,16 +163,29 @@ package citrus.utils.objectmakers
 			//-------------------------------------------------------
 			for ( i = 0; i < max; i++ ) 
 			{
+				
 				RubeClass = vRubeClass[i];
-				className = "G" + getQualifiedClassName( RubeClass );
+				className = getQualifiedClassName( RubeClass );
 				className = className.substr( className.lastIndexOf("::") + 2, className.length );
 				//---------------------------------------------------
-				if ( className == citrusClass 
-				||   className == "Rube" + citrusClass )
-				{
-					trace(className);
-					rubeObject = new RubeClass( oBody.name, oParams, oBody );
-				}
+				if(oParams.citrusClass == "Ground")
+					rubeObject = new Ground(oBody.name, oParams, oBody ) as Ground;
+				
+				if(oParams.citrusClass == "Wall")
+					rubeObject = new Wall(oBody.name, oParams, oBody ) as Wall;
+//				trace(className);
+//				if ("G" + className == citrusClass 
+//				||   className == "Rube" + citrusClass )
+//				{
+//					trace(className);
+//					rubeObject = new RubeClass( oBody.name, oParams, oBody );
+//				}
+//				if ("W" + className == citrusClass 
+//					||   className == "Rube" + citrusClass )
+//				{
+//					trace(className);
+//					rubeObject = new RubeClass( oBody.name, oParams, oBody );
+//				}
 			}
 			//-------------------------------------------------------
 			if( !rubeObject ) rubeObject = new RubeObject( oBody.name, oParams, oBody );

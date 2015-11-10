@@ -11,6 +11,7 @@ package
 	import Box2D.Dynamics.b2Fixture;
 	import Box2D.Dynamics.Contacts.b2Contact;
 	
+	import citrus.core.CitrusObject;
 	import citrus.objects.Box2DPhysicsObject;
 	import citrus.physics.box2d.Box2DContactListener;
 	import citrus.physics.box2d.IBox2DPhysicsObject;
@@ -37,18 +38,24 @@ package
 			var fixtureA:b2Fixture = contact.GetFixtureA();
 			var fixtureB:b2Fixture = contact.GetFixtureB();
 			
-			var dataA:Actor = bodyA.GetUserData() as Actor;
-			var dataB:Actor = bodyB.GetUserData() as Actor;
+			var dataA:CitrusObject = bodyA.GetUserData();
+			var dataB:CitrusObject = bodyB.GetUserData();
 			
 			if(!dataA || !dataB)
 				return;
+
+			trace(dataA + " + " + dataA + " sitting in a tree" );
 			
-			dataA.active = fixtureA;
-			dataB.active = fixtureB;
+			if(dataA is Actor && dataB is Actor){
+				(dataA as Actor).active = fixtureA;
+				(dataB as Actor).active = fixtureB;
+				Actor.mixActors(dataA as Actor,dataB as Actor);
+			}
 			
 			
 			
-			Actor.mixActors(dataA as Actor,dataB as Actor);
+			
+			
 		}
 		override public function EndContact(contact:b2Contact):void{
 			

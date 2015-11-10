@@ -4,9 +4,12 @@ package
 	import flash.display.Shape;
 	
 	import Box2D.Common.Math.b2Vec2;
+	import Box2D.Dynamics.Contacts.b2Contact;
 	
 	import citrus.core.CitrusEngine;
 	import citrus.physics.box2d.Box2D;
+	import citrus.physics.box2d.Box2DUtils;
+	import citrus.physics.box2d.IBox2DPhysicsObject;
 	
 	import starling.display.Image;
 	import starling.textures.Texture;
@@ -126,7 +129,7 @@ package
 			super.defineFixture();
 			_fixtureDef.userData = _fixtureDef.userData = { name:"bullet", vulnerability:1, damage:5, recoil:1000, state:ATTACK };
 			_fixtureDef.filter.categoryBits = BDVars.BULLET_MASK;
-			_fixtureDef.filter.maskBits = BDVars.PLAYER_MASK;
+			_fixtureDef.filter.maskBits = BDVars.PLAYER_MASK +  BDVars.WALL_MASK;
 		}
 		
 		/**
@@ -136,5 +139,25 @@ package
 		{
 			super.createFixture();
 		}
+		
+		override public function handleBeginContact(contact:b2Contact):void{
+			
+			trace("yea");
+			var collider:IBox2DPhysicsObject = Box2DUtils.CollisionGetOther(this, contact);
+			if(collider is Wall){
+				kill = true;
+			}
+		}
+		
+		override public function update(timeDelta:Number):void{
+			super.update(timeDelta);
+			
+//			if(_body.GetLinearVelocity().Length()!=(Subtract(new b2Vec2(_speed*Math.cos(_angle),_speed*Math.sin(_angle)))).Length()){
+//				kill = true;
+//			}
+			
+		}
+		
+		
 	}
 }
