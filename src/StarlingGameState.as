@@ -47,6 +47,7 @@ package
 		// "player" is the name of the character
 		private var _controlsEnabled:Boolean = true;
 		private var player:Player;
+		private var _totem:Point;
 		private var lastAngles:Vector.<Number> = new Vector.<Number>();
 		protected var _camera:StarlingCamera;
 		private var assets:AssetManager;
@@ -60,6 +61,7 @@ package
 		private var text2:TextField;
 		public var _box2D:Box2D;
 		private var projection:CitrusSprite;
+		private var xyGhost:CitrusSprite;
 		private const DASH_WEAK_TIME:Number = .36;
 		private const DASH_STRONG_TIME:Number = DASH_WEAK_TIME;
 		private var cheat:Boolean = false;
@@ -72,6 +74,8 @@ package
 		private var wall:Wall;
 		//heuristically determined to be accurate up to 50,000 pixels
 		private var PPM:Number = 1+ 1*.8+ 1/4*.1 + 1/32*.1 + 1/256*.1 + 1/512*.1;
+		//heutistically determined to be relatively precise up to 30,000 pixels
+		private var speedConverter:Number = 1 + 1/2*.6 + 1/4*.1 + 1/16*.1 + 1/32*.1;
 		
 		public function StarlingGameState() {
 			super();
@@ -80,6 +84,8 @@ package
 		override public function initialize():void {
 		
 			super.initialize();
+			
+			totem = new Point();
 			
 			// load assets, then draw screen
 			loadAssets();
@@ -106,21 +112,9 @@ package
 			
 			
 			//player uses STAGE COORDINATES
-			player= new Player(Assets.HERO, {x:-375,y:50,maxSpeed:10,minSpeed:1,healthRegen:1/5,healing:1,currentSpeed:10,maxHealth:1000});
+			player= new Player(Assets.HERO, {x:-375,y:50,maxSpeed:10,minSpeed:1,healthRegen:1/5,healing:1,currentSpeed:100,maxHealth:1000});
 			add(player);
 			player.rotation = 135;
-			
-//			wall = new Wall(Assets.WALL, {});
-//			add(wall);
-//			
-//			var box:Box = new Box(Assets.WALL, {x:200, y:0});
-//			add(box);
-//			
-//			var platform:Ground = new Ground(Assets.WALL, {width: 1000, height: 2000});
-//			add(platform);
-			
-//			var ice:Ice = new Ice(Assets.WALL, {x:400, y:0});
-//			add(ice);
 			
 			//add player projection
 			projection = new CitrusSprite("projection");
@@ -128,6 +122,13 @@ package
 			projection.visible = false;
 			projection.view = new Image(Assets.getAtlas().getTexture(Assets.GHOST_DASH+"0000"));
 			add(projection);
+			
+			xyGhost = new CitrusSprite("projection", {x:-375,y:50});
+			xyGhost.registration = "center";
+			xyGhost.view = new Image(Assets.getAtlas().getTexture(Assets.HERO_IDLE+"0000"));
+			xyGhost.visible = true;
+			add(xyGhost);
+			
 			
 			//ADD GRAPHICS
 			//init zenbar
@@ -382,27 +383,62 @@ package
 					if(!disableRecoil){
 						player.currentHealth-=10;
 					}
-					Tweener.addTween(player, 
+//					Tweener.addTween(player, 
+//						{
+//							x:player.x + dx*1.35,
+//							y:player.y + dy*1.35,
+//							time: timeDelay,
+//							transition:"easeOut",
+//							overwrite:true
+//							,onComplete: function completed():void{player.state=player.IDLE;}
+//						});	
+					Tweener.addTween(xyGhost, 
 						{
-							x:player.x + dx*1.35,
-							y:player.y + dy*1.35,
+							x:xyGhost.x + dx*1.35,
+							y:xyGhost.y + dy*1.35,
 							time: timeDelay,
 							transition:"easeOut",
 							overwrite:true
-							,onComplete: function completed():void{player.state=player.IDLE;}
+						});	
+					totem.x = player.x;
+					totem.y = player.y;
+					Tweener.addTween(totem, 
+						{
+							x:totem.x + dx*1.35,
+							y:totem.y + dy*1.35,
+							time: timeDelay,
+							transition:"easeOut",
+							overwrite:true
 						});	
 					break;
 				case player.SLASH:
-					Tweener.addTween(player, 
+//					Tweener.addTween(player, 
+//						{
+//							x:player.x+dx*.05,// + dx*1.35,
+//							y:player.y+dx*.05,// + dy*1.35,
+//							time: .17,
+//							transition:"easeOut",
+//							overwrite:true
+//							,onComplete: function completed():void{player.state=player.STRIKING; }
+//						});	
+					Tweener.addTween(xyGhost, 
 						{
-							x:player.x+dx*.05,// + dx*1.35,
-							y:player.y+dx*.05,// + dy*1.35,
+							x:xyGhost.x+dx*.05,// + dx*1.35,
+							y:xyGhost.y+dx*.05,// + dy*1.35,
 							time: .17,
 							transition:"easeOut",
 							overwrite:true
-							,onComplete: function completed():void{player.state=player.STRIKING; }
 						});	
-					
+					totem.x = player.x;
+					totem.y = player.y;
+					Tweener.addTween(totem, 
+						{
+							x:totem.x + dx*.05,
+							y:totem.y + dy*.05,
+							time: .17,
+							transition:"easeOut",
+							overwrite:true
+						});	
 					break;
 				default:
 					break;
@@ -549,8 +585,15 @@ package
 				> displacement || displacement > 
 				previousDisplacement+previousDisplacement-20){
 			}else if(displacement <= dragRange) {
-				player.x+= Math.cos(angle)*movementRange;
-				player.y+= Math.sin(angle)*movementRange;
+				player.body.SetLinearVelocity(
+					new b2Vec2(
+						Math.cos(angle)*movementRange*speedConverter
+						,Math.sin(angle)*movementRange*speedConverter
+					)
+				);
+				
+				xyGhost.x+= Math.cos(angle)*movementRange;
+				xyGhost.y+= Math.sin(angle)*movementRange;
 			}
 			
 			if(!previousDisplacement){
@@ -572,7 +615,7 @@ package
 			line.graphics.lineStyle(1, 0xFF00FF, 1,true,null,"round",null,15);
 			line.graphics.drawCircle(offset.x,offset.y,displacement-20);
 			
-			player.rotation= angle*180/Math.PI;	
+			xyGhost.rotation = player.rotation= angle*180/Math.PI;	
 			
 			if(timeDelay>DASH_STRONG_TIME){
 				projection.visible = false;
@@ -722,9 +765,7 @@ package
 				text.scaleX = 50;
 				text.scaleY = 20;
 				return true;
-			}
-			
-				
+			}	
 			
 			return false;
 		}
@@ -752,6 +793,17 @@ package
 		{
 			_controlsEnabled = value;
 		}
+
+		public function get totem():Point
+		{
+			return _totem;
+		}
+
+		public function set totem(value:Point):void
+		{
+			_totem = value;
+		}
+
 
 	}
 }
