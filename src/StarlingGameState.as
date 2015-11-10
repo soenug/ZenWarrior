@@ -540,7 +540,7 @@ package
 				
 				//take difference of current angle
 				keyAngle -= angle;
-				
+
 				//remove oldest angle
 				if(lastAngles.length > 15){
 					lastAngles.splice(0,1);
