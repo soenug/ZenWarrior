@@ -1,10 +1,7 @@
 package
 {
-	import flash.display.Bitmap;
 	import flash.display.BitmapData;
 	import flash.display.Shape;
-	import flash.display.Sprite;
-	import flash.display.StageDisplayState;
 	import flash.events.MouseEvent;
 	import flash.events.TimerEvent;
 	import flash.geom.ColorTransform;
@@ -16,13 +13,10 @@ package
 	import flash.utils.Timer;
 	import flash.utils.getTimer;
 	
-	import Box2D.Collision.Shapes.b2Shape;
 	import Box2D.Common.Math.b2Vec2;
-	import Box2D.Dynamics.b2Body;
 	
 	import caurina.transitions.Tweener;
 	
-	import citrus.core.CitrusObject;
 	import citrus.core.starling.StarlingCitrusEngine;
 	import citrus.core.starling.StarlingState;
 	import citrus.objects.CitrusSprite;
@@ -30,21 +24,11 @@ package
 	import citrus.physics.box2d.Box2D;
 	import citrus.utils.objectmakers.ObjectMakerStarling2;
 	import citrus.view.ACitrusCamera;
-	import citrus.view.starlingview.AnimationSequence;
 	import citrus.view.starlingview.StarlingArt;
 	import citrus.view.starlingview.StarlingCamera;
 	
-	import examples.rube.objects.BraidEnemy;
-	import examples.rube.objects.BraidHero;
-	import examples.rube.objects.Key;
-	
-	import rube.IRubeObject;
-	
-	import starling.display.DisplayObject;
 	import starling.display.Image;
 	import starling.events.Event;
-	import starling.events.Touch;
-	import starling.events.TouchEvent;
 	import starling.textures.Texture;
 	import starling.utils.AssetManager;
 
@@ -61,6 +45,7 @@ package
 		private var projectileList:Vector.<Bullet>;
 		
 		// "player" is the name of the character
+		private var _controlsEnabled:Boolean = true;
 		private var player:Player;
 		private var lastAngles:Vector.<Number> = new Vector.<Number>();
 		protected var _camera:StarlingCamera;
@@ -121,7 +106,7 @@ package
 			
 			
 			//player uses STAGE COORDINATES
-			player= new Player(Assets.HERO, {x:-375,y:50,maxSpeed:10,minSpeed:1,healthRegen:1/5,healing:1,currentSpeed:10,maxHealth:100000});
+			player= new Player(Assets.HERO, {x:-375,y:50,maxSpeed:10,minSpeed:1,healthRegen:1/5,healing:1,currentSpeed:10,maxHealth:1000});
 			add(player);
 			player.rotation = 135;
 			
@@ -360,6 +345,9 @@ package
 		
 		private function touchStart(e:MouseEvent):void{
 					
+			if(!controlsEnabled)
+				return;
+			
 			player.state = player.WALK;
 			player.healing = .95;
 			mouseDown = true;
@@ -367,6 +355,9 @@ package
 		}
 		
 		private function touchEnd(e:MouseEvent):void{
+			
+			if(!controlsEnabled)
+				return;
 			
 			line.graphics.clear();
 			player.healing = 1;
@@ -459,18 +450,9 @@ package
 			for each(var enemy:Skullbaby in enemyThrowList){
 				updateHUD(enemy);
 			}
-//				
-//			var target:Point = new Point(
-//				player.x+dx*2,
-//				player.y+dy*2);
-//			if(!_camera.contains(target.x,target.y)){
-//				_camera.deadZone = new Rectangle(0,0,0,0);
-//			}else{
-//				_camera.deadZone = new Rectangle(100,100,600,600);
-//			}
-			
-			
-			
+
+			if(!controlsEnabled)
+				return;
 			
 			if(mouseDown){
 				runPlayerLogic();
@@ -760,5 +742,16 @@ package
 			var dY:Number = v2.y - v1.y;
 			return Math.sqrt(dX*dX+dY*dY);
 		}
+
+		public function get controlsEnabled():Boolean
+		{
+			return _controlsEnabled;
+		}
+
+		public function set controlsEnabled(value:Boolean):void
+		{
+			_controlsEnabled = value;
+		}
+
 	}
 }

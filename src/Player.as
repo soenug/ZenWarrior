@@ -251,6 +251,9 @@ package
 		{
 			//timer.removeEventListener(TimerEvent.TIMER, startFallAnimation);
 			if(!grounded && state!=DASH){
+				
+				(_ce.state as StarlingGameState).controlsEnabled = false;
+				
 				var w:Number = starlingart.content.width;
 				var h:Number = starlingart.content.height;
 				if(starlingart){
