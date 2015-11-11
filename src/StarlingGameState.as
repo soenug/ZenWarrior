@@ -470,6 +470,13 @@ package
 		}
 		
 		override public function update(timeDelta:Number):void{
+
+			zenBar.graphics.clear();
+			updateHUD(player);
+			for each(var enemy:Skullbaby in enemyThrowList){
+				updateHUD(enemy);
+			}
+			
 			if(gameOver()){
 				return;
 			}
@@ -500,13 +507,7 @@ package
 			if(gameOver()){
 				return;
 			}
-			
-			zenBar.graphics.clear();
-			updateHUD(player);
-			
-			for each(var enemy:Skullbaby in enemyThrowList){
-				updateHUD(enemy);
-			}
+	
 
 			if(!controlsEnabled)
 				return;
@@ -681,6 +682,7 @@ package
 		{
 			if(enemyThrowList && shadowThrowList){
 				for(var k:int = 0; k < enemyThrowList.length; k++){
+				
 					var speed:Number = 10;
 					var angularSpeed:Number = 2/180*Math.PI;
 					var sign:Number = 1;
@@ -707,6 +709,35 @@ package
 					
 					var inner:Number = 100;
 					var outer:Number = 500;
+					
+					if(zenBar){
+						var color:Number;
+						switch(k){
+							case 0:
+								color= 0xff0000;
+								break;
+							case 1:
+								color= 0x00ff00;
+								break;
+							case 2:
+								color= 0x0000ff;
+								break;
+							case 3:
+								color= 0xff88ff;
+								break;
+							case 4:
+								color= 0xffff88;
+								break;
+							case 5:
+								color= 0Xff8800;
+								break;
+						}
+						zenBar.graphics.lineStyle(2,color);
+						var enemyp:Point = camera.pointToLocal(enemyPoint);
+						var shadowp:Point = camera.pointToLocal(shadowPoint);
+						zenBar.graphics.moveTo(enemyp.x,enemyp.y);
+						zenBar.graphics.lineTo(shadowp.x,shadowp.y);
+					}
 					
 					//values for physics motion
 					var ghostSpeed:Number = 50;
@@ -778,10 +809,21 @@ package
 							player.x + shadowDistance*Math.cos(shadowAngleFrom)-enemy.x,
 							player.y + shadowDistance*Math.sin(shadowAngleFrom)-enemy.y
 						);
+						
+//						enemy.x = player.x + distance*Math.cos(angleFrom);
+//						enemy.y = player.y + distance*Math.sin(angleFrom);
+						
+						var vec:b2Vec2 = new b2Vec2(
+							shadowDistance*Math.cos(shadowAngleFrom),
+							shadowDistance*Math.sin(shadowAngleFrom)
+						);
+						
 						var speedt:Number = newPos.Length();
 						trace(speedt*.05);
 //						vec.Multiply(.01);
 //						shadow.body.SetLinearVelocity(vec);
+//						shadow.body.SetLinearVelocity(movement);
+						tangentialVelocity.Multiply(distance/600);
 						shadow.body.SetLinearVelocity(tangentialVelocity);
 						shadow.body.ApplyForce( gravitationalVelocity, shadow.body.GetWorldCenter());
 						
@@ -806,15 +848,14 @@ package
 //						shadow.y = shadow.y + speed*Math.sin(shadowAngleTo) + (shadowBefore.y - shadowAfter.y);
 						var vec:b2Vec2 = new b2Vec2(
 							speed*Math.cos(shadowAngleTo) + (shadowBefore.x - shadowAfter.x),
-							speed*Math.sin(shadowAngleTo) + (shadowBefore.y - shadowAfter.y
-							)
+							speed*Math.sin(shadowAngleTo) + (shadowBefore.y - shadowAfter.y)
 						);
 						//vec.NegativeSelf();
 //						vec.Set(vec.y,vec.x);
 //						vec.NegativeSelf();
 						shadow.body.SetLinearVelocity(vec);
-						gravitationalVelocity.Multiply(10);
-						shadow.body.ApplyForce( gravitationalVelocity, shadow.body.GetWorldCenter());
+//						gravitationalVelocity.Multiply(10);
+//						shadow.body.ApplyForce( gravitationalVelocity, shadow.body.GetWorldCenter());
 						
 					}else if(shadowDistance < inner){
 						
@@ -824,8 +865,12 @@ package
 //						shadow.x -= 2*speed*Math.cos(shadowAngleTo);
 //						shadow.y -= 2*speed*Math.sin(shadowAngleTo);
 						//shadow.body.SetLinearVelocity(tangentialVelocity);
-						gravitationalVelocity.Multiply(-5);
-						shadow.body.SetLinearVelocity(gravitationalVelocity);
+//						gravitationalVelocity.Multiply(-5);
+						var vec:b2Vec2 = new b2Vec2(
+							-2*speed*Math.cos(shadowAngleTo),
+							-2*speed*Math.sin(shadowAngleTo)
+						);
+						shadow.body.SetLinearVelocity(vec);
 						
 					}
 					
