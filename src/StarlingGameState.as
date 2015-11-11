@@ -707,9 +707,9 @@ package
 					
 					//values for physics motion
 					var ghostSpeed:Number = 50;
-					var vec:b2Vec2 = new b2Vec2(player.x-enemy.x, player.y-enemy.y);
+					var vec:b2Vec2 = new b2Vec2(player.x-shadow.x, player.y-shadow.y);
 					vec.Normalize();
-					vec.Set(-vec.y,vec.x);
+					vec.Set(vec.y,-vec.x);
 					if(k%2==0)
 						vec.NegativeSelf();
 					
@@ -759,7 +759,7 @@ package
 					if(shadow.scheduledForDeath){
 						//remove the enemy from the list
 						shadowThrowList.splice(k,1);
-					}else if(inner <= shadowDistance && shadowDistance <=outer){
+					}else if(inner <= shadowDistance && shadowDistance <=outer + 100){
 						
 						trace("in range");
 						shadowAngleFrom+=angularSpeed*sign;
@@ -769,7 +769,7 @@ package
 						);
 						var speedt:Number = newPos.Length();
 						trace(speedt*.05);
-						vec.Multiply(speedt*.05);
+						vec.Multiply(1);
 						shadow.body.SetLinearVelocity(vec);
 						
 					}else if(shadowDistance > outer){
@@ -795,8 +795,7 @@ package
 					}else if(shadowDistance < inner){
 						
 						trace("too close");
-						
-						
+				
 						//hero too close to enemy, enemy must dodge
 						shadow.x -= 2*speed*Math.cos(shadowAngleTo);
 						shadow.y -= 2*speed*Math.sin(shadowAngleTo);
