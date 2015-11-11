@@ -730,7 +730,7 @@ package
 						
 					}else if(distance > outer){
 						
-						//hero too close to enemy, enemy must dodge
+						//enemy must close distance before firing
 						var before:Point = new Point(
 							player.x + distance*Math.cos(angleFrom),
 							player.y + distance*Math.sin(angleFrom));
@@ -743,9 +743,9 @@ package
 						enemy.x += speed*Math.cos(angleTo) + (after.x - before.x);
 						enemy.y += speed*Math.sin(angleTo) + (after.y - before.y);
 						
-					}else if(distance<inner || shadowDistance > outer){
+					}else if(distance<inner){
 						
-						//enemy must close distance before firing
+						//hero too close to enemy, enemy must dodge
 						enemy.x -= 2*speed*Math.cos(angleTo);
 						enemy.y -= 2*speed*Math.sin(angleTo);
 			
@@ -755,50 +755,59 @@ package
 					//skullbabies are silly though, will sometimes do flips for fun
 					enemy.rotation = 180/Math.PI*Math.tan(angleTo);
 
+					//shadow logic
+					if(shadow.scheduledForDeath){
+						//remove the enemy from the list
+						shadowThrowList.splice(k,1);
+					}else if(inner <= shadowDistance && shadowDistance <=outer){
+						
+						trace("in range");
+						shadowAngleFrom+=angularSpeed*sign;
+						var newPos:b2Vec2 = new b2Vec2(
+							player.x + shadowDistance*Math.cos(shadowAngleFrom)-enemy.x,
+							player.y + shadowDistance*Math.sin(shadowAngleFrom)-enemy.y
+						);
+						var speedt:Number = newPos.Length();
+						trace(speedt*.05);
+						vec.Multiply(speedt*.05);
+						shadow.body.SetLinearVelocity(vec);
+						
+					}else if(shadowDistance > outer){
+						
+						trace("too far");
+						//move closer to player
+						var shadowBefore:Point = new Point(
+							player.x + shadowDistance*Math.cos(shadowAngleFrom),
+							player.y + shadowDistance*Math.sin(shadowAngleFrom));
+						angularSpeed = speed/(shadowDistance-outer+speed);
+						shadowAngleFrom+= angularSpeed*sign;
+						var shadowAfter:Point = new Point(
+							player.x + shadowDistance*Math.cos(shadowAngleFrom),
+							player.y + shadowDistance*Math.sin(shadowAngleFrom));
+						
+						trace(speed*Math.cos(shadowAngleTo) + (shadowBefore.x - shadowAfter.x));
+						trace(speed*Math.sin(shadowAngleTo) + (shadowBefore.y - shadowAfter.y));
+						//					shadow.x = 0;
+						//					shadow.y = 0;
+						shadow.x = shadow.x + speed*Math.cos(shadowAngleTo) + (shadowBefore.x - shadowAfter.x);
+						shadow.y = shadow.y + speed*Math.sin(shadowAngleTo) + (shadowBefore.y - shadowAfter.y);
+						
+					}else if(shadowDistance < inner){
+						
+						trace("too close");
+						
+						
+						//hero too close to enemy, enemy must dodge
+						shadow.x -= 2*speed*Math.cos(shadowAngleTo);
+						shadow.y -= 2*speed*Math.sin(shadowAngleTo);
+						
+					}
+					
+					//enemy will always try to face hero
+					//skullbabies are silly though, will sometimes do flips for fun
+					shadow.rotation = 180/Math.PI*Math.tan(angleTo);
+					
 				}
-				
-				//shadow logic
-				if(shadow.scheduledForDeath){
-					//remove the enemy from the list
-					shadowThrowList.splice(k,1);
-				}else if(inner <= shadowDistance && shadowDistance <=outer){
-					
-					shadowAngleFrom+=angularSpeed*sign;
-					var newPos:b2Vec2 = new b2Vec2(
-						player.x + shadowDistance*Math.cos(shadowAngleFrom)-enemy.x,
-						player.y + shadowDistance*Math.sin(shadowAngleFrom)-enemy.y
-					);
-					var speedt:Number = newPos.Length();
-					vec.Multiply(speedt*.5);
-					shadow.body.SetLinearVelocity(vec);
-				
-				}else if(shadowDistance > outer){
-					
-					//hero too close to enemy, enemy must dodge
-					var shadowBefore:Point = new Point(
-						player.x + shadowDistance*Math.cos(shadowAngleFrom),
-						player.y + shadowDistance*Math.sin(shadowAngleFrom));
-					angularSpeed = speed/(shadowDistance-outer+speed);
-					shadowAngleFrom+= angularSpeed*sign;
-					var shadowAfter:Point = new Point(
-						player.x + shadowDistance*Math.cos(shadowAngleFrom),
-						player.y + shadowDistance*Math.sin(shadowAngleFrom));
-					
-					shadow.x += speed*Math.cos(shadowAngleTo) + (shadowBefore.x - shadowAfter.x);
-					shadow.y += speed*Math.sin(shadowAngleTo) + (shadowBefore.y - shadowAfter.y);
-			
-				}else if(shadowDistance > outer){
-					
-					trace("hello world?");
-					//move closer to player
-					shadow.x -= 2*speed*Math.cos(shadowAngleTo);
-					shadow.y -= 2*speed*Math.sin(shadowAngleTo);
-					
-				}
-				
-				//enemy will always try to face hero
-				//skullbabies are silly though, will sometimes do flips for fun
-				shadow.rotation = 180/Math.PI*Math.tan(angleTo);
 
 			}
 		}
