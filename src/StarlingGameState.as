@@ -281,7 +281,8 @@ package
 				enemy.registration = "center";
 				shadow.registration = "center";
 				
-				var distance:Number = Math.random()*5+700;
+//				var distance:Number = Math.random()*5+700;
+				var distance:Number = 450;
 				var angle:Number = Math.random()*2*Math.PI;
 				
 				enemy.x = player.x + distance*Math.cos(angle);
@@ -736,8 +737,8 @@ package
 //					trace(x," , ", y);
 //					trace(shadowDistance);
 					
-					var inner:Number = 50;
-					var outer:Number = 200;
+					var inner:Number = 100;
+					var outer:Number = 500;
 					
 					if(zenBar){
 						var color:Number;
@@ -932,7 +933,7 @@ package
 							-2*speed*Math.sin(shadowAngleTo)
 						);
 						trace(vec.x,",",vec.y);
-//						vec.Multiply(1/30);
+						vec.Multiply(20/30);
 						shadow.body.SetLinearVelocity(vec);
 						
 					}
