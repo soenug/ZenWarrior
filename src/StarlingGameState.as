@@ -110,7 +110,7 @@ package
 			
 			
 			//player uses STAGE COORDINATES
-			player= new Player(Assets.HERO, {x:-375,y:50,maxSpeed:10,minSpeed:1,healthRegen:1/5,healing:1,currentSpeed:100,maxHealth:100});
+			player= new Player(Assets.HERO, {x:-375,y:50,maxSpeed:10,minSpeed:1,healing:1,currentSpeed:100,maxHealth:200,healthRegen:.01});
 			add(player);
 			player.rotation = 135;
 			
@@ -351,7 +351,7 @@ package
 			switch(player.state){
 				case player.DASH:
 					if(!disableRecoil){
-						player.currentHealth-=10;
+						player.currentHealth-=1;
 					}
 //					Tweener.addTween(player, 
 //						{

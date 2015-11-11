@@ -206,7 +206,7 @@ package
 			_shape = shape;
 			
 			//create dash region fixture
-			radius = 1
+			radius = 1.5
 			vertices = new Vector.<b2Vec2>();
 			vertices.push(new b2Vec2(0 +  offset.x,0+  offset.y));
 			for (i = 0; i < 6; i++) {
