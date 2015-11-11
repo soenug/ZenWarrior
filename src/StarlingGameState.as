@@ -699,10 +699,14 @@ package
 					var dummyPoint:Point = new Point(player.x,player.y);
 					
 					var angleTo:Number = direction(enemyPoint, dummyPoint);
-					var shadowAngleTo:Number = direction(shadowPoint, dummyPoint);
+					var shadowAngleTo:Number = direction(
+						new Point(shadowPosition.x,shadowPosition.y), 
+						new Point(playerPosition.x,playerPosition.y));
 					
 					var angleFrom:Number = direction(dummyPoint, enemyPoint);
-					var shadowAngleFrom:Number = direction(dummyPoint, shadowPoint);
+					var shadowAngleFrom:Number = direction(
+						new Point(playerPosition.x,playerPosition.y), 
+						new Point(shadowPosition.x,shadowPosition.y));
 					
 					var distance:Number = getDistance(dummyPoint,enemyPoint);
 					var shadowDistance:Number = getDistance(dummyPoint, shadowPoint);
@@ -742,11 +746,11 @@ package
 					//values for physics motion
 					var ghostSpeed:Number = 50;
 //					var tangentialVelocity:b2Vec2 = player.body.GetWorldCenter().Copy();
-					var tangentialVelocity:b2Vec2 = playerPosition.Copy();
+					var tangentialVelocity:b2Vec2 = new b2Vec2(player.x,player.y);
 //					tangentialVelocity.Subtract(shadow.body.GetWorldCenter());
-					tangentialVelocity.Subtract(shadowPosition);
+					tangentialVelocity.Subtract(new b2Vec2(shadow.x,shadow.y));
 					tangentialVelocity.Normalize();
-					tangentialVelocity.Multiply(13);
+					tangentialVelocity.Multiply(13 + 1*.5);
 					//tangentialVelocity.Multiply(1/distance);
 					var gravitationalVelocity:b2Vec2 = tangentialVelocity.Copy();
 					tangentialVelocity.Set(tangentialVelocity.y,-tangentialVelocity.x);
