@@ -1,13 +1,11 @@
 package
 {
 	import flash.display.Loader;
-	import flash.net.URLRequest;
+	import flash.events.Event;
 	
 	import citrus.core.starling.StarlingCitrusEngine;
-	import flash.display.StageDisplayState;
+	
 	import starling.core.Starling;
-	import starling.display.Sprite;
-	import flash.events.Event;
 	
 	[SWF(backgroundColor="#222222", frameRate="60", width="800", height="600")]
 	public class ZenWarrior extends StarlingCitrusEngine

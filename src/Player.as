@@ -237,6 +237,13 @@ package
 			updateState();
 			updateAlpha();
 			
+			if(state==DASH){
+				var target:Point = (_ce.state as StarlingGameState).totem;
+				var velocity:b2Vec2 = new b2Vec2(target.x-x,target.y-y);
+				body.SetLinearVelocity(velocity);
+			}
+			
+			
 			//this code allows the player to 
 			//fly if he dashes continuously
 			//will be used later to implement water-skipping
@@ -374,6 +381,8 @@ package
 					starlingart.filter = colorFilter = new ColorMatrixFilter();
 					colorFilter.adjustBrightness(1);
 				}else{
+//					colorFilter.reset();
+//					colorFilter.tint(0x00FF00);
 					if(hurt){
 						starlingart.alpha = 0;
 						hurt = false;

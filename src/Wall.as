@@ -25,7 +25,7 @@ package
 		private var starlingart:StarlingArt;
 		public function Wall(name:String, params:Object=null, oBody:Object=null)
 		{
-			params.group = 10;
+			params.group = 2;
 			super(name, params);
 			if ( params && params.x ) this.x = params.x * _box2D.scale;
 			if ( params && params.y ) this.y = -params.y * _box2D.scale;

@@ -14,6 +14,7 @@ package
 	import flash.utils.getTimer;
 	
 	import Box2D.Common.Math.b2Vec2;
+	import Box2D.Dynamics.b2FilterData;
 	
 	import caurina.transitions.Tweener;
 	
@@ -41,12 +42,14 @@ package
 		
 		//entity lists
 		private var particleList:Vector.<CitrusSprite>;
-		private var enemyThrowList:Vector.<Skullbaby>;
+		private var skullbabyList:Vector.<Skullbaby>;
+		private var shadowThrowList:Vector.<Skullbaby>;
 		private var projectileList:Vector.<Bullet>;
 		
 		// "player" is the name of the character
 		private var _controlsEnabled:Boolean = true;
 		private var player:Player;
+		private var _totem:Point;
 		private var lastAngles:Vector.<Number> = new Vector.<Number>();
 		protected var _camera:StarlingCamera;
 		private var assets:AssetManager;
@@ -60,6 +63,7 @@ package
 		private var text2:TextField;
 		public var _box2D:Box2D;
 		private var projection:CitrusSprite;
+		private var xyGhost:CitrusSprite;
 		private const DASH_WEAK_TIME:Number = .36;
 		private const DASH_STRONG_TIME:Number = DASH_WEAK_TIME;
 		private var cheat:Boolean = false;
@@ -72,6 +76,8 @@ package
 		private var wall:Wall;
 		//heuristically determined to be accurate up to 50,000 pixels
 		private var PPM:Number = 1+ 1*.8+ 1/4*.1 + 1/32*.1 + 1/256*.1 + 1/512*.1;
+		//heutistically determined to be relatively precise up to 30,000 pixels
+		private var speedConverter:Number = 1 + 1/2*.6 + 1/4*.1 + 1/16*.1 + 1/32*.1;
 		
 		public function StarlingGameState() {
 			super();
@@ -80,6 +86,8 @@ package
 		override public function initialize():void {
 		
 			super.initialize();
+			
+			totem = new Point();
 			
 			// load assets, then draw screen
 			loadAssets();
@@ -106,21 +114,9 @@ package
 			
 			
 			//player uses STAGE COORDINATES
-			player= new Player(Assets.HERO, {x:-375,y:50,maxSpeed:10,minSpeed:1,healthRegen:1/5,healing:1,currentSpeed:10,maxHealth:1000});
+			player= new Player(Assets.HERO, {x:-375,y:50,maxSpeed:10,minSpeed:1,healthRegen:1/5,healing:1,currentSpeed:100,maxHealth:1000});
 			add(player);
 			player.rotation = 135;
-			
-//			wall = new Wall(Assets.WALL, {});
-//			add(wall);
-//			
-//			var box:Box = new Box(Assets.WALL, {x:200, y:0});
-//			add(box);
-//			
-//			var platform:Ground = new Ground(Assets.WALL, {width: 1000, height: 2000});
-//			add(platform);
-			
-//			var ice:Ice = new Ice(Assets.WALL, {x:400, y:0});
-//			add(ice);
 			
 			//add player projection
 			projection = new CitrusSprite("projection");
@@ -128,6 +124,13 @@ package
 			projection.visible = false;
 			projection.view = new Image(Assets.getAtlas().getTexture(Assets.GHOST_DASH+"0000"));
 			add(projection);
+			
+			xyGhost = new CitrusSprite("projection", {x:-375,y:50});
+			xyGhost.registration = "center";
+			xyGhost.view = new Image(Assets.getAtlas().getTexture(Assets.HERO_IDLE+"0000"));
+			xyGhost.visible = false;
+			add(xyGhost);
+			
 			
 			//ADD GRAPHICS
 			//init zenbar
@@ -244,10 +247,10 @@ package
 				projectileList = new Vector.<Bullet>();
 			
 			
-			if(enemyThrowList){
-				for(var k:int = 0; k < enemyThrowList.length; k++){
-					if(k%(enemyThrowList.length/5)==0){
-						var enemy:Skullbaby = enemyThrowList[k];
+			if(skullbabyList){
+				for(var k:int = 0; k < skullbabyList.length; k++){
+					if(k%(skullbabyList.length/5)==0){
+						var enemy:Skullbaby = skullbabyList[k];
 						var enemyPoint:Point = new Point(enemy.x,enemy.y);
 						var dummyPoint:Point = new Point(player.x,player.y);
 						var angleTo:Number = direction(enemyPoint, dummyPoint);
@@ -261,26 +264,42 @@ package
 		
 		private function generateThrowingEnemy():void{
 			
-			timer = new Timer(500);
-			timer.start();
-			timer.addEventListener(TimerEvent.TIMER, throwAttack );
+//			timer = new Timer(500);
+//			timer.start();
+//			timer.addEventListener(TimerEvent.TIMER, throwAttack );
 			
-			if(!enemyThrowList)
-				enemyThrowList = new Vector.<Skullbaby>();
+			if(!skullbabyList)
+				skullbabyList = new Vector.<Skullbaby>();
+			if(!shadowThrowList)
+				shadowThrowList = new Vector.<Skullbaby>();
+			
 			var count:int = 6;
 			
 			while(count--){
-				var enemy:Skullbaby = new Skullbaby(Assets.ENEMY_SKULLBABY, {x: 100, y: 150, width: 1, height: 1, maxHealth: 100});
+				var enemy:Skullbaby = new Skullbaby(Assets.ENEMY_SKULLBABY, {x: 100, y: 150, width: 1, height: 1, maxHealth: 100, ghost:false, id:count});
+				var shadow:Skullbaby = new Skullbaby(Assets.ENEMY_SKULLBABY, {x: 100, y: 150, width: 1, height: 1, maxHealth: 100, ghost:true, id:count});
 				enemy.registration = "center";
+				shadow.registration = "center";
 				
 				var distance:Number = Math.random()*5+700;
+//				var distance:Number = 450;
 				var angle:Number = Math.random()*2*Math.PI;
 				
 				enemy.x = player.x + distance*Math.cos(angle);
 				enemy.y = player.y + distance*Math.sin(angle);
 	
+				enemy.group = 3;
+				
 				add(enemy);
-				enemyThrowList.push(enemy);
+				skullbabyList.push(enemy);
+				
+				shadow.x = player.x + distance*Math.cos(angle);
+				shadow.y = player.y + distance*Math.sin(angle);
+				
+				shadow.group = 3;
+				
+				add(shadow);
+				shadowThrowList.push(shadow);
 				
 			}
 		}
@@ -316,6 +335,8 @@ package
 				var texture:Texture = Texture.fromBitmapData(bmpData);
 				var image:Image = new Image(texture);
 				particle.view = image;
+				
+				particle.group = 4;
 				
 				particleList.push(particle);
 				speedList.push(new Point((Math.random()-.5)*5/radius,(Math.random()-.5)*5/radius));
@@ -382,27 +403,64 @@ package
 					if(!disableRecoil){
 						player.currentHealth-=10;
 					}
-					Tweener.addTween(player, 
+//					Tweener.addTween(player, 
+//						{
+//							x:player.x + dx*1.35,
+//							y:player.y + dy*1.35,
+//							time: timeDelay,
+//							transition:"easeOut",
+//							overwrite:true
+//							,onComplete: function completed():void{player.state=player.IDLE;}
+//						});	
+					Tweener.addTween(xyGhost, 
 						{
-							x:player.x + dx*1.35,
-							y:player.y + dy*1.35,
+							x:xyGhost.x + dx*1.35,
+							y:xyGhost.y + dy*1.35,
 							time: timeDelay,
 							transition:"easeOut",
 							overwrite:true
-							,onComplete: function completed():void{player.state=player.IDLE;}
+						});	
+					totem.x = player.x;
+					totem.y = player.y;
+					Tweener.addTween(totem, 
+						{
+							x:totem.x + dx*1.35,
+							y:totem.y + dy*1.35,
+							time: timeDelay,
+							transition:"easeOut",
+							overwrite:true
+							,onComplete: function func():void{player.state=player.IDLE}
 						});	
 					break;
 				case player.SLASH:
-					Tweener.addTween(player, 
+//					Tweener.addTween(player, 
+//						{
+//							x:player.x+dx*.05,// + dx*1.35,
+//							y:player.y+dx*.05,// + dy*1.35,
+//							time: .17,
+//							transition:"easeOut",
+//							overwrite:true
+//							,onComplete: function completed():void{player.state=player.STRIKING; }
+//						});	
+					Tweener.addTween(xyGhost, 
 						{
-							x:player.x+dx*.05,// + dx*1.35,
-							y:player.y+dx*.05,// + dy*1.35,
+							x:xyGhost.x+dx*.05,// + dx*1.35,
+							y:xyGhost.y+dx*.05,// + dy*1.35,
 							time: .17,
 							transition:"easeOut",
 							overwrite:true
-							,onComplete: function completed():void{player.state=player.STRIKING; }
 						});	
-					
+					totem.x = player.x;
+					totem.y = player.y;
+					Tweener.addTween(totem, 
+						{
+							x:totem.x + dx*.05,
+							y:totem.y + dy*.05,
+							time: .17,
+							transition:"easeOut",
+							overwrite:true
+							//,onComplete: function func():void{player.state=player.IDLE}
+						});	
 					break;
 				default:
 					break;
@@ -413,6 +471,13 @@ package
 		}
 		
 		override public function update(timeDelta:Number):void{
+
+			zenBar.graphics.clear();
+			updateHUD(player);
+			for each(var enemy:Skullbaby in skullbabyList){
+				updateHUD(enemy);
+			}
+			
 			if(gameOver()){
 				return;
 			}
@@ -443,13 +508,7 @@ package
 			if(gameOver()){
 				return;
 			}
-			
-			zenBar.graphics.clear();
-			updateHUD(player);
-			
-			for each(var enemy:Skullbaby in enemyThrowList){
-				updateHUD(enemy);
-			}
+	
 
 			if(!controlsEnabled)
 				return;
@@ -549,8 +608,15 @@ package
 				> displacement || displacement > 
 				previousDisplacement+previousDisplacement-20){
 			}else if(displacement <= dragRange) {
-				player.x+= Math.cos(angle)*movementRange;
-				player.y+= Math.sin(angle)*movementRange;
+				player.body.SetLinearVelocity(
+					new b2Vec2(
+						Math.cos(angle)*movementRange*speedConverter
+						,Math.sin(angle)*movementRange*speedConverter
+					)
+				);
+				
+				xyGhost.x+= Math.cos(angle)*movementRange;
+				xyGhost.y+= Math.sin(angle)*movementRange;
 			}
 			
 			if(!previousDisplacement){
@@ -572,7 +638,7 @@ package
 			line.graphics.lineStyle(1, 0xFF00FF, 1,true,null,"round",null,15);
 			line.graphics.drawCircle(offset.x,offset.y,displacement-20);
 			
-			player.rotation= angle*180/Math.PI;	
+			xyGhost.rotation = player.rotation= angle*180/Math.PI;	
 			
 			if(timeDelay>DASH_STRONG_TIME){
 				projection.visible = false;
@@ -615,67 +681,99 @@ package
 		
 		private function animateEnemies(timeDelta:Number):void
 		{
-			if(enemyThrowList){
+			if(skullbabyList){
+				for(var k:int = 0; k < skullbabyList.length; k++){
 				
-				//update enemies logic
-				for(var k:int = 0; k < enemyThrowList.length; k++){
 					var speed:Number = 10;
 					var angularSpeed:Number = 2/180*Math.PI;
 					var sign:Number = 1;
-					if(k%2==0)
-						sign*=-1;
-					var enemy:Skullbaby = enemyThrowList[k];
-					var enemyPoint:Point = new Point(enemy.x,enemy.y);
-					var dummyPoint:Point = new Point(player.x,player.y);
-					var angleTo:Number = direction(enemyPoint, dummyPoint);
-					var angleFrom:Number = direction(dummyPoint, enemyPoint);
-					var distance:Number = getDistance(dummyPoint,enemyPoint);
+				
+					var skullbaby:Skullbaby = skullbabyList[k];
+					
+					var skullbabyPosition:b2Vec2 = skullbaby.body.GetWorldCenter();
+					var playerPosition:b2Vec2 = player.body.GetWorldCenter();
+					
+					var angleTo:Number = direction(
+						new Point(skullbabyPosition.x,skullbabyPosition.y),
+						new Point(playerPosition.x,playerPosition.y)
+					);
+		
+					var angleFrom:Number = direction(
+						new Point(playerPosition.x,playerPosition.y),
+						new Point(skullbabyPosition.x,skullbabyPosition.y)	
+					);
+					
+					var distanceInMeters:Number = getDistance(
+						new Point(playerPosition.x,playerPosition.y), 
+						new Point(skullbabyPosition.x,skullbabyPosition.y)	
+					);
+					
+					var dashRange:Number = 100;
 					var inner:Number = 100;
 					var outer:Number = 500;
+				
+					if(k%2==0 && true){
+						sign*=-1;
+					}
 					
-					enemy.update(timeDelta);
-					
-					if(enemy.scheduledForDeath){
-						enemyThrowList.splice(k,1);
-						continue;
-					}	
+					skullbaby.update(timeDelta);
 
+					//shadow logic
+					if(skullbaby.scheduledForDeath){
+						//remove the enemy from the list
+						skullbabyList.splice(k,1);
+						
+					}else if(inner/30 <= distanceInMeters && distanceInMeters <=(outer+100)/30){
+						
+						angleFrom+=angularSpeed*sign;
+						
+						var velocity:b2Vec2 = new b2Vec2(
+							playerPosition.x + distanceInMeters*Math.cos(angleFrom),
+							playerPosition.y + distanceInMeters*Math.sin(angleFrom)
+						);
+						
+						velocity.Subtract(skullbabyPosition);
+						velocity.Multiply(20);
+						skullbaby.body.SetLinearVelocity(velocity);
+						
+					}else if(distanceInMeters > outer/30){
+						
+						//move closer to player
+						var shadowBefore:Point = new Point(
+							playerPosition.x*30 + distanceInMeters*30*Math.cos(angleFrom),
+							playerPosition.y*30 + distanceInMeters*30*Math.sin(angleFrom));
+						angularSpeed = speed/(distanceInMeters*30-outer+speed);
+						angleFrom-= angularSpeed*sign;
+						var shadowAfter:Point = new Point(
+							playerPosition.x*30 + distanceInMeters*30*Math.cos(angleFrom),
+							playerPosition.y*30 + distanceInMeters*30*Math.sin(angleFrom));
+				
+						var velocity:b2Vec2 = new b2Vec2(
+							speed*Math.cos(angleTo) + (shadowBefore.x - shadowAfter.x),
+							speed*Math.sin(angleTo) + (shadowBefore.y - shadowAfter.y)
+						);
+						
+						velocity.Multiply((16 + 1*.5)/30);
+						skullbaby.body.SetLinearVelocity(velocity);
+					}else if(distanceInMeters < inner/30){
+						
+						var velocity:b2Vec2 = new b2Vec2(
+							-2*speed*Math.cos(angleTo),
+							-2*speed*Math.sin(angleTo)
+						);
+						
+						velocity.Multiply((16 + 1*.5)/30);
+						skullbaby.body.SetLinearVelocity(velocity);
+						
+					}
+					
 					//enemy will always try to face hero
 					//skullbabies are silly though, will sometimes do flips for fun
-					enemy.rotation = 180/Math.PI*Math.tan(angleTo);
-					
-					//enemy is within firing range, will circulate target
-					if(inner <= distance && distance <=outer){
-						angleFrom+= angularSpeed*sign;
-						enemy.x = player.x + distance*Math.cos(angleFrom);
-						enemy.y = player.y + distance*Math.sin(angleFrom);
-						continue;
-					}
-					
-					//enemy must close distance before firing
-					if(distance>outer ){
-						var before:Point = new Point(
-							player.x + distance*Math.cos(angleFrom),
-							player.y + distance*Math.sin(angleFrom));
-						angularSpeed = speed/(distance-outer+speed);
-						angleFrom+= angularSpeed*sign;
-						var after:Point = new Point(
-							player.x + distance*Math.cos(angleFrom),
-							player.y + distance*Math.sin(angleFrom));
-						enemy.x += speed*Math.cos(angleTo) + (after.x - before.x);
-						enemy.y += speed*Math.sin(angleTo) + (after.y - before.y);
-						continue;
-						
-					//hero too close to enemy, enemy must dodge
-					}if(distance<inner){
-						enemy.x -= 2*speed*Math.cos(angleTo);
-						enemy.y -= 2*speed*Math.sin(angleTo);
-						continue;
-					}
-					
+					skullbaby.rotation = 180/Math.PI*Math.tan(angleFrom);
+				
 				}
+
 			}
-			
 		}
 		
 		private function animateAtmosphere():void
@@ -700,7 +798,7 @@ package
 		private function gameOver():Boolean
 		{
 			
-			if(enemyThrowList.length==0){
+			if(skullbabyList.length==0){
 				player.currentHealth = -1;
 				text2= new TextField();
 				text2.textColor = 0xFFFFFF;
@@ -722,9 +820,7 @@ package
 				text.scaleX = 50;
 				text.scaleY = 20;
 				return true;
-			}
-			
-				
+			}	
 			
 			return false;
 		}
@@ -752,6 +848,17 @@ package
 		{
 			_controlsEnabled = value;
 		}
+
+		public function get totem():Point
+		{
+			return _totem;
+		}
+
+		public function set totem(value:Point):void
+		{
+			_totem = value;
+		}
+
 
 	}
 }

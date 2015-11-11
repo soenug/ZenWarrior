@@ -11,17 +11,23 @@ package
 	import citrus.physics.box2d.Box2D;
 	import citrus.view.starlingview.StarlingArt;
 	
+	import starling.filters.ColorMatrixFilter;
+	
 	public class Skullbaby extends ZenEnemy
 	{
 		private const ATTACK:Number = 0;
 		private var starlingart:StarlingArt;
+		private var colorFilter:ColorMatrixFilter;;
+		private var _id:Number;
 		
 		public function Skullbaby(name:String, params:Object=null)
 		{
 			_ce = CitrusEngine.getInstance();
 			_box2D = _ce.state.getFirstObjectByType(Box2D) as Box2D;
-			
+		
 			super(name, params);
+			
+			_id = params.id;
 		}
 		
 		override public function addPhysics():void {
@@ -73,6 +79,10 @@ package
 			_fixtureDef.shape = _shape;
 			_fixtureDef.density = 1;
 			_fixtureDef.friction = 0.6;
+		}
+		
+		override public function update(timeDelta:Number):void{
+			super.update(timeDelta);
 		}
 		
 		override protected function createFixture():void{
