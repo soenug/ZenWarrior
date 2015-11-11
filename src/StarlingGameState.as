@@ -101,7 +101,7 @@ package
 			var vCustomClass:Vector.<Class> = new Vector.<Class>();
 			vCustomClass.push( Ground );
 			
-			trace(JSONData.length);
+//			trace(JSONData.length);
 			
 			var vRubeObjects:Vector.<IRubeObject> = ObjectMakerStarling2.FromRUBE( 
 				JSONData,
@@ -110,7 +110,18 @@ package
 			
 			
 			//player uses STAGE COORDINATES
-			player= new Player(Assets.HERO, {x:-375,y:50,maxSpeed:10,minSpeed:1,healing:1,currentSpeed:100,maxHealth:200,healthRegen:.01});
+			player= new Player(Assets.HERO, {
+				x:-375,
+				y:50,
+				maxSpeed:10,
+				minSpeed:1,
+				healing:1,
+				currentSpeed:100,
+				maxHealth:200,
+				healthRegen:3/5,
+				healingTimer:2000,
+				healingMultiplier:6
+			});
 			add(player);
 			player.rotation = 135;
 			
@@ -213,7 +224,10 @@ package
 							y:enemy.y, 
 							speed:7, 
 							angle:angleTo, 
-							maxHealth:1});
+							maxHealth:1,
+							healing:1,
+							healthRegen:0
+						});
 						add(bullet);
 						projectileList.push(bullet);
 					}
@@ -243,6 +257,8 @@ package
 					width: 1, 
 					height: 1, 
 					maxHealth: 100, 
+					healing:1,
+					healthRegen:0,
 					ghost:false, 
 					id:count});
 				
@@ -645,7 +661,7 @@ package
 					var skullbabyPosition:b2Vec2 = skullbaby.body.GetWorldCenter();
 					var playerPosition:b2Vec2 = player.body.GetWorldCenter();
 					
-					trace(k,skullbabyPosition.x*30,skullbabyPosition.y*30);
+//					trace(k,skullbabyPosition.x*30,skullbabyPosition.y*30);
 					
 					var angleTo:Number = direction(
 						new Point(skullbabyPosition.x,skullbabyPosition.y),
@@ -673,10 +689,8 @@ package
 					skullbaby.update(timeDelta);
 
 					if(skullbaby.state == Skullbaby.SLEEP){
-						trace(" just sleeping");
+						
 						continue;
-					}else{
-						trace("look who's up");
 					}
 					
 					//shadow logic

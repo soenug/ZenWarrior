@@ -1,5 +1,9 @@
 package
 {
+	import flash.events.Event;
+	import flash.events.TimerEvent;
+	import flash.utils.Timer;
+	
 	import Box2D.Dynamics.b2Fixture;
 	
 	import citrus.objects.Box2DPhysicsObject;
@@ -8,23 +12,35 @@ package
 	public class Actor extends Box2DPhysicsObject
 	{
 		protected var _state:int = 0;
+		protected var healthRegenTimer:Timer;
 		protected var _currentHealth:int;
 		protected var _maxHealth:int;
-		protected var _healthRegen:int = 0;
-		protected var _healing:int = 1;			//modifiers if < 1 will mitigate effects
-		protected var _attack:int = 1;			// if > 1 will increase effects
-		protected var _defense:int = 1;			// if < 0 will cause inverse effect
+		protected var _healthRegen:Number = 0;
+		protected var _healing:Number = 1;			//modifiers if < 1 will mitigate effects
+		protected var _attack:Number = 1;			// if > 1 will increase effects
+		protected var _defense:Number = 1;			// if < 0 will cause inverse effect
 		protected var _active:b2Fixture;
 		protected var _allianceCategory:uint = BDVars.NONE_MASK;		//the category of this actor
 		protected var _allianceMask:uint = BDVars.NONE_MASK;			//categories this actor will not attack
 		protected var _scheduledForDeath:Boolean;
+		protected var _healingTimer:Number = 0;
+		protected var _healingMultiplier:Number = 0;
 		
 		public function Actor(name:String, params:Object=null)
 		{
 			super(name, params);
 			_maxHealth = params.maxHealth;
 			_currentHealth = _maxHealth;
+			_healthRegen = params.healthRegen;
+			_healingTimer = params.healingTimer;
+			_healingMultiplier = params.healingMultiplier;
 			
+			//only healing enemies have this bonus
+			if(_healingTimer>0){
+				healthRegenTimer = new Timer(_healingTimer,1);
+				healthRegenTimer.addEventListener(TimerEvent.TIMER,onHurtTimer);
+				healthRegenTimer.start()
+			}
 			//set view
 			_view = new AnimationSequence(
 				Assets.getAtlas(), 
@@ -35,9 +51,13 @@ package
 			(_view as AnimationSequence).onAnimationComplete.add(onAnimationComplete);
 		}
 		
+		protected function onHurtTimer(event:Event):void
+		{
+			_healing = _healingMultiplier;
+		}		
 
 		public function updateHealth(timeDelta:Number):void{
-			currentHealth += healing*healthRegen/1*maxHealth;//*timeDelta;
+			_currentHealth += _healing*_healthRegen;//*timeDelta;
 			if(currentHealth>maxHealth)
 				currentHealth=maxHealth;
 			if(currentHealth<=0)
@@ -54,6 +74,7 @@ package
 		override public function update(timeDelta:Number):void{
 			super.update(timeDelta);
 			updateHealth(timeDelta);
+//			trace(hurtTimer.currentCount);
 		}
 		
 		protected function startDeathAnimation():void
@@ -175,10 +196,12 @@ package
 				if(a2.state==s2.state){
 					temp =  (s1.vulnerability*a1.defense)*(s2.damage*a2.attack);	//settle damage to a1
 					trace(s2.name + " deals " + temp + " damage to " + s1.name);
-					a1.currentHealth -= temp;
+					a1.hurt(temp);
+					
 					
 					temp = (s2.vulnerability*a2.defense)*(s2.recoil*a2.attack);	//apply recoil to a2
-					a2.currentHealth -= temp;
+//					a2.currentHealth -= temp;
+					a2.hurt(temp);
 					trace(s2.name + " suffers " + temp + " in recoil!");
 				}
 			}
@@ -188,11 +211,11 @@ package
 				//check if hit should register based on states
 				if(a1.state==s1.state){
 					temp = (s2.vulnerability*a2.defense)*(s1.damage*a1.attack);	//settle damage to a2
-					a2.currentHealth -= temp;
+					a2.hurt(temp);
 					trace(s1.name + " deals " + temp + " damage to " + s2.name);
 					
 					temp =(s1.vulnerability*a1.defense)*(s1.recoil*a1.attack);	//apply recoil to a1
-					a1.currentHealth -= temp;
+					a1.hurt(temp);
 					trace("" + s1.name + " suffers " + temp + " in recoil!" );
 				}
 		}
@@ -217,6 +240,17 @@ package
 			_scheduledForDeath = value;
 		}
 
-
+		public function hurt(temp:Number):void
+		{
+			if(temp>0){
+				currentHealth-=temp;
+				healing = 1;
+				if(healthRegenTimer){
+					healthRegenTimer.reset();
+					healthRegenTimer.start();
+				}
+			}
+			
+		}
 	}
 }

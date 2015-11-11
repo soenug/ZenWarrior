@@ -36,6 +36,7 @@ package
 		private var _maxSpeed:Number;
 		private var _currentSpeed:Number;
 		
+		
 		//player states
 		public const IDLE:Number = 0;
 		public const WALK:Number = 1;
