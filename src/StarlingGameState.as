@@ -712,7 +712,7 @@ package
 					
 					if(zenBar){
 						var color:Number;
-						switch(k){
+						switch(enemyThrowList.length-k-1){
 							case 0:
 								color= 0xff0000;
 								break;
@@ -741,8 +741,10 @@ package
 					
 					//values for physics motion
 					var ghostSpeed:Number = 50;
-					var tangentialVelocity:b2Vec2 = player.body.GetWorldCenter().Copy();
-					tangentialVelocity.Subtract(shadow.body.GetWorldCenter());
+//					var tangentialVelocity:b2Vec2 = player.body.GetWorldCenter().Copy();
+					var tangentialVelocity:b2Vec2 = new b2Vec2(player.x,player.y);
+//					tangentialVelocity.Subtract(shadow.body.GetWorldCenter());
+					tangentialVelocity.Subtract(new b2Vec2(shadow.x,shadow.y));
 					tangentialVelocity.Normalize();
 					tangentialVelocity.Multiply(13);
 					//tangentialVelocity.Multiply(1/distance);
