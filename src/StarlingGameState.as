@@ -700,19 +700,44 @@ package
 					
 					var angleTo:Number = direction(enemyPoint, dummyPoint);
 					var shadowAngleTo:Number = direction(
-						new Point(shadowPosition.x,shadowPosition.y), 
-						new Point(playerPosition.x,playerPosition.y));
+						new Point(shadowPosition.x,shadowPosition.y),
+						new Point(playerPosition.x,playerPosition.y)
+					);
 					
 					var angleFrom:Number = direction(dummyPoint, enemyPoint);
 					var shadowAngleFrom:Number = direction(
-						new Point(playerPosition.x,playerPosition.y), 
-						new Point(shadowPosition.x,shadowPosition.y));
+						new Point(playerPosition.x,playerPosition.y),
+						new Point(shadowPosition.x,shadowPosition.y)	
+					);
 					
 					var distance:Number = getDistance(dummyPoint,enemyPoint);
-					var shadowDistance:Number = getDistance(dummyPoint, shadowPoint);
+					var shadowDistance:Number = getDistance(
+						new Point(playerPosition.x,playerPosition.y), 
+						new Point(shadowPosition.x,shadowPosition.y)	
+					);
+					player.x=0;
+					player.y=0; 
+					var x:Number = player.body.GetWorldCenter().x;
+					var y:Number = player.body.GetWorldCenter().y;
+					player.x=5;
+					player.y=5;
+					x= player.body.GetWorldCenter().x-x;
+					y= player.body.GetWorldCenter().y-y;
 					
-					var inner:Number = 100;
-					var outer:Number = 500;
+					player.body.SetPosition(new b2Vec2(0,0));
+					x=player.x;
+					y=player.y;
+					player.body.SetPosition(new b2Vec2(1,1));
+					x=player.x-x;
+					y=player.y-y;
+					
+					trace(playerPosition.x," , ",playerPosition.y);
+					trace(player.x," , ", player.y);
+					trace(x," , ", y);
+					trace(shadowDistance);
+					
+					var inner:Number = 50;
+					var outer:Number = 200;
 					
 					if(zenBar){
 						var color:Number;
@@ -745,12 +770,13 @@ package
 					
 					//values for physics motion
 					var ghostSpeed:Number = 50;
-//					var tangentialVelocity:b2Vec2 = player.body.GetWorldCenter().Copy();
-					var tangentialVelocity:b2Vec2 = new b2Vec2(player.x,player.y);
-//					tangentialVelocity.Subtract(shadow.body.GetWorldCenter());
-					tangentialVelocity.Subtract(new b2Vec2(shadow.x,shadow.y));
+					var tangentialVelocity:b2Vec2 = player.body.GetWorldCenter().Copy();
+//					var tangentialVelocity:b2Vec2 = new b2Vec2(player.x,player.y);
+					tangentialVelocity.Subtract(shadow.body.GetWorldCenter());
+//					tangentialVelocity.Subtract(new b2Vec2(shadow.x,shadow.y));
 					tangentialVelocity.Normalize();
-					tangentialVelocity.Multiply(13 + 1*.5);
+//					tangentialVelocity.Multiply(13 + 1*.5);
+					tangentialVelocity.Multiply(distance/(outer));
 					//tangentialVelocity.Multiply(1/distance);
 					var gravitationalVelocity:b2Vec2 = tangentialVelocity.Copy();
 					tangentialVelocity.Set(tangentialVelocity.y,-tangentialVelocity.x);
@@ -776,7 +802,7 @@ package
 						enemy.x = player.x + distance*Math.cos(angleFrom);
 						enemy.y = player.y + distance*Math.sin(angleFrom);
 						
-					}else if(distance > outer){
+					}else if(distance > outer ){
 						
 						//enemy must close distance before firing
 						var before:Point = new Point(
@@ -807,7 +833,7 @@ package
 					if(shadow.scheduledForDeath){
 						//remove the enemy from the list
 						shadowThrowList.splice(k,1);
-					}else if(inner <= shadowDistance && shadowDistance <=outer+100){
+					}else if(inner/30 <= shadowDistance && shadowDistance <=(outer+100)/30){
 						
 						trace("in range");
 						shadowAngleFrom+=angularSpeed*sign;
@@ -825,25 +851,28 @@ package
 //						);
 //						
 						var vec:b2Vec2 = new b2Vec2(
-							player.x + shadowDistance*Math.cos(shadowAngleFrom),
-							player.y + shadowDistance*Math.sin(shadowAngleFrom)
+							playerPosition.x + shadowDistance*Math.cos(shadowAngleFrom),
+							playerPosition.y + shadowDistance*Math.sin(shadowAngleFrom)
 						);
 						
 						var speedt:Number = newPos.Length();
-						trace(speedt*.05);
+//						trace(speedt*.05);
 //						vec.Multiply(.01);
 //						shadow.body.SetLinearVelocity(vec);
 //						shadow.body.SetLinearVelocity(movement);
 						vec.Subtract(shadowPosition);
+						vec.Multiply(20);
 //						vec.Multiply(1/6000);
-						trace(vec.x,", ",vec.y);
-						tangentialVelocity.Multiply(distance/600);
-						shadow.body.SetLinearVelocity(tangentialVelocity);
-						shadow.body.ApplyForce( gravitationalVelocity, shadowPosition);
+//						trace(vec.x,", ",vec.y);
+//						vec.Multiply(1/30);
+						shadow.body.SetLinearVelocity(vec);
+//						tangentialVelocity.Add(gravitationalVelocity);
+//						shadow.body.SetLinearVelocity(tangentialVelocity);
+//						shadow.body.ApplyForce( gravitationalVelocity, shadowPosition);
 						
-					}else if(shadowDistance > outer){
+					}else if(shadowDistance > outer/30){
 						
-						trace("too far");
+						trace("too far @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
 						//move closer to player
 						var shadowBefore:Point = new Point(
 							player.x + shadowDistance*Math.cos(shadowAngleFrom),
@@ -867,11 +896,14 @@ package
 						//vec.NegativeSelf();
 //						vec.Set(vec.y,vec.x);
 //						vec.NegativeSelf();
+						
+						trace(vec.x,",",vec.y);
+//						vec.Multiply(1/30);
 						shadow.body.SetLinearVelocity(vec);
 //						gravitationalVelocity.Multiply(10);
 //						shadow.body.ApplyForce( gravitationalVelocity, shadow.body.GetWorldCenter());
 						
-					}else if(shadowDistance < inner){
+					}else if(shadowDistance < inner/30){
 						
 						trace("too close");
 				
@@ -884,6 +916,8 @@ package
 							-2*speed*Math.cos(shadowAngleTo),
 							-2*speed*Math.sin(shadowAngleTo)
 						);
+						trace(vec.x,",",vec.y);
+//						vec.Multiply(1/30);
 						shadow.body.SetLinearVelocity(vec);
 						
 					}
