@@ -689,11 +689,14 @@ package
 					var enemy:Skullbaby = enemyThrowList[k];
 					var shadow:Skullbaby = enemyShadowList[k];
 					var enemyPoint:Point = new Point(enemy.x,enemy.y);
+					var shadowPoint:Point =  new Point(shadow.x, shadow.y);
 					var dummyPoint:Point = new Point(player.x,player.y);
 					var angleTo:Number = direction(enemyPoint, dummyPoint);
+					var shadowAngleTo:Number = direction(enemyPoint, shadowPoint);
+					var shadowAngleFrom:Number = direction(dummyPoint, shadowPoint);
 					var angleFrom:Number = direction(dummyPoint, enemyPoint);
 					var distance:Number = getDistance(dummyPoint,enemyPoint);
-					var shadowDistance:Number = getDistance(dummyPoint, new Point(shadow.x, shadow.y));
+					var shadowDistance:Number = getDistance(dummyPoint, shadowPoint);
 					var inner:Number = 100;
 					var outer:Number = 500;
 					
@@ -727,7 +730,7 @@ package
 						enemy.x = player.x + distance*Math.cos(angleFrom);
 						enemy.y = player.y + distance*Math.sin(angleFrom);
 								
-						vec.Multiply(speedt*.3);
+						vec.Multiply(speedt*.5);
 						shadow.body.SetLinearVelocity(vec);
 					
 					}else if(distance > outer || shadowDistance > outer){
@@ -742,14 +745,25 @@ package
 							player.x + distance*Math.cos(angleFrom),
 							player.y + distance*Math.sin(angleFrom));
 						
+						
 						if(distance > outer){
 							enemy.x += speed*Math.cos(angleTo) + (after.x - before.x);
 							enemy.y += speed*Math.sin(angleTo) + (after.y - before.y);
 						}
 						
+						//hero too close to enemy, enemy must dodge
+						var shadowBefore:Point = new Point(
+							player.x + shadowDistance*Math.cos(shadowAngleFrom),
+							player.y + shadowDistance*Math.sin(shadowAngleFrom));
+						angularSpeed = speed/(shadowDistance-outer+speed);
+						shadowAngleFrom+= angularSpeed*sign;
+						var shadowAfter:Point = new Point(
+							player.x + shadowDistance*Math.cos(shadowAngleFrom),
+							player.y + shadowDistance*Math.sin(shadowAngleFrom));
+						
 						if(shadowDistance > outer){
-							shadow.x += speed*Math.cos(angleTo) + (after.x - before.x);
-							shadow.y += speed*Math.sin(angleTo) + (after.y - before.y);
+							shadow.x += speed*Math.cos(shadowAngleTo) + (shadowBefore.x - shadowAfter.x);
+							shadow.y += speed*Math.sin(shadowAngleTo) + (shadowBefore.y - shadowAfter.y);
 						}
 					}else if(distance<inner || shadowDistance > outer){
 						
@@ -760,8 +774,8 @@ package
 						}
 						
 						if(shadowDistance > outer){
-							shadow.x -= 2*speed*Math.cos(angleTo);
-							shadow.y -= 2*speed*Math.sin(angleTo);
+							shadow.x -= 2*speed*Math.cos(shadowAngleTo);
+							shadow.y -= 2*speed*Math.sin(shadowAngleTo);
 						}
 					}
 		
