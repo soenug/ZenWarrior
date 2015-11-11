@@ -14,6 +14,7 @@ package
 	import flash.utils.getTimer;
 	
 	import Box2D.Common.Math.b2Vec2;
+	import Box2D.Dynamics.b2FilterData;
 	
 	import caurina.transitions.Tweener;
 	
@@ -42,6 +43,7 @@ package
 		//entity lists
 		private var particleList:Vector.<CitrusSprite>;
 		private var enemyThrowList:Vector.<Skullbaby>;
+		private var enemyShadowList:Vector.<Skullbaby>;
 		private var projectileList:Vector.<Bullet>;
 		
 		// "player" is the name of the character
@@ -268,11 +270,16 @@ package
 			
 			if(!enemyThrowList)
 				enemyThrowList = new Vector.<Skullbaby>();
+			if(!enemyShadowList)
+				enemyShadowList = new Vector.<Skullbaby>();
+			
 			var count:int = 6;
 			
 			while(count--){
-				var enemy:Skullbaby = new Skullbaby(Assets.ENEMY_SKULLBABY, {x: 100, y: 150, width: 1, height: 1, maxHealth: 100});
+				var enemy:Skullbaby = new Skullbaby(Assets.ENEMY_SKULLBABY, {x: 100, y: 150, width: 1, height: 1, maxHealth: 100, ghost:false});
+				var shadow:Skullbaby = new Skullbaby(Assets.ENEMY_SKULLBABY, {x: 100, y: 150, width: 1, height: 1, maxHealth: 100, ghost:true});
 				enemy.registration = "center";
+				shadow.registration = "center";
 				
 				var distance:Number = Math.random()*5+700;
 				var angle:Number = Math.random()*2*Math.PI;
@@ -284,6 +291,14 @@ package
 				
 				add(enemy);
 				enemyThrowList.push(enemy);
+				
+				shadow.x = player.x + distance*Math.cos(angle);
+				shadow.y = player.y + distance*Math.sin(angle);
+				
+				shadow.group = 3;
+				
+				add(shadow);
+				enemyShadowList.push(shadow);
 				
 			}
 		}
@@ -413,6 +428,7 @@ package
 							time: timeDelay,
 							transition:"easeOut",
 							overwrite:true
+							,onComplete: function func():void{player.state=player.IDLE}
 						});	
 					break;
 				case player.SLASH:
@@ -442,6 +458,7 @@ package
 							time: .17,
 							transition:"easeOut",
 							overwrite:true
+							//,onComplete: function func():void{player.state=player.IDLE}
 						});	
 					break;
 				default:
@@ -662,7 +679,77 @@ package
 		
 		private function animateEnemies(timeDelta:Number):void
 		{
-			if(enemyThrowList){
+			if(enemyThrowList && enemyShadowList){
+				for(var k:int = 0; k < enemyThrowList.length; k++){
+					var speed:Number = 10;
+					var angularSpeed:Number = 2/180*Math.PI;
+					var sign:Number = 1;
+					if(k%2==0)
+						sign*=-1;
+					var enemy:Skullbaby = enemyThrowList[k];
+					var shadow:Skullbaby = enemyShadowList[k];
+					var enemyPoint:Point = new Point(enemy.x,enemy.y);
+					var dummyPoint:Point = new Point(player.x,player.y);
+					var angleTo:Number = direction(enemyPoint, dummyPoint);
+					var angleFrom:Number = direction(dummyPoint, enemyPoint);
+					var distance:Number = getDistance(dummyPoint,enemyPoint);
+					var inner:Number = 100;
+					var outer:Number = 500;
+					
+					//values for physics motion
+					var vec:b2Vec2 = new b2Vec2(player.x-enemy.x, player.y-enemy.y);
+					vec.Normalize();
+					vec.Set(-vec.y,vec.x);
+					if(k%2==0)
+						vec.NegativeSelf();
+					
+					enemy.update(timeDelta);
+					shadow.update(timeDelta);
+					
+					if(enemy.scheduledForDeath){
+						//remove the enemy from the list
+						enemyThrowList.splice(k,1);
+						enemyShadowList.splice(k,1);
+					
+					}else if(inner <= distance && distance <=outer){
+						
+						//enemy is within firing range, will circulate target
+						angleFrom+= angularSpeed*sign;
+						enemy.x = player.x + distance*Math.cos(angleFrom);
+						enemy.y = player.y + distance*Math.sin(angleFrom);
+						
+						vec.Multiply(1);
+						shadow.body.SetLinearVelocity(vec);
+					
+					}else if(distance>outer ){
+						
+						//hero too close to enemy, enemy must dodge
+						var before:Point = new Point(
+							player.x + distance*Math.cos(angleFrom),
+							player.y + distance*Math.sin(angleFrom));
+						angularSpeed = speed/(distance-outer+speed);
+						angleFrom+= angularSpeed*sign;
+						var after:Point = new Point(
+							player.x + distance*Math.cos(angleFrom),
+							player.y + distance*Math.sin(angleFrom));
+						enemy.x += speed*Math.cos(angleTo) + (after.x - before.x);
+						enemy.y += speed*Math.sin(angleTo) + (after.y - before.y);
+					
+					}else if(distance<inner){
+						
+						//enemy must close distance before firing
+						enemy.x -= 2*speed*Math.cos(angleTo);
+						enemy.y -= 2*speed*Math.sin(angleTo);
+					}
+					
+					//enemy will always try to face hero
+					//skullbabies are silly though, will sometimes do flips for fun
+					enemy.rotation = 180/Math.PI*Math.tan(angleTo);
+					shadow.rotation = 180/Math.PI*Math.tan(angleTo);
+
+				}
+			}
+			if(false){
 				
 				//update enemies logic
 				for(var k:int = 0; k < enemyThrowList.length; k++){
@@ -677,8 +764,13 @@ package
 					var angleTo:Number = direction(enemyPoint, dummyPoint);
 					var angleFrom:Number = direction(dummyPoint, enemyPoint);
 					var distance:Number = getDistance(dummyPoint,enemyPoint);
-					var inner:Number = 100;
-					var outer:Number = 500;
+					
+					trace(vec.x," ",vec.y);
+					var level1:Number = 100;
+					var level2:Number = 200;
+					var level3:Number = 300;
+					var level4:Number = 400;
+					var level5:Number = 500;
 					
 					enemy.update(timeDelta);
 					
@@ -691,38 +783,47 @@ package
 					//skullbabies are silly though, will sometimes do flips for fun
 					enemy.rotation = 180/Math.PI*Math.tan(angleTo);
 					
-					//enemy is within firing range, will circulate target
-					if(inner <= distance && distance <=outer){
-						angleFrom+= angularSpeed*sign;
-						enemy.x = player.x + distance*Math.cos(angleFrom);
-						enemy.y = player.y + distance*Math.sin(angleFrom);
-						continue;
+					
+					vec.Multiply(10);
+					//enemy must close distance before firing
+					if(distance>level5 ){
+						vec.Subtract( 
+							new b2Vec2(
+								5*Math.cos(angleFrom),
+								5*Math.sin(angleFrom)
+							)
+						);
+					}else if (distance>level4){
+						
+					}else if(distance>level3){
+						vec.Add( 
+							new b2Vec2(
+								1*Math.cos(angleFrom),
+								1*Math.sin(angleFrom)
+							)
+						);
+					}else if(distance>level2){
+						vec.Add( 
+							new b2Vec2(
+								5*Math.cos(angleFrom),
+								5*Math.sin(angleFrom)
+							)
+						);
+					}else if(distance>level1){
+						vec.Add( 
+							new b2Vec2(
+								10*Math.cos(angleFrom),
+								10*Math.sin(angleFrom)
+							)
+						);
+					}else{
+						
 					}
 					
-					//enemy must close distance before firing
-					if(distance>outer ){
-						var before:Point = new Point(
-							player.x + distance*Math.cos(angleFrom),
-							player.y + distance*Math.sin(angleFrom));
-						angularSpeed = speed/(distance-outer+speed);
-						angleFrom+= angularSpeed*sign;
-						var after:Point = new Point(
-							player.x + distance*Math.cos(angleFrom),
-							player.y + distance*Math.sin(angleFrom));
-						enemy.x += speed*Math.cos(angleTo) + (after.x - before.x);
-						enemy.y += speed*Math.sin(angleTo) + (after.y - before.y);
-						continue;
-						
-					//hero too close to enemy, enemy must dodge
-					}if(distance<inner){
-						enemy.x -= 2*speed*Math.cos(angleTo);
-						enemy.y -= 2*speed*Math.sin(angleTo);
-						continue;
-					}
+					enemy.body.SetLinearVelocity(vec);
 					
 				}
 			}
-			
 		}
 		
 		private function animateAtmosphere():void
