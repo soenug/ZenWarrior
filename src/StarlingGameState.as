@@ -715,26 +715,26 @@ package
 						new Point(playerPosition.x,playerPosition.y), 
 						new Point(shadowPosition.x,shadowPosition.y)	
 					);
-					player.x=0;
-					player.y=0; 
-					var x:Number = player.body.GetWorldCenter().x;
-					var y:Number = player.body.GetWorldCenter().y;
-					player.x=5;
-					player.y=5;
-					x= player.body.GetWorldCenter().x-x;
-					y= player.body.GetWorldCenter().y-y;
-					
-					player.body.SetPosition(new b2Vec2(0,0));
-					x=player.x;
-					y=player.y;
-					player.body.SetPosition(new b2Vec2(1,1));
-					x=player.x-x;
-					y=player.y-y;
-					
-					trace(playerPosition.x," , ",playerPosition.y);
-					trace(player.x," , ", player.y);
-					trace(x," , ", y);
-					trace(shadowDistance);
+//					player.x=0;
+//					player.y=0; 
+//					var x:Number = player.body.GetWorldCenter().x;
+//					var y:Number = player.body.GetWorldCenter().y;
+//					player.x=5;
+//					player.y=5;
+//					x= player.body.GetWorldCenter().x-x;
+//					y= player.body.GetWorldCenter().y-y;
+//					
+//					player.body.SetPosition(new b2Vec2(0,0));
+//					x=player.x;
+//					y=player.y;
+//					player.body.SetPosition(new b2Vec2(1,1));
+//					x=player.x-x;
+//					y=player.y-y;
+//					
+//					trace(playerPosition.x," , ",playerPosition.y);
+//					trace(player.x," , ", player.y);
+//					trace(x," , ", y);
+//					trace(shadowDistance);
 					
 					var inner:Number = 50;
 					var outer:Number = 200;
@@ -875,20 +875,29 @@ package
 						trace("too far @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
 						//move closer to player
 						var shadowBefore:Point = new Point(
-							player.x + shadowDistance*Math.cos(shadowAngleFrom),
-							player.y + shadowDistance*Math.sin(shadowAngleFrom));
+							playerPosition.x + shadowDistance*Math.cos(shadowAngleFrom),
+							playerPosition.y + shadowDistance*Math.sin(shadowAngleFrom));
 						angularSpeed = speed/(shadowDistance-outer+speed);
-						shadowAngleFrom-= angularSpeed*sign;
+						shadowAngleFrom+= angularSpeed*sign;
 						var shadowAfter:Point = new Point(
-							player.x + shadowDistance*Math.cos(shadowAngleFrom),
-							player.y + shadowDistance*Math.sin(shadowAngleFrom));
+							playerPosition.x + shadowDistance*Math.cos(shadowAngleFrom),
+							playerPosition.y + shadowDistance*Math.sin(shadowAngleFrom));
+						
+//						var before:Point = new Point(
+//							player.x + shadowDistance*Math.cos(shadowAngleFrom),
+//							player.y + shadowDistance*Math.sin(shadowAngleFrom));
+//						angularSpeed = speed/(shadowDistance-outer/30+speed/30);
+//						shadowAngleFrom+= angularSpeed*sign;
+//						var after:Point = new Point(
+//							player.x + shadowDistance*Math.cos(shadowAngleFrom),
+//							player.y + shadowDistance*Math.sin(shadowAngleFrom));
 						
 						trace(speed*Math.cos(shadowAngleTo) + (shadowBefore.x - shadowAfter.x));
 						trace(speed*Math.sin(shadowAngleTo) + (shadowBefore.y - shadowAfter.y));
 						//					shadow.x = 0;
 						//					shadow.y = 0;
-//						shadow.x = shadow.x + speed*Math.cos(shadowAngleTo) + (shadowBefore.x - shadowAfter.x);
-//						shadow.y = shadow.y + speed*Math.sin(shadowAngleTo) + (shadowBefore.y - shadowAfter.y);
+						shadow.x+= (speed*Math.cos(shadowAngleTo) + (shadowBefore.x - shadowAfter.x));
+						shadow.y+= (speed*Math.sin(shadowAngleTo) + (shadowBefore.y - shadowAfter.y));
 						var vec:b2Vec2 = new b2Vec2(
 							speed*Math.cos(shadowAngleTo) + (shadowBefore.x - shadowAfter.x),
 							speed*Math.sin(shadowAngleTo) + (shadowBefore.y - shadowAfter.y)
@@ -899,7 +908,8 @@ package
 						
 						trace(vec.x,",",vec.y);
 //						vec.Multiply(1/30);
-						shadow.body.SetLinearVelocity(vec);
+//						vec.Multiply(20);
+//						shadow.body.SetLinearVelocity(vec);
 //						gravitationalVelocity.Multiply(10);
 //						shadow.body.ApplyForce( gravitationalVelocity, shadow.body.GetWorldCenter());
 						
