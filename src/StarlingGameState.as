@@ -765,7 +765,7 @@ package
 					if(enemy.scheduledForDeath){
 						//remove the enemy from the list
 						enemyThrowList.splice(k,1);
-					}else if((inner <= distance && distance <=outer)){
+					}else if((inner <= distance && distance <=outer + 100)){
 						
 						//enemy is within firing range, will circulate target
 						angleFrom+= angularSpeed*sign;
@@ -803,7 +803,7 @@ package
 					if(shadow.scheduledForDeath){
 						//remove the enemy from the list
 						shadowThrowList.splice(k,1);
-					}else if(inner <= shadowDistance && shadowDistance <=outer){
+					}else if(inner <= shadowDistance && shadowDistance <=outer+100){
 						
 						trace("in range");
 						shadowAngleFrom+=angularSpeed*sign;
@@ -814,10 +814,15 @@ package
 						
 //						enemy.x = player.x + distance*Math.cos(angleFrom);
 //						enemy.y = player.y + distance*Math.sin(angleFrom);
-						
+//						
+//						var vec:b2Vec2 = new b2Vec2(
+//							shadowDistance*Math.cos(shadowAngleFrom),
+//							shadowDistance*Math.sin(shadowAngleFrom)
+//						);
+//						
 						var vec:b2Vec2 = new b2Vec2(
-							shadowDistance*Math.cos(shadowAngleFrom),
-							shadowDistance*Math.sin(shadowAngleFrom)
+							player.x + shadowDistance*Math.cos(shadowAngleFrom),
+							player.y + shadowDistance*Math.sin(shadowAngleFrom)
 						);
 						
 						var speedt:Number = newPos.Length();
@@ -825,8 +830,9 @@ package
 //						vec.Multiply(.01);
 //						shadow.body.SetLinearVelocity(vec);
 //						shadow.body.SetLinearVelocity(movement);
+						vec.Subtract(shadowPosition);
 						tangentialVelocity.Multiply(distance/600);
-						shadow.body.SetLinearVelocity(tangentialVelocity);
+						shadow.body.SetLinearVelocity(vec);
 						shadow.body.ApplyForce( gravitationalVelocity, shadow.body.GetWorldCenter());
 						
 					}else if(shadowDistance > outer){
