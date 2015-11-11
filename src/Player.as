@@ -234,8 +234,10 @@ package
 		}
 		
 		override public function update(timeDelta:Number):void{
+			super.update(timeDelta);
 			updateState();
 			updateAlpha();
+			
 			
 			if(state==DASH){
 				var target:Point = (_ce.state as StarlingGameState).totem;
@@ -326,19 +328,23 @@ package
 
 		override public function handleBeginContact(contact:b2Contact):void{
 	
-			
 			var collider:IBox2DPhysicsObject = Box2DUtils.CollisionGetOther(this, contact);
+			
 			if(collider is Ground){
 				grounded = true;
 				
 				groundContacts.push(contact);
 				trace("Timer stopped at ",timer.currentCount );
 				timer.stop();
-		
-//				if(colorFilter){
-//					colorFilter.reset();
-//					colorFilter.tint(0x0000FF);
-//				}
+			}
+			
+	
+//			trace(collider);
+			if(collider is Skullbaby){
+//				trace(" hey arnold");
+				
+				(collider as Skullbaby).setState(Skullbaby.ATTACK);
+			
 			}
 			
 		}

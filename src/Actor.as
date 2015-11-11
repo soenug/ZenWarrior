@@ -37,7 +37,7 @@ package
 		
 
 		public function updateHealth(timeDelta:Number):void{
-			currentHealth += healing*healthRegen*timeDelta;
+			currentHealth += healing*healthRegen;//*timeDelta;
 			if(currentHealth>maxHealth)
 				currentHealth=maxHealth;
 			if(currentHealth<=0)

@@ -5,20 +5,28 @@ package
 	import Box2D.Common.Math.b2Vec2;
 	import Box2D.Dynamics.b2Body;
 	import Box2D.Dynamics.b2BodyDef;
+	import Box2D.Dynamics.b2Fixture;
 	import Box2D.Dynamics.b2FixtureDef;
 	
 	import citrus.core.CitrusEngine;
 	import citrus.physics.box2d.Box2D;
+	import citrus.physics.box2d.Box2DUtils;
+	import citrus.physics.box2d.IBox2DPhysicsObject;
 	import citrus.view.starlingview.StarlingArt;
 	
 	import starling.filters.ColorMatrixFilter;
+	import Box2D.Dynamics.Contacts.b2Contact;
 	
 	public class Skullbaby extends ZenEnemy
 	{
-		private const ATTACK:Number = 0;
+		public static const ATTACK:Number = 0;
+		public static const SLEEP:Number = 1;
 		private var starlingart:StarlingArt;
 		private var colorFilter:ColorMatrixFilter;;
 		private var _id:Number;
+		private var _sensor_shape:b2PolygonShape;
+		private var _sensor_fixtureDef:b2FixtureDef;
+		private var _sensor_fixture:b2Fixture;
 		
 		public function Skullbaby(name:String, params:Object=null)
 		{
@@ -27,6 +35,7 @@ package
 		
 			super(name, params);
 			
+			state = SLEEP;
 			_id = params.id;
 		}
 		
@@ -67,7 +76,19 @@ package
 				vertices.push(new b2Vec2( radius * Math.cos(angle), radius * Math.sin(angle) ));
 			}
 			shape.SetAsVector(vertices,18);
-			_shape = shape;
+			_shape = shape.Copy();
+			
+			shape = new b2PolygonShape();
+			radius = 30;
+			angle = 0;
+			vertices = new Vector.<b2Vec2>();
+			vertices.push(new b2Vec2(0,0));
+			for (i = 0; i < 18; i++) {
+				angle = i/16 * 2*Math.PI;
+				vertices.push(new b2Vec2( radius * Math.cos(angle), radius * Math.sin(angle)));
+			}
+			shape.SetAsVector(vertices,18);
+			_sensor_shape = shape;
 		}
 		
 		override protected function defineFixture():void{
@@ -79,6 +100,13 @@ package
 			_fixtureDef.shape = _shape;
 			_fixtureDef.density = 1;
 			_fixtureDef.friction = 0.6;
+			
+			_sensor_fixtureDef = new b2FixtureDef();
+			_sensor_fixtureDef.shape = _sensor_shape;
+			_sensor_fixtureDef.isSensor = true;
+			_sensor_fixtureDef.filter.categoryBits = BDVars.ENEMY_MASK;
+			_sensor_fixtureDef.filter.maskBits = BDVars.PLAYER_MASK ;
+			
 		}
 		
 		override public function update(timeDelta:Number):void{
@@ -94,6 +122,14 @@ package
 			//receives 100% damage and deals 0 damage
 			_fixtureDef.userData = { name:"skullbaby", vulnerability:1, damage:0, recoil:0, state:ATTACK};
 			_fixture = _body.CreateFixture(_fixtureDef);
+			
+			_sensor_fixture = _body.CreateFixture(_sensor_fixtureDef);
+			
+		}
+		
+		public function setState(stateNew:Number):void
+		{
+			_state = stateNew;
 			
 		}
 	}	

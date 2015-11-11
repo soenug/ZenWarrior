@@ -12,8 +12,11 @@ package
 	import flash.text.TextField;
 	import flash.utils.Timer;
 	import flash.utils.getTimer;
+	
 	import Box2D.Common.Math.b2Vec2;
+	
 	import caurina.transitions.Tweener;
+	
 	import citrus.core.starling.StarlingCitrusEngine;
 	import citrus.core.starling.StarlingState;
 	import citrus.objects.CitrusSprite;
@@ -23,6 +26,7 @@ package
 	import citrus.view.ACitrusCamera;
 	import citrus.view.starlingview.StarlingArt;
 	import citrus.view.starlingview.StarlingCamera;
+	
 	import starling.display.Image;
 	import starling.events.Event;
 	import starling.textures.Texture;
@@ -89,7 +93,7 @@ package
 			add(_box2D);
 			_box2D.world.SetGravity(new b2Vec2(0,0));
 			_box2D.world.SetContactListener(new GameContactListener());
-			_box2D.visible = true;
+			_box2D.visible = false;
 		
 			//generate RUBE level
 			var JSONData:String = Assets.getJSON("Ground");
@@ -106,7 +110,7 @@ package
 			
 			
 			//player uses STAGE COORDINATES
-			player= new Player(Assets.HERO, {x:-375,y:50,maxSpeed:10,minSpeed:1,healthRegen:1/5,healing:1,currentSpeed:100,maxHealth:1000});
+			player= new Player(Assets.HERO, {x:-375,y:50,maxSpeed:10,minSpeed:1,healthRegen:1/5,healing:1,currentSpeed:100,maxHealth:100});
 			add(player);
 			player.rotation = 135;
 			
@@ -199,6 +203,8 @@ package
 				for(var k:int = 0; k < skullbabyList.length; k++){
 					if(k%(skullbabyList.length/5)==0){
 						var enemy:Skullbaby = skullbabyList[k];
+						if(enemy.state==Skullbaby.SLEEP)
+							continue;
 						var enemyPoint:Point = new Point(enemy.x,enemy.y);
 						var dummyPoint:Point = new Point(player.x,player.y);
 						var angleTo:Number = direction(enemyPoint, dummyPoint);
@@ -635,6 +641,7 @@ package
 				
 					var skullbaby:Skullbaby = skullbabyList[k];
 					
+					
 					var skullbabyPosition:b2Vec2 = skullbaby.body.GetWorldCenter();
 					var playerPosition:b2Vec2 = player.body.GetWorldCenter();
 					
@@ -665,6 +672,13 @@ package
 					
 					skullbaby.update(timeDelta);
 
+					if(skullbaby.state == Skullbaby.SLEEP){
+						trace(" just sleeping");
+						continue;
+					}else{
+						trace("look who's up");
+					}
+					
 					//shadow logic
 					if(skullbaby.scheduledForDeath){
 						//remove the enemy from the list

@@ -44,7 +44,7 @@ package
 			if(!dataA || !dataB)
 				return;
 
-			trace(dataA + " + " + dataA + " sitting in a tree" );
+//			trace(dataA + " + " + dataA + " sitting in a tree" );
 			
 			if(dataA is Actor && dataB is Actor){
 				(dataA as Actor).active = fixtureA;
@@ -52,7 +52,15 @@ package
 				Actor.mixActors(dataA as Actor,dataB as Actor);
 			}
 			
-			
+//			if(dataA is Player && dataB is Skullbaby){
+//				trace("fag");
+//				var skullbaby:Skullbaby = (dataB as Skullbaby);
+//				skullbaby.setState(Skullbaby.ATTACK);
+//			}else if(dataB is Player && dataA is Skullbaby){
+//				trace("fag");
+//				var skullbaby:Skullbaby = (dataA as Skullbaby);
+//				skullbaby.setState(Skullbaby.ATTACK);
+//			}
 			
 			
 			
