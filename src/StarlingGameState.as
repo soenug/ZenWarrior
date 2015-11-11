@@ -742,9 +742,9 @@ package
 					//values for physics motion
 					var ghostSpeed:Number = 50;
 //					var tangentialVelocity:b2Vec2 = player.body.GetWorldCenter().Copy();
-					var tangentialVelocity:b2Vec2 = new b2Vec2(player.x,player.y);
+					var tangentialVelocity:b2Vec2 = playerPosition.Copy();
 //					tangentialVelocity.Subtract(shadow.body.GetWorldCenter());
-					tangentialVelocity.Subtract(new b2Vec2(shadow.x,shadow.y));
+					tangentialVelocity.Subtract(shadowPosition);
 					tangentialVelocity.Normalize();
 					tangentialVelocity.Multiply(13);
 					//tangentialVelocity.Multiply(1/distance);
@@ -831,9 +831,11 @@ package
 //						shadow.body.SetLinearVelocity(vec);
 //						shadow.body.SetLinearVelocity(movement);
 						vec.Subtract(shadowPosition);
+//						vec.Multiply(1/6000);
+						trace(vec.x,", ",vec.y);
 						tangentialVelocity.Multiply(distance/600);
-						shadow.body.SetLinearVelocity(vec);
-						shadow.body.ApplyForce( gravitationalVelocity, shadow.body.GetWorldCenter());
+						shadow.body.SetLinearVelocity(tangentialVelocity);
+						shadow.body.ApplyForce( gravitationalVelocity, shadowPosition);
 						
 					}else if(shadowDistance > outer){
 						
