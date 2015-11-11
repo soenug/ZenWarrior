@@ -684,10 +684,13 @@ package
 					var speed:Number = 10;
 					var angularSpeed:Number = 2/180*Math.PI;
 					var sign:Number = 1;
-					if(k%2==0)
-						sign*=-1;
+				
 					var enemy:Skullbaby = enemyThrowList[k];
 					var shadow:Skullbaby = shadowThrowList[k];
+					
+					var enemyPosition:b2Vec2 = enemy.body.GetWorldCenter();
+					var shadowPosition:b2Vec2 = shadow.body.GetWorldCenter();
+					var playerPosition:b2Vec2 = player.body.GetWorldCenter();
 					
 					var enemyPoint:Point = new Point(enemy.x,enemy.y);
 					var shadowPoint:Point =  new Point(shadow.x, shadow.y);
@@ -707,11 +710,19 @@ package
 					
 					//values for physics motion
 					var ghostSpeed:Number = 50;
-					var vec:b2Vec2 = new b2Vec2(player.x-shadow.x, player.y-shadow.y);
-					vec.Normalize();
-					vec.Set(vec.y,-vec.x);
-					if(k%2==0)
-						vec.NegativeSelf();
+					var tangentialVelocity:b2Vec2 = player.body.GetWorldCenter().Copy();
+					tangentialVelocity.Subtract(shadow.body.GetWorldCenter());
+					tangentialVelocity.Normalize();
+					tangentialVelocity.Multiply(13);
+					//tangentialVelocity.Multiply(1/distance);
+					var gravitationalVelocity:b2Vec2 = tangentialVelocity.Copy();
+					tangentialVelocity.Set(tangentialVelocity.y,-tangentialVelocity.x);
+
+					if(k%2==0 && false){
+						tangentialVelocity.NegativeSelf();
+						sign*=-1;
+					}
+					
 					
 					enemy.update(timeDelta);
 					shadow.update(timeDelta);
@@ -721,7 +732,7 @@ package
 					if(enemy.scheduledForDeath){
 						//remove the enemy from the list
 						enemyThrowList.splice(k,1);
-					}else if((inner <= distance && distance <=outer)){
+					}else if((inner <= distance && distance <=outer + 100)){
 						
 						//enemy is within firing range, will circulate target
 						angleFrom+= angularSpeed*sign;
@@ -759,7 +770,7 @@ package
 					if(shadow.scheduledForDeath){
 						//remove the enemy from the list
 						shadowThrowList.splice(k,1);
-					}else if(inner <= shadowDistance && shadowDistance <=outer + 100){
+					}else if(inner <= shadowDistance && shadowDistance <=outer+100){
 						
 						trace("in range");
 						shadowAngleFrom+=angularSpeed*sign;
@@ -769,8 +780,10 @@ package
 						);
 						var speedt:Number = newPos.Length();
 						trace(speedt*.05);
-						vec.Multiply(1);
-						shadow.body.SetLinearVelocity(vec);
+//						vec.Multiply(.01);
+//						shadow.body.SetLinearVelocity(vec);
+						shadow.body.SetLinearVelocity(tangentialVelocity);
+						shadow.body.ApplyForce( gravitationalVelocity, shadow.body.GetWorldCenter());
 						
 					}else if(shadowDistance > outer){
 						
@@ -789,16 +802,22 @@ package
 						trace(speed*Math.sin(shadowAngleTo) + (shadowBefore.y - shadowAfter.y));
 						//					shadow.x = 0;
 						//					shadow.y = 0;
-						shadow.x = shadow.x + speed*Math.cos(shadowAngleTo) + (shadowBefore.x - shadowAfter.x);
-						shadow.y = shadow.y + speed*Math.sin(shadowAngleTo) + (shadowBefore.y - shadowAfter.y);
+//						shadow.x = shadow.x + speed*Math.cos(shadowAngleTo) + (shadowBefore.x - shadowAfter.x);
+//						shadow.y = shadow.y + speed*Math.sin(shadowAngleTo) + (shadowBefore.y - shadowAfter.y);
+						shadow.body.SetLinearVelocity(tangentialVelocity);
+						gravitationalVelocity.Multiply(2);
+						shadow.body.ApplyForce( gravitationalVelocity, shadow.body.GetWorldCenter());
 						
 					}else if(shadowDistance < inner){
 						
 						trace("too close");
 				
 						//hero too close to enemy, enemy must dodge
-						shadow.x -= 2*speed*Math.cos(shadowAngleTo);
-						shadow.y -= 2*speed*Math.sin(shadowAngleTo);
+//						shadow.x -= 2*speed*Math.cos(shadowAngleTo);
+//						shadow.y -= 2*speed*Math.sin(shadowAngleTo);
+						//shadow.body.SetLinearVelocity(tangentialVelocity);
+						gravitationalVelocity.Multiply(-5);
+						shadow.body.SetLinearVelocity(gravitationalVelocity);
 						
 					}
 					
