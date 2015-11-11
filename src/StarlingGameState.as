@@ -12,12 +12,8 @@ package
 	import flash.text.TextField;
 	import flash.utils.Timer;
 	import flash.utils.getTimer;
-	
 	import Box2D.Common.Math.b2Vec2;
-	import Box2D.Dynamics.b2FilterData;
-	
 	import caurina.transitions.Tweener;
-	
 	import citrus.core.starling.StarlingCitrusEngine;
 	import citrus.core.starling.StarlingState;
 	import citrus.objects.CitrusSprite;
@@ -27,13 +23,10 @@ package
 	import citrus.view.ACitrusCamera;
 	import citrus.view.starlingview.StarlingArt;
 	import citrus.view.starlingview.StarlingCamera;
-	
 	import starling.display.Image;
 	import starling.events.Event;
 	import starling.textures.Texture;
 	import starling.utils.AssetManager;
-
-//	import starling.events.
 
 	public class StarlingGameState extends StarlingState
 	{
@@ -43,7 +36,6 @@ package
 		//entity lists
 		private var particleList:Vector.<CitrusSprite>;
 		private var skullbabyList:Vector.<Skullbaby>;
-		private var shadowThrowList:Vector.<Skullbaby>;
 		private var projectileList:Vector.<Bullet>;
 		
 		// "player" is the name of the character
@@ -264,43 +256,33 @@ package
 		
 		private function generateThrowingEnemy():void{
 			
-//			timer = new Timer(500);
-//			timer.start();
-//			timer.addEventListener(TimerEvent.TIMER, throwAttack );
+			timer = new Timer(500);
+			timer.start();
+			timer.addEventListener(TimerEvent.TIMER, throwAttack );
 			
 			if(!skullbabyList)
 				skullbabyList = new Vector.<Skullbaby>();
-			if(!shadowThrowList)
-				shadowThrowList = new Vector.<Skullbaby>();
 			
 			var count:int = 6;
 			
 			while(count--){
-				var enemy:Skullbaby = new Skullbaby(Assets.ENEMY_SKULLBABY, {x: 100, y: 150, width: 1, height: 1, maxHealth: 100, ghost:false, id:count});
-				var shadow:Skullbaby = new Skullbaby(Assets.ENEMY_SKULLBABY, {x: 100, y: 150, width: 1, height: 1, maxHealth: 100, ghost:true, id:count});
+				var enemy:Skullbaby = new Skullbaby(Assets.ENEMY_SKULLBABY, {
+					x:  player.x + distance*Math.cos(angle), 
+					y: player.y + distance*Math.sin(angle), 
+					width: 1, 
+					height: 1, 
+					maxHealth: 100, 
+					ghost:false, 
+					id:count});
 				enemy.registration = "center";
-				shadow.registration = "center";
 				
 				var distance:Number = Math.random()*5+700;
-//				var distance:Number = 450;
 				var angle:Number = Math.random()*2*Math.PI;
 				
-				enemy.x = player.x + distance*Math.cos(angle);
-				enemy.y = player.y + distance*Math.sin(angle);
-	
 				enemy.group = 3;
 				
 				add(enemy);
 				skullbabyList.push(enemy);
-				
-				shadow.x = player.x + distance*Math.cos(angle);
-				shadow.y = player.y + distance*Math.sin(angle);
-				
-				shadow.group = 3;
-				
-				add(shadow);
-				shadowThrowList.push(shadow);
-				
 			}
 		}
 		

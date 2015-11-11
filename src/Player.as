@@ -390,7 +390,7 @@ package
 						starlingart.alpha = 1;
 					}
 				}
-				starlingart.alpha = currentHealth/100;
+				starlingart.alpha = currentHealth/maxHealth;
 			}else{
 				
 				starlingart= (_ce.state.view.getArt(this) as StarlingArt);
