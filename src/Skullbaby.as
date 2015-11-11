@@ -82,46 +82,7 @@ package
 		}
 		
 		override public function update(timeDelta:Number):void{
-			
-			if(starlingart){
-				if(!colorFilter){
-					starlingart.filter = colorFilter = new ColorMatrixFilter();
-				}else{
-					//to get R,G,B shift left by 16, 8, 4 bits respectively
-					var color:Number;
-					switch(_id){
-						case 0:
-							color= 0xff0000;
-							break;
-						case 1:
-							color= 0x00ff00;
-							break;
-						case 2:
-							color= 0x0000ff;
-							break;
-						case 3:
-							color= 0xff88ff;
-							break;
-						case 4:
-							color= 0xffff88;
-							break;
-						case 5:
-							color= 0Xff8800;
-							break;
-					}
-					if(_ghost){
-						colorFilter.reset();
-						colorFilter.tint(color,.2);
-					}else{
-						colorFilter.reset();
-						colorFilter.tint(color,1);
-					}
-				}
-			}else{
-				
-				starlingart= (_ce.state.view.getArt(this) as StarlingArt);
-			}
-			
+			super.update(timeDelta);
 		}
 		
 		override protected function createFixture():void{

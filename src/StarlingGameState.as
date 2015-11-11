@@ -42,7 +42,7 @@ package
 		
 		//entity lists
 		private var particleList:Vector.<CitrusSprite>;
-		private var enemyThrowList:Vector.<Skullbaby>;
+		private var skullbabyList:Vector.<Skullbaby>;
 		private var shadowThrowList:Vector.<Skullbaby>;
 		private var projectileList:Vector.<Bullet>;
 		
@@ -247,10 +247,10 @@ package
 				projectileList = new Vector.<Bullet>();
 			
 			
-			if(enemyThrowList){
-				for(var k:int = 0; k < enemyThrowList.length; k++){
-					if(k%(enemyThrowList.length/5)==0){
-						var enemy:Skullbaby = enemyThrowList[k];
+			if(skullbabyList){
+				for(var k:int = 0; k < skullbabyList.length; k++){
+					if(k%(skullbabyList.length/5)==0){
+						var enemy:Skullbaby = skullbabyList[k];
 						var enemyPoint:Point = new Point(enemy.x,enemy.y);
 						var dummyPoint:Point = new Point(player.x,player.y);
 						var angleTo:Number = direction(enemyPoint, dummyPoint);
@@ -268,8 +268,8 @@ package
 //			timer.start();
 //			timer.addEventListener(TimerEvent.TIMER, throwAttack );
 			
-			if(!enemyThrowList)
-				enemyThrowList = new Vector.<Skullbaby>();
+			if(!skullbabyList)
+				skullbabyList = new Vector.<Skullbaby>();
 			if(!shadowThrowList)
 				shadowThrowList = new Vector.<Skullbaby>();
 			
@@ -291,7 +291,7 @@ package
 				enemy.group = 3;
 				
 				add(enemy);
-				enemyThrowList.push(enemy);
+				skullbabyList.push(enemy);
 				
 				shadow.x = player.x + distance*Math.cos(angle);
 				shadow.y = player.y + distance*Math.sin(angle);
@@ -474,7 +474,7 @@ package
 
 			zenBar.graphics.clear();
 			updateHUD(player);
-			for each(var enemy:Skullbaby in enemyThrowList){
+			for each(var enemy:Skullbaby in skullbabyList){
 				updateHUD(enemy);
 			}
 			
@@ -681,268 +681,96 @@ package
 		
 		private function animateEnemies(timeDelta:Number):void
 		{
-			if(enemyThrowList && shadowThrowList){
-				for(var k:int = 0; k < enemyThrowList.length; k++){
+			if(skullbabyList){
+				for(var k:int = 0; k < skullbabyList.length; k++){
 				
 					var speed:Number = 10;
 					var angularSpeed:Number = 2/180*Math.PI;
 					var sign:Number = 1;
 				
-					var enemy:Skullbaby = shadowThrowList[k];
-					enemy.visible=false;
-					var shadow:Skullbaby = enemyThrowList[k];
+					var skullbaby:Skullbaby = skullbabyList[k];
 					
-					var enemyPosition:b2Vec2 = enemy.body.GetWorldCenter();
-					var shadowPosition:b2Vec2 = shadow.body.GetWorldCenter();
+					var skullbabyPosition:b2Vec2 = skullbaby.body.GetWorldCenter();
 					var playerPosition:b2Vec2 = player.body.GetWorldCenter();
 					
-					var enemyPoint:Point = new Point(enemy.x,enemy.y);
-					var shadowPoint:Point =  new Point(shadow.x, shadow.y);
-					var dummyPoint:Point = new Point(player.x,player.y);
-					
-					var angleTo:Number = direction(enemyPoint, dummyPoint);
-					var shadowAngleTo:Number = direction(
-						new Point(shadowPosition.x,shadowPosition.y),
+					var angleTo:Number = direction(
+						new Point(skullbabyPosition.x,skullbabyPosition.y),
 						new Point(playerPosition.x,playerPosition.y)
 					);
-					
-					var angleFrom:Number = direction(dummyPoint, enemyPoint);
-					var shadowAngleFrom:Number = direction(
+		
+					var angleFrom:Number = direction(
 						new Point(playerPosition.x,playerPosition.y),
-						new Point(shadowPosition.x,shadowPosition.y)	
+						new Point(skullbabyPosition.x,skullbabyPosition.y)	
 					);
 					
-					var distance:Number = getDistance(dummyPoint,enemyPoint);
-					var shadowDistance:Number = getDistance(
+					var distanceInMeters:Number = getDistance(
 						new Point(playerPosition.x,playerPosition.y), 
-						new Point(shadowPosition.x,shadowPosition.y)	
+						new Point(skullbabyPosition.x,skullbabyPosition.y)	
 					);
-//					player.x=0;
-//					player.y=0; 
-//					var x:Number = player.body.GetWorldCenter().x;
-//					var y:Number = player.body.GetWorldCenter().y;
-//					player.x=5;
-//					player.y=5;
-//					x= player.body.GetWorldCenter().x-x;
-//					y= player.body.GetWorldCenter().y-y;
-//					
-//					player.body.SetPosition(new b2Vec2(0,0));
-//					x=player.x;
-//					y=player.y;
-//					player.body.SetPosition(new b2Vec2(1,1));
-//					x=player.x-x;
-//					y=player.y-y;
-//					
-//					trace(playerPosition.x," , ",playerPosition.y);
-//					trace(player.x," , ", player.y);
-//					trace(x," , ", y);
-//					trace(shadowDistance);
 					
+					var dashRange:Number = 100;
 					var inner:Number = 100;
 					var outer:Number = 500;
-					
-					if(zenBar){
-						var color:Number;
-						switch(enemyThrowList.length-k-1){
-							case 0:
-								color= 0xff0000;
-								break;
-							case 1:
-								color= 0x00ff00;
-								break;
-							case 2:
-								color= 0x0000ff;
-								break;
-							case 3:
-								color= 0xff88ff;
-								break;
-							case 4:
-								color= 0xffff88;
-								break;
-							case 5:
-								color= 0Xff8800;
-								break;
-						}
-						zenBar.graphics.lineStyle(2,color);
-						var enemyp:Point = camera.pointToLocal(enemyPoint);
-						var shadowp:Point = camera.pointToLocal(shadowPoint);
-						zenBar.graphics.moveTo(enemyp.x,enemyp.y);
-						zenBar.graphics.lineTo(shadowp.x,shadowp.y);
-					}
-					
-					//values for physics motion
-					var ghostSpeed:Number = 50;
-					var tangentialVelocity:b2Vec2 = player.body.GetWorldCenter().Copy();
-//					var tangentialVelocity:b2Vec2 = new b2Vec2(player.x,player.y);
-					tangentialVelocity.Subtract(shadow.body.GetWorldCenter());
-//					tangentialVelocity.Subtract(new b2Vec2(shadow.x,shadow.y));
-					tangentialVelocity.Normalize();
-//					tangentialVelocity.Multiply(13 + 1*.5);
-					tangentialVelocity.Multiply(distance/(outer));
-					//tangentialVelocity.Multiply(1/distance);
-					var gravitationalVelocity:b2Vec2 = tangentialVelocity.Copy();
-					tangentialVelocity.Set(tangentialVelocity.y,-tangentialVelocity.x);
-
-					if(k%2==0 && false){
-						tangentialVelocity.NegativeSelf();
+				
+					if(k%2==0 && true){
 						sign*=-1;
 					}
 					
-					
-					enemy.update(timeDelta);
-					shadow.update(timeDelta);
-					
-					
-					//standard logic
-					if(enemy.scheduledForDeath){
-						//remove the enemy from the list
-						enemyThrowList.splice(k,1);
-					}else if((inner <= distance && distance <=outer + 100)){
-						
-						//enemy is within firing range, will circulate target
-						angleFrom+= angularSpeed*sign;
-						enemy.x = player.x + distance*Math.cos(angleFrom);
-						enemy.y = player.y + distance*Math.sin(angleFrom);
-						
-					}else if(distance > outer ){
-						
-						//enemy must close distance before firing
-						var before:Point = new Point(
-							player.x + distance*Math.cos(angleFrom),
-							player.y + distance*Math.sin(angleFrom));
-						angularSpeed = speed/(distance-outer+speed);
-						angleFrom+= angularSpeed*sign;
-						var after:Point = new Point(
-							player.x + distance*Math.cos(angleFrom),
-							player.y + distance*Math.sin(angleFrom));
-						
-						enemy.x += speed*Math.cos(angleTo) + (after.x - before.x);
-						enemy.y += speed*Math.sin(angleTo) + (after.y - before.y);
-						
-					}else if(distance<inner){
-						
-						//hero too close to enemy, enemy must dodge
-						enemy.x -= 2*speed*Math.cos(angleTo);
-						enemy.y -= 2*speed*Math.sin(angleTo);
-			
-					}
-		
-					//enemy will always try to face hero
-					//skullbabies are silly though, will sometimes do flips for fun
-					enemy.rotation = 180/Math.PI*Math.tan(angleTo);
+					skullbaby.update(timeDelta);
 
 					//shadow logic
-					if(shadow.scheduledForDeath){
+					if(skullbaby.scheduledForDeath){
 						//remove the enemy from the list
-						shadowThrowList.splice(k,1);
-					}else if(inner/30 <= shadowDistance && shadowDistance <=(outer+100)/30){
+						skullbabyList.splice(k,1);
 						
-						trace("in range");
-						shadowAngleFrom+=angularSpeed*sign;
-						var newPos:b2Vec2 = new b2Vec2(
-							player.x + shadowDistance*Math.cos(shadowAngleFrom)-enemy.x,
-							player.y + shadowDistance*Math.sin(shadowAngleFrom)-enemy.y
+					}else if(inner/30 <= distanceInMeters && distanceInMeters <=(outer+100)/30){
+						
+						angleFrom+=angularSpeed*sign;
+						
+						var velocity:b2Vec2 = new b2Vec2(
+							playerPosition.x + distanceInMeters*Math.cos(angleFrom),
+							playerPosition.y + distanceInMeters*Math.sin(angleFrom)
 						);
 						
-//						enemy.x = player.x + distance*Math.cos(angleFrom);
-//						enemy.y = player.y + distance*Math.sin(angleFrom);
-//						
-//						var vec:b2Vec2 = new b2Vec2(
-//							shadowDistance*Math.cos(shadowAngleFrom),
-//							shadowDistance*Math.sin(shadowAngleFrom)
-//						);
-//						
-						var vec:b2Vec2 = new b2Vec2(
-							playerPosition.x + shadowDistance*Math.cos(shadowAngleFrom),
-							playerPosition.y + shadowDistance*Math.sin(shadowAngleFrom)
-						);
+						velocity.Subtract(skullbabyPosition);
+						velocity.Multiply(20);
+						skullbaby.body.SetLinearVelocity(velocity);
 						
-						var speedt:Number = newPos.Length();
-//						trace(speedt*.05);
-//						vec.Multiply(.01);
-//						shadow.body.SetLinearVelocity(vec);
-//						shadow.body.SetLinearVelocity(movement);
-						vec.Subtract(shadowPosition);
-						vec.Multiply(20);
-//						vec.Multiply(1/6000);
-//						trace(vec.x,", ",vec.y);
-//						vec.Multiply(1/30);
-						shadow.body.SetLinearVelocity(vec);
-//						tangentialVelocity.Add(gravitationalVelocity);
-//						shadow.body.SetLinearVelocity(tangentialVelocity);
-//						shadow.body.ApplyForce( gravitationalVelocity, shadowPosition);
+					}else if(distanceInMeters > outer/30){
 						
-					}else if(shadowDistance > outer/30){
-						
-						trace("too far @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
 						//move closer to player
 						var shadowBefore:Point = new Point(
-							playerPosition.x*30 + shadowDistance*30*Math.cos(shadowAngleFrom),
-							playerPosition.y*30 + shadowDistance*30*Math.sin(shadowAngleFrom));
-						angularSpeed = speed/(shadowDistance*30-outer+speed);
-						shadowAngleFrom-= angularSpeed*sign;
+							playerPosition.x*30 + distanceInMeters*30*Math.cos(angleFrom),
+							playerPosition.y*30 + distanceInMeters*30*Math.sin(angleFrom));
+						angularSpeed = speed/(distanceInMeters*30-outer+speed);
+						angleFrom-= angularSpeed*sign;
 						var shadowAfter:Point = new Point(
-							playerPosition.x*30 + shadowDistance*30*Math.cos(shadowAngleFrom),
-							playerPosition.y*30 + shadowDistance*30*Math.sin(shadowAngleFrom));
-						
-//						var before:Point = new Point(
-//							player.x + shadowDistance*Math.cos(shadowAngleFrom),
-//							player.y + shadowDistance*Math.sin(shadowAngleFrom));
-//						angularSpeed = speed/(shadowDistance-outer/30+speed/30);
-//						shadowAngleFrom+= angularSpeed*sign;
-//						var after:Point = new Point(
-//							player.x + shadowDistance*Math.cos(shadowAngleFrom),
-//							player.y + shadowDistance*Math.sin(shadowAngleFrom));
-						
-						trace(speed*Math.cos(shadowAngleTo) + (shadowBefore.x - shadowAfter.x));
-						trace(speed*Math.sin(shadowAngleTo) + (shadowBefore.y - shadowAfter.y));
-						//					shadow.x = 0;
-						//					shadow.y = 0;
-//						shadow.x+= (speed*Math.cos(shadowAngleTo) + (shadowBefore.x - shadowAfter.x));
-//						shadow.y+= (speed*Math.sin(shadowAngleTo) + (shadowBefore.y - shadowAfter.y));
-						var vec:b2Vec2 = new b2Vec2(
-							speed*Math.cos(shadowAngleTo) + (shadowBefore.x - shadowAfter.x),
-							speed*Math.sin(shadowAngleTo) + (shadowBefore.y - shadowAfter.y)
-						);
-						//vec.NegativeSelf();
-//						vec.Set(vec.y,vec.x);
-//						vec.NegativeSelf();
-						
-						trace(vec.x,",",vec.y);
-//						vec.Multiply(1/30);
-//						vec.Multiply(20);
-//						vec.Multiply(1/30);
-//						vec.Add(shadowPosition);
-//						shadow.body.SetPosition(vec);
-						//convert to meters then multiply by 20
-						vec.Multiply((16 + 1*.5)/30);
-						shadow.body.SetLinearVelocity(vec);
-//						gravitationalVelocity.Multiply(10);
-//						shadow.body.ApplyForce( gravitationalVelocity, shadow.body.GetWorldCenter());
-						
-					}else if(shadowDistance < inner/30){
-						
-						trace("too close");
+							playerPosition.x*30 + distanceInMeters*30*Math.cos(angleFrom),
+							playerPosition.y*30 + distanceInMeters*30*Math.sin(angleFrom));
 				
-						//hero too close to enemy, enemy must dodge
-//						shadow.x -= 2*speed*Math.cos(shadowAngleTo);
-//						shadow.y -= 2*speed*Math.sin(shadowAngleTo);
-						//shadow.body.SetLinearVelocity(tangentialVelocity);
-//						gravitationalVelocity.Multiply(-5);
-						var vec:b2Vec2 = new b2Vec2(
-							-2*speed*Math.cos(shadowAngleTo),
-							-2*speed*Math.sin(shadowAngleTo)
+						var velocity:b2Vec2 = new b2Vec2(
+							speed*Math.cos(angleTo) + (shadowBefore.x - shadowAfter.x),
+							speed*Math.sin(angleTo) + (shadowBefore.y - shadowAfter.y)
 						);
-						trace(vec.x,",",vec.y);
-						vec.Multiply((16 + 1*.5)/30);
-						shadow.body.SetLinearVelocity(vec);
+						
+						velocity.Multiply((16 + 1*.5)/30);
+						skullbaby.body.SetLinearVelocity(velocity);
+					}else if(distanceInMeters < inner/30){
+						
+						var velocity:b2Vec2 = new b2Vec2(
+							-2*speed*Math.cos(angleTo),
+							-2*speed*Math.sin(angleTo)
+						);
+						
+						velocity.Multiply((16 + 1*.5)/30);
+						skullbaby.body.SetLinearVelocity(velocity);
 						
 					}
 					
 					//enemy will always try to face hero
 					//skullbabies are silly though, will sometimes do flips for fun
-					shadow.rotation = 180/Math.PI*Math.tan(angleTo);
-					
+					skullbaby.rotation = 180/Math.PI*Math.tan(angleFrom);
+				
 				}
 
 			}
@@ -970,7 +798,7 @@ package
 		private function gameOver():Boolean
 		{
 			
-			if(enemyThrowList.length==0){
+			if(skullbabyList.length==0){
 				player.currentHealth = -1;
 				text2= new TextField();
 				text2.textColor = 0xFFFFFF;
