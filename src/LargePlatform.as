@@ -3,6 +3,8 @@ package
 	import flash.display.Bitmap;
 	import flash.display.BitmapData;
 	import flash.display.Shape;
+	import flash.geom.Matrix;
+	import flash.geom.Rectangle;
 	
 	import Box2D.Collision.Shapes.b2CircleShape;
 	import Box2D.Collision.Shapes.b2PolygonShape;
@@ -13,8 +15,6 @@ package
 	import starling.display.Image;
 	import starling.display.Sprite;
 	import starling.textures.Texture;
-	import flash.geom.Rectangle;
-	import flash.geom.Matrix;
 
 	public class LargePlatform extends Ground
 	{
@@ -129,22 +129,22 @@ package
 			//do view = sprite>bmp>texture>image 
 			var bmpData:BitmapData = new BitmapData(sprite.width, sprite.height, true, 0x000000);
 			var bounds:Rectangle = sprite.getBounds(sprite);
-			sprite.graphics.endFill();
-			sprite.graphics.lineStyle(3,0xff0000);
-			sprite.graphics.drawRect(bounds.x,bounds.y,bounds.width,bounds.height);
-			sprite.graphics.drawRect(
-				_body.GetWorldCenter().x*30-50,
-				_body.GetWorldCenter().y*30-50,
-				_body.GetWorldCenter().x*30+50,
-				_body.GetWorldCenter().y*30+50
-				);
-			sprite.graphics.lineStyle(3,0x00ff00);
-			sprite.graphics.drawRect(
-				(bounds.x+bounds.width/2)-50,
-				(bounds.y+bounds.height/2)-50,
-				(bounds.x+bounds.width/2)+50,
-				(bounds.y+bounds.height/2)+50
-			);
+//			sprite.graphics.endFill();
+//			sprite.graphics.lineStyle(3,0xff0000);
+//			sprite.graphics.drawRect(bounds.x,bounds.y,bounds.width,bounds.height);
+//			sprite.graphics.drawRect(
+//				_body.GetWorldCenter().x*30-50,
+//				_body.GetWorldCenter().y*30-50,
+//				_body.GetWorldCenter().x*30+50,
+//				_body.GetWorldCenter().y*30+50
+//				);
+//			sprite.graphics.lineStyle(3,0x00ff00);
+//			sprite.graphics.drawRect(
+//				(bounds.x+bounds.width/2)-50,
+//				(bounds.y+bounds.height/2)-50,
+//				(bounds.x+bounds.width/2)+50,
+//				(bounds.y+bounds.height/2)+50
+//			);
 			bmpData.draw(sprite, new Matrix( 1, 0, 0, 1, - bounds.x, - bounds.y ));
 			trace("bmpdata",bmpData.width,bmpData.height);
 //			_ce.stage.addChild(sprite);
@@ -153,8 +153,10 @@ package
 			var image:Image = new Image(texture);
 			
 			_view = image ;
-			this.offsetX = -body.GetWorldCenter().x*30;
-			this.offsetY = -body.GetWorldCenter().y*30 ;
+			var spriteCenter:b2Vec2 = new b2Vec2(sprite.width/2,sprite.height/2);
+			this.offsetX = (bounds.x+bounds.width/2);//17;
+			this.offsetY = (bounds.y+bounds.height/2);
+			trace(offsetX,offsetY);
 		}
 	
 	}
