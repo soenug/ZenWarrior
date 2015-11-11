@@ -793,7 +793,7 @@ package
 							player.x + shadowDistance*Math.cos(shadowAngleFrom),
 							player.y + shadowDistance*Math.sin(shadowAngleFrom));
 						angularSpeed = speed/(shadowDistance-outer+speed);
-						shadowAngleFrom+= angularSpeed*sign;
+						shadowAngleFrom-= angularSpeed*sign;
 						var shadowAfter:Point = new Point(
 							player.x + shadowDistance*Math.cos(shadowAngleFrom),
 							player.y + shadowDistance*Math.sin(shadowAngleFrom));
@@ -810,7 +810,8 @@ package
 							)
 						);
 						//vec.NegativeSelf();
-						tangentialVelocity.Add(vec);
+//						vec.Set(vec.y,vec.x);
+//						vec.NegativeSelf();
 						shadow.body.SetLinearVelocity(vec);
 						gravitationalVelocity.Multiply(10);
 						shadow.body.ApplyForce( gravitationalVelocity, shadow.body.GetWorldCenter());
