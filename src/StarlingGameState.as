@@ -264,9 +264,9 @@ package
 		
 		private function generateThrowingEnemy():void{
 			
-			timer = new Timer(500);
-			timer.start();
-			timer.addEventListener(TimerEvent.TIMER, throwAttack );
+//			timer = new Timer(500);
+//			timer.start();
+//			timer.addEventListener(TimerEvent.TIMER, throwAttack );
 			
 			if(!enemyThrowList)
 				enemyThrowList = new Vector.<Skullbaby>();
@@ -804,8 +804,15 @@ package
 						//					shadow.y = 0;
 //						shadow.x = shadow.x + speed*Math.cos(shadowAngleTo) + (shadowBefore.x - shadowAfter.x);
 //						shadow.y = shadow.y + speed*Math.sin(shadowAngleTo) + (shadowBefore.y - shadowAfter.y);
-						shadow.body.SetLinearVelocity(tangentialVelocity);
-						gravitationalVelocity.Multiply(2);
+						var vec:b2Vec2 = new b2Vec2(
+							speed*Math.cos(shadowAngleTo) + (shadowBefore.x - shadowAfter.x),
+							speed*Math.sin(shadowAngleTo) + (shadowBefore.y - shadowAfter.y
+							)
+						);
+						//vec.NegativeSelf();
+						tangentialVelocity.Add(vec);
+						shadow.body.SetLinearVelocity(vec);
+						gravitationalVelocity.Multiply(10);
 						shadow.body.ApplyForce( gravitationalVelocity, shadow.body.GetWorldCenter());
 						
 					}else if(shadowDistance < inner){
