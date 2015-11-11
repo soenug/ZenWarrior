@@ -276,8 +276,8 @@ package
 			var count:int = 6;
 			
 			while(count--){
-				var enemy:Skullbaby = new Skullbaby(Assets.ENEMY_SKULLBABY, {x: 100, y: 150, width: 1, height: 1, maxHealth: 100, ghost:false});
-				var shadow:Skullbaby = new Skullbaby(Assets.ENEMY_SKULLBABY, {x: 100, y: 150, width: 1, height: 1, maxHealth: 100, ghost:true});
+				var enemy:Skullbaby = new Skullbaby(Assets.ENEMY_SKULLBABY, {x: 100, y: 150, width: 1, height: 1, maxHealth: 100, ghost:false, id:count});
+				var shadow:Skullbaby = new Skullbaby(Assets.ENEMY_SKULLBABY, {x: 100, y: 150, width: 1, height: 1, maxHealth: 100, ghost:true, id:count});
 				enemy.registration = "center";
 				shadow.registration = "center";
 				
@@ -697,6 +697,7 @@ package
 					var outer:Number = 500;
 					
 					//values for physics motion
+					var ghostSpeed:Number = speed*speedConverter;
 					var vec:b2Vec2 = new b2Vec2(player.x-enemy.x, player.y-enemy.y);
 					vec.Normalize();
 					vec.Set(-vec.y,vec.x);
@@ -718,7 +719,7 @@ package
 						enemy.x = player.x + distance*Math.cos(angleFrom);
 						enemy.y = player.y + distance*Math.sin(angleFrom);
 						
-						vec.Multiply(1);
+						vec.Multiply(ghostSpeed);
 						shadow.body.SetLinearVelocity(vec);
 					
 					}else if(distance>outer ){

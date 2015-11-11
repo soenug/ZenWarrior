@@ -11,17 +11,23 @@ package
 	import citrus.physics.box2d.Box2D;
 	import citrus.view.starlingview.StarlingArt;
 	
+	import starling.filters.ColorMatrixFilter;
+	
 	public class Skullbaby extends ZenEnemy
 	{
 		private const ATTACK:Number = 0;
 		private var starlingart:StarlingArt;
+		private var colorFilter:ColorMatrixFilter;;
+		private var _id:Number;
 		
 		public function Skullbaby(name:String, params:Object=null)
 		{
 			_ce = CitrusEngine.getInstance();
 			_box2D = _ce.state.getFirstObjectByType(Box2D) as Box2D;
-			
+		
 			super(name, params);
+			
+			_id = params.id;
 		}
 		
 		override public function addPhysics():void {
@@ -73,6 +79,49 @@ package
 			_fixtureDef.shape = _shape;
 			_fixtureDef.density = 1;
 			_fixtureDef.friction = 0.6;
+		}
+		
+		override public function update(timeDelta:Number):void{
+			
+			if(starlingart){
+				if(!colorFilter){
+					starlingart.filter = colorFilter = new ColorMatrixFilter();
+				}else{
+					//to get R,G,B shift left by 16, 8, 4 bits respectively
+					var color:Number;
+					switch(_id){
+						case 0:
+							color= 0xff0000;
+							break;
+						case 1:
+							color= 0x00ff00;
+							break;
+						case 2:
+							color= 0x0000ff;
+							break;
+						case 3:
+							color= 0xff88ff;
+							break;
+						case 4:
+							color= 0xffff88;
+							break;
+						case 5:
+							color= 0Xff8800;
+							break;
+					}
+					if(_ghost){
+						colorFilter.reset();
+						colorFilter.tint(color,.2);
+					}else{
+						colorFilter.reset();
+						colorFilter.tint(color,1);
+					}
+				}
+			}else{
+				
+				starlingart= (_ce.state.view.getArt(this) as StarlingArt);
+			}
+			
 		}
 		
 		override protected function createFixture():void{
