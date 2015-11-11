@@ -89,7 +89,7 @@ package
 			add(_box2D);
 			_box2D.world.SetGravity(new b2Vec2(0,0));
 			_box2D.world.SetContactListener(new GameContactListener());
-			_box2D.visible = false;
+			_box2D.visible = true;
 		
 			//generate RUBE level
 			var JSONData:String = Assets.getJSON("Ground");
@@ -173,33 +173,6 @@ package
 			
 			//cheat on or cheat off
 			addCheatSettings();
-			
-		
-			
-			var ground:Ground            = getObjectByName( "ground" ) as Ground;	
-//			var heroAnim:AnimationSequence = new AnimationSequence( Assets.getAtlas(),
-//				[], 
-//				"idle", 60, false);
-//			trace(ground);
-//			ground.view                     = 
-//				Assets.getTexture(Assets.GROUND);
-//			var shape:b2Shape = ground.body.GetFixtureList().GetShape().Copy();
-	
-//			while(this.numChildren <  this.objects.length);
-//			var swap:Number = 0;
-//			for(var index:Number = 1; index < this.objects.length; index++){
-//				trace(objects[index]);
-//				if(objects[index] is Ground){
-//					swap++;
-//				}else{
-//					this.swapChildrenAt(index,swap);
-//				}
-//			}
-			
-//			
-			trace(ground.body.GetFixtureList().GetAABB().upperBound.x - ground.body.GetFixtureList().GetAABB().lowerBound.x);
-			trace(ground.body.GetFixtureList().GetAABB().upperBound.y - ground.body.GetFixtureList().GetAABB().lowerBound.y);
-			trace(ground.width, " ", ground.height);
 		}
 		
 		//contains a list of optional cheat vars

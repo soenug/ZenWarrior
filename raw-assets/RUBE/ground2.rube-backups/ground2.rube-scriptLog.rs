@@ -1,5 +1,10 @@
-//Restarted script log at 11/10/15 07:51:11
-getBody(6).deselect();
-getBody(4).select();
-getBody(4).deselect();
-getBody(1).select();
+//Started script log at 11/11/15 23:02:35
+
+getFixture(6).select();
+getBody(7).select();
+getBody(7).deselect();
+getBody(7).select();
+getBody(8).select();
+getBody(7).deselect();
+getBody(8).deselect();
+getBody(14).select();

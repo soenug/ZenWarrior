@@ -33,7 +33,7 @@ package
 //        embedAsCFF="false")]
 //		public static const zenzaiTTF:Class;
 		
-		[Embed(source="../rube/ground.json", mimeType="application/octet-stream")]
+		[Embed(source="../rube/level1.json", mimeType="application/octet-stream")]
 		private static const GroundJSON:Class;
 		
 		private static var JSONAssets:Dictionary = new Dictionary();

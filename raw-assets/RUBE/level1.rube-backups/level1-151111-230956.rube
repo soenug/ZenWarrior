@@ -1,0 +1,209 @@
+
+{
+  "collisionbitplanes" : 
+  {
+    "names" : 
+    [
+      "bitplane1",
+      "bitplane2",
+      "bitplane3",
+      "bitplane4",
+      "bitplane5",
+      "bitplane6",
+      "bitplane7",
+      "bitplane8",
+      "bitplane9",
+      "bitplane10",
+      "bitplane11",
+      "bitplane12",
+      "bitplane13",
+      "bitplane14",
+      "bitplane15",
+      "bitplane16",
+      "bitplane17",
+      "bitplane18",
+      "bitplane19",
+      "bitplane20",
+      "bitplane21",
+      "bitplane22",
+      "bitplane23",
+      "bitplane24",
+      "bitplane25",
+      "bitplane26",
+      "bitplane27",
+      "bitplane28",
+      "bitplane29",
+      "bitplane30",
+      "bitplane31",
+      "bitplane32"
+    ]
+  },
+  "customPropertyDefs" : 
+  [
+    
+    {
+      "class" : "body",
+      "comboboxEntries" : 
+      [
+        
+        {
+          "entry" : "LargePlatform"
+        }
+      ],
+      "displayName" : "Citrus Class",
+      "name" : "citrusClass",
+      "type" : "string"
+    }
+  ],
+  "metaworld" : 
+  {
+    "allowSleep" : true,
+    "autoClearForces" : true,
+    "continuousPhysics" : true,
+    "exportOptions" : 
+    {
+      "compactCommonFloats" : true,
+      "compactZeroVecs" : true,
+      "saveFullPathForImages" : false,
+      "saveFullPathForSamplerOutput" : false,
+      "saveImagePathsRelativeToRUBEFile" : false,
+      "saveSamplerOutputPathsRelativeToRUBEFile" : false,
+      "useGsonFormat" : false,
+      "useHumanReadableFloats" : true,
+      "usePrettyPrint" : true
+    },
+    "gravity" : 
+    {
+      "x" : 0,
+      "y" : -10
+    },
+    "metabody" : 
+    [
+      
+      {
+        "angle" : 0,
+        "angularVelocity" : 0,
+        "awake" : true,
+        "customProperties" : 
+        [
+          
+          {
+            "name" : "citrusClass",
+            "string" : "LargePlatform"
+          }
+        ],
+        "fixture" : 
+        [
+          
+          {
+            "density" : 1,
+            "friction" : 0.2,
+            "id" : 3,
+            "name" : "output",
+            "sensor" : true,
+            "shapes" : 
+            [
+              
+              {
+                "type" : "polygon"
+              }
+            ],
+            "vertices" : 
+            {
+              "x" : 
+              [
+                -11.77823352813721,
+                -11.10117435455322,
+                -9.551558494567871,
+                -11.42925071716309,
+                -9.427754402160645,
+                -7.592956542968750,
+                -7.325389385223389,
+                -4.183859825134277,
+                -3.719109773635864,
+                0.7638885974884033,
+                1.069762468338013,
+                4.327839851379395,
+                5.323054313659668,
+                5.323057651519775,
+                9.613760948181152,
+                11.06272411346436,
+                14.97209358215332,
+                17.62389183044434,
+                14.97208595275879,
+                10.68138027191162,
+                10.68138027191162,
+                9.613753318786621,
+                6.316269874572754,
+                4.327832221984863,
+                0.8110871315002441,
+                -0.6982953548431397,
+                -1.106184482574463,
+                -3.642324209213257,
+                -4.475121498107910,
+                -4.206602573394775,
+                -6.249521255493164,
+                -4.794809818267822,
+                -4.589036941528320,
+                -3.623501300811768,
+                -7.516417980194092,
+                -10.88791656494141,
+                -10.29495906829834
+              ],
+              "y" : 
+              [
+                9.447094917297363,
+                4.986672401428223,
+                4.731007575988770,
+                2.896305799484253,
+                -1.146934628486633,
+                -0.8780755400657654,
+                -3.559269905090332,
+                -4.244287490844727,
+                -6.517458915710449,
+                -7.023889064788818,
+                -6.351004123687744,
+                -7.409614086151123,
+                -6.039819717407227,
+                -7.680911540985107,
+                -9.075041770935059,
+                -7.080716133117676,
+                -8.350943565368652,
+                -4.701052665710449,
+                -1.051161408424377,
+                -2.445292472839356,
+                -3.244719982147217,
+                -1.775260925292969,
+                -2.846675157546997,
+                -0.1098324358463287,
+                -1.252490878105164,
+                0.1279501169919968,
+                -0.1033360436558723,
+                2.743269205093384,
+                2.377714395523071,
+                3.954672336578369,
+                5.025569915771484,
+                7.835752010345459,
+                7.856082916259766,
+                12.26306247711182,
+                14.54318523406982,
+                11.54538154602051,
+                10.19087791442871
+              ]
+            }
+          }
+        ],
+        "id" : 1,
+        "linearVelocity" : 0,
+        "name" : "body0",
+        "position" : 0,
+        "type" : "static"
+      }
+    ],
+    "positionIterations" : 3,
+    "stepsPerSecond" : 60.0,
+    "subStepping" : false,
+    "velocityIterations" : 8,
+    "warmStarting" : true
+  }
+}

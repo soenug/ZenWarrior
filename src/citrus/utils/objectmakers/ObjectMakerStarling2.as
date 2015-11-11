@@ -173,6 +173,9 @@ package citrus.utils.objectmakers
 				
 				if(oParams.citrusClass == "Wall")
 					rubeObject = new Wall(oBody.name, oParams, oBody ) as Wall;
+				
+				if(oParams.citrusClass == "LargePlatform")
+					rubeObject = new LargePlatform(oBody.name, oParams, oBody ) as LargePlatform;
 //				trace(className);
 //				if ("G" + className == citrusClass 
 //				||   className == "Rube" + citrusClass )

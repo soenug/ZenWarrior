@@ -1,5 +1,6 @@
 package
 {
+	import flash.display.Bitmap;
 	import flash.display.BitmapData;
 	import flash.display.Shape;
 	
@@ -10,13 +11,17 @@ package
 	import Box2D.Dynamics.b2World;
 	
 	import starling.display.Image;
+	import starling.display.Sprite;
 	import starling.textures.Texture;
+	import flash.geom.Rectangle;
+	import flash.geom.Matrix;
 
 	public class LargePlatform extends Ground
 	{
 		public function LargePlatform(name:String, params:Object=null, oBody:Object=null)
 		{
 			super(name, params, oBody);
+			this.registration = "center";
 		}
 		
 		override public function addPhysics():void {
@@ -42,7 +47,14 @@ package
 			var oFixture:Object;
 			var shape:b2Shape;
 			var max:int = oBody.fixture.length;
-			//-------------------------------------------------------
+			
+			//create a shape for drawing
+			var sprite:Shape = new Shape();
+//			sprite.graphics.lineStyle(2,0xFF0000);
+			sprite.graphics.beginFill(0x888888);
+			var path:Vector.<Number> = new Vector.<Number>();
+			var commands:Vector.<int> = new Vector.<int>();
+			//------------------------------------------------------
 			for ( var i:int = 0; i < max; i++ ) 
 			{
 				oFixture = oBody.fixture[i];
@@ -59,6 +71,7 @@ package
 				if ( oFixture["filter-groupIndex"] )   _fixtureDef.filter.groupIndex   = oFixture["filter-groupIndex"];
 				if ( oFixture["filter-maskBits"] )     _fixtureDef.filter.maskBits     = oFixture["filter-maskBits"];
 				//---------------------------------------------------
+				
 				if ( oFixture.polygon )
 				{
 					shape                         = new b2PolygonShape();
@@ -66,25 +79,27 @@ package
 					//-----------------------------------------------
 					
 					//create the path for drawing the sprite
-					var path:Vector.<Number> = new Vector.<Number>();
-					var commands:Vector.<int> = new Vector.<int>();
+				
+					
+					//add the vertices to path
+//					commands.push(1);
+//					path.push(vVertices[0].x*30,vVertices[0].y*30);
+					var scale:Number = 30;
+					sprite.graphics.moveTo(vVertices[0].x*scale,vVertices[0].y*scale);
 					for each(var vector:b2Vec2 in vVertices){
-						path.push(vector.x*30);
-						path.push(vector.y*30);
-						commands.push(2);
+						sprite.graphics.lineTo(vector.x*scale,vector.y*scale);
+//						path.push(vector.x*30,vector.y*30);
+//						trace(vector.x*30,vector.y*30);
+//						commands.push(2);
 					}
+//					path.push(vVertices[0].x*30,vVertices[0].y*30);
+//					commands.push(2);
 					
-					var sprite:Shape = new Shape();
-					sprite.graphics.beginFill(0xFF0000);
-					sprite.graphics.drawPath(commands,path);
+					sprite.graphics.lineTo(vVertices[0].x*scale,vVertices[0].y*scale);
+					//remove the last command
 					
-					var bmpData:BitmapData = new BitmapData(sprite.width, sprite.height, true, 0x000000);
-					bmpData.draw(sprite);
 					
-					var texture:Texture = Texture.fromBitmapData(bmpData);
-					var image:Image = new Image(texture);
-					_view = image;
-
+			
 					(shape as b2PolygonShape).SetAsVector( vVertices, vVertices.length );
 					
 				}
@@ -98,9 +113,32 @@ package
 					throw( new Error( "Shape not included!" ) );
 				}
 				//---------------------------------------------------
+			
 				_fixtureDef.shape = shape;
 				_body.CreateFixture( _fixtureDef );		
-			}	
+			}
+			
+			
+			
+			//draw this path
+//			sprite.graphics.drawPath(commands,path);
+			trace(sprite.width,sprite.height);
+			sprite.x = sprite.width/2;
+			sprite.y = sprite.height/2;
+			
+			//do view = sprite>bmp>texture>image 
+			var bmpData:BitmapData = new BitmapData(sprite.width, sprite.height, true, 0x000000);
+			var bounds:Rectangle = sprite.getBounds(sprite);
+			bmpData.draw(sprite, new Matrix( 1, 0, 0, 1, - bounds.x, - bounds.y ));
+			trace("bmpdata",bmpData.width,bmpData.height);
+//			_ce.stage.addChild(sprite);
+			//				_ce.stage.addChild(new Bitmap(bmpData));
+			var texture:Texture = Texture.fromBitmapData(bmpData);
+			var image:Image = new Image(texture);
+			
+			_view = image ;
+			this.offsetX = -sprite.width/2;
+			this.offsetY = -sprite.height/2;
 		}
 	
 	}
