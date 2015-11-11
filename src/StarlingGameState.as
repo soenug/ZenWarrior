@@ -281,8 +281,8 @@ package
 				enemy.registration = "center";
 				shadow.registration = "center";
 				
-//				var distance:Number = Math.random()*5+700;
-				var distance:Number = 450;
+				var distance:Number = Math.random()*5+700;
+//				var distance:Number = 450;
 				var angle:Number = Math.random()*2*Math.PI;
 				
 				enemy.x = player.x + distance*Math.cos(angle);
@@ -688,8 +688,9 @@ package
 					var angularSpeed:Number = 2/180*Math.PI;
 					var sign:Number = 1;
 				
-					var enemy:Skullbaby = enemyThrowList[k];
-					var shadow:Skullbaby = shadowThrowList[k];
+					var enemy:Skullbaby = shadowThrowList[k];
+					enemy.visible=false;
+					var shadow:Skullbaby = enemyThrowList[k];
 					
 					var enemyPosition:b2Vec2 = enemy.body.GetWorldCenter();
 					var shadowPosition:b2Vec2 = shadow.body.GetWorldCenter();
@@ -914,7 +915,7 @@ package
 //						vec.Add(shadowPosition);
 //						shadow.body.SetPosition(vec);
 						//convert to meters then multiply by 20
-						vec.Multiply(20/30);
+						vec.Multiply((16 + 1*.5)/30);
 						shadow.body.SetLinearVelocity(vec);
 //						gravitationalVelocity.Multiply(10);
 //						shadow.body.ApplyForce( gravitationalVelocity, shadow.body.GetWorldCenter());
@@ -933,7 +934,7 @@ package
 							-2*speed*Math.sin(shadowAngleTo)
 						);
 						trace(vec.x,",",vec.y);
-						vec.Multiply(20/30);
+						vec.Multiply((16 + 1*.5)/30);
 						shadow.body.SetLinearVelocity(vec);
 						
 					}
