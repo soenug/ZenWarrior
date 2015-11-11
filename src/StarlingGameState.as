@@ -213,24 +213,7 @@ package
 			disableRecoil = true;
 			player.healthRegen = 1;
 			invincible = false;
-			//player.currentHealth = player.maxHealth = 100;
-			 
-			
-			if(cheat){
-				//boring stuff
-//				text= new TextField();
-//				text.textColor = 0xFFFFFF;
-//				text.text=Assets.HEALTH_DISPLAY+ player.currentHealth;
-//				_ce.stage.addChild(text);
-//				text.x = 50;
-//				text.y = 50;
-//				text2= new TextField();
-//				text2.textColor = 0xFFFFFF;
-//				text2.text=Assets.COUNT_DISPLAY + enemyThrowList.length;
-//				_ce.stage.addChild(text2);
-//				text2.x = 50;
-//				text2.y = 100;
-			}
+
 		}
 		
 		protected function throwAttack(event:TimerEvent):void
@@ -246,7 +229,12 @@ package
 						var enemyPoint:Point = new Point(enemy.x,enemy.y);
 						var dummyPoint:Point = new Point(player.x,player.y);
 						var angleTo:Number = direction(enemyPoint, dummyPoint);
-						var bullet:Bullet = new Bullet(Assets.ENEMY_BULLET, {x:enemy.x, y:enemy.y, speed:7, angle:angleTo, maxHealth:1});
+						var bullet:Bullet = new Bullet(Assets.ENEMY_BULLET, {
+							x:enemy.x,
+							y:enemy.y, 
+							speed:7, 
+							angle:angleTo, 
+							maxHealth:1});
 						add(bullet);
 						projectileList.push(bullet);
 					}
@@ -266,6 +254,10 @@ package
 			var count:int = 6;
 			
 			while(count--){
+				
+				var distance:Number = Math.random()*5+700;
+				var angle:Number = Math.random()*2*Math.PI;
+				
 				var enemy:Skullbaby = new Skullbaby(Assets.ENEMY_SKULLBABY, {
 					x:  player.x + distance*Math.cos(angle), 
 					y: player.y + distance*Math.sin(angle), 
@@ -274,11 +266,8 @@ package
 					maxHealth: 100, 
 					ghost:false, 
 					id:count});
+				
 				enemy.registration = "center";
-				
-				var distance:Number = Math.random()*5+700;
-				var angle:Number = Math.random()*2*Math.PI;
-				
 				enemy.group = 3;
 				
 				add(enemy);
@@ -483,6 +472,7 @@ package
 			animateProjectiles(timeDelta);
 			animateEnemies(timeDelta);
 			animateAtmosphere();
+//			trace(skullbabyList.length);
 		}
 		
 		private function enterFrame(e:*):void{
@@ -675,6 +665,8 @@ package
 					var skullbabyPosition:b2Vec2 = skullbaby.body.GetWorldCenter();
 					var playerPosition:b2Vec2 = player.body.GetWorldCenter();
 					
+					trace(k,skullbabyPosition.x*30,skullbabyPosition.y*30);
+					
 					var angleTo:Number = direction(
 						new Point(skullbabyPosition.x,skullbabyPosition.y),
 						new Point(playerPosition.x,playerPosition.y)
@@ -709,14 +701,14 @@ package
 						
 						angleFrom+=angularSpeed*sign;
 						
-						var velocity:b2Vec2 = new b2Vec2(
+						var velocity1:b2Vec2 = new b2Vec2(
 							playerPosition.x + distanceInMeters*Math.cos(angleFrom),
 							playerPosition.y + distanceInMeters*Math.sin(angleFrom)
 						);
 						
-						velocity.Subtract(skullbabyPosition);
-						velocity.Multiply(20);
-						skullbaby.body.SetLinearVelocity(velocity);
+						velocity1.Subtract(skullbabyPosition);
+						velocity1.Multiply(20);
+						skullbaby.body.SetLinearVelocity(velocity1);
 						
 					}else if(distanceInMeters > outer/30){
 						
@@ -730,22 +722,22 @@ package
 							playerPosition.x*30 + distanceInMeters*30*Math.cos(angleFrom),
 							playerPosition.y*30 + distanceInMeters*30*Math.sin(angleFrom));
 				
-						var velocity:b2Vec2 = new b2Vec2(
+						var velocity2:b2Vec2 = new b2Vec2(
 							speed*Math.cos(angleTo) + (shadowBefore.x - shadowAfter.x),
 							speed*Math.sin(angleTo) + (shadowBefore.y - shadowAfter.y)
 						);
 						
-						velocity.Multiply((16 + 1*.5)/30);
-						skullbaby.body.SetLinearVelocity(velocity);
+						velocity2.Multiply((16 + 1*.5)/30);
+						skullbaby.body.SetLinearVelocity(velocity2);
 					}else if(distanceInMeters < inner/30){
 						
-						var velocity:b2Vec2 = new b2Vec2(
+						var velocity3:b2Vec2 = new b2Vec2(
 							-2*speed*Math.cos(angleTo),
 							-2*speed*Math.sin(angleTo)
 						);
 						
-						velocity.Multiply((16 + 1*.5)/30);
-						skullbaby.body.SetLinearVelocity(velocity);
+						velocity3.Multiply((16 + 1*.5)/30);
+						skullbaby.body.SetLinearVelocity(velocity3);
 						
 					}
 					

@@ -311,6 +311,7 @@ package
 			_fixtureDef.shape = _swing_shape;
 			_fixtureDef.filter.categoryBits = BDVars.SWORD_MASK;
 			_fixtureDef.filter.maskBits = BDVars.ENEMY_MASK;
+			_fixtureDef.isSensor = true;
 			_swing_fixture = body.CreateFixture(_fixtureDef);
 			
 			//slashing region
@@ -318,6 +319,7 @@ package
 			_fixtureDef.shape = _slash_shape;
 			_fixtureDef.filter.categoryBits = BDVars.SWORD_MASK;
 			_fixtureDef.filter.maskBits = BDVars.ENEMY_MASK;
+			_fixtureDef.isSensor = true;
 			_slash_fixture = body.CreateFixture(_fixtureDef);
 			
 		}
@@ -338,6 +340,7 @@ package
 //					colorFilter.tint(0x0000FF);
 //				}
 			}
+			
 		}
 		override public function handleEndContact(contact:b2Contact):void{
 			

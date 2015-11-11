@@ -19,7 +19,7 @@ package
 		
 		private var _speed:Number;
 		private var _angle:Number;
-		private var ATTACK:Number = 0;;
+		private var ATTACK:Number = 0;
 		
 		public function Bullet(name:String, params:Object=null)
 		{
@@ -127,9 +127,14 @@ package
 		override protected function defineFixture():void
 		{
 			super.defineFixture();
-			_fixtureDef.userData = _fixtureDef.userData = { name:"bullet", vulnerability:1, damage:5, recoil:1000, state:ATTACK };
+			_fixtureDef.userData = { name:"bullet", vulnerability:1, damage:5, recoil:1000, state:ATTACK };
 			_fixtureDef.filter.categoryBits = BDVars.BULLET_MASK;
 			_fixtureDef.filter.maskBits = BDVars.PLAYER_MASK +  BDVars.WALL_MASK;
+//			_fixtureDef.shape = _shape;
+//			_fixtureDef.density = 1;
+//			_fixtureDef.friction = 0.6;
+//			_fixtureDef.shape = _shape;
+//			_fixture =  _body.CreateFixture(_fixtureDef);
 		}
 		
 		/**
@@ -138,6 +143,7 @@ package
 		override protected function createFixture():void
 		{
 			super.createFixture();
+//			_fixture = _body.CreateFixture(_fixtureDef);
 		}
 		
 		override public function handleBeginContact(contact:b2Contact):void{

@@ -8,7 +8,7 @@ package citrus.objects.rube
 	import citrus.objects.platformer.box2d.Platform;
 	import citrus.physics.box2d.Box2D;
 	
-	public class RubePlatform extends Ground implements IRubeObject 
+	public class RubePlatform extends Platform implements IRubeObject 
 	{
 		protected var oBody:Object;
 		//-----------------------------------------------------------------------------------------

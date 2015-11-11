@@ -4,7 +4,7 @@ package
 	
 	public class ZenEnemy extends Actor
 	{
-		var _ghost:Boolean = false;
+		private var _ghost:Boolean = false;
 		
 		public function ZenEnemy(name:String, params:Object=null)
 		{

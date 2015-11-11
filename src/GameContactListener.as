@@ -101,12 +101,12 @@ package
 				enemybox = fixtureB;
 			}
 			
-			//disable contact for a moment
-			if(player && enemy){
-				if(playerbox.GetUserData() != player.PRIMARY){
-					contact.SetEnabled(false);
-				}
-			}
+//			//disable contact for a moment
+//			if(player && enemy){
+//				if(playerbox.GetUserData() != player.PRIMARY){
+//					contact.SetEnabled(false);
+//				}
+//			}
 			
 		}
 	}

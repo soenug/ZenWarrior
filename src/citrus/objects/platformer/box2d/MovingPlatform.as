@@ -19,7 +19,7 @@ package citrus.objects.platformer.box2d {
 	 * <li>endY -  The ending Y position of the MovingPlatform, and the place it returns to when it reaches the start destination.</li>
 	 * <li>waitForPassenger - If set to true, MovingPlatform will not move unless there is a passenger. If set to false, it continually moves.</li></ul>
 	 */	
-	public class MovingPlatform extends Ground
+	public class MovingPlatform extends Platform
 	{
 		/**
 		 * The speed at which the moving platform travels. 

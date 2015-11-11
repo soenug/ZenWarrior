@@ -15,7 +15,7 @@ package
 	
 	public class Ground extends Box2DPhysicsObject implements IRubeObject
 	{
-		private var oBody:Object;
+		protected var oBody:Object;
 		private var starlingart:StarlingArt;
 		
 		public function Ground(name:String, params:Object=null, oBody:Object=null)
