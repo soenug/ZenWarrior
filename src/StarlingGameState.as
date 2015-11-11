@@ -875,13 +875,13 @@ package
 						trace("too far @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
 						//move closer to player
 						var shadowBefore:Point = new Point(
-							playerPosition.x + shadowDistance*Math.cos(shadowAngleFrom),
-							playerPosition.y + shadowDistance*Math.sin(shadowAngleFrom));
-						angularSpeed = speed/(shadowDistance-outer+speed);
-						shadowAngleFrom+= angularSpeed*sign;
+							playerPosition.x*30 + shadowDistance*30*Math.cos(shadowAngleFrom),
+							playerPosition.y*30 + shadowDistance*30*Math.sin(shadowAngleFrom));
+						angularSpeed = speed/(shadowDistance*30-outer+speed);
+						shadowAngleFrom-= angularSpeed*sign;
 						var shadowAfter:Point = new Point(
-							playerPosition.x + shadowDistance*Math.cos(shadowAngleFrom),
-							playerPosition.y + shadowDistance*Math.sin(shadowAngleFrom));
+							playerPosition.x*30 + shadowDistance*30*Math.cos(shadowAngleFrom),
+							playerPosition.y*30 + shadowDistance*30*Math.sin(shadowAngleFrom));
 						
 //						var before:Point = new Point(
 //							player.x + shadowDistance*Math.cos(shadowAngleFrom),
@@ -896,8 +896,8 @@ package
 						trace(speed*Math.sin(shadowAngleTo) + (shadowBefore.y - shadowAfter.y));
 						//					shadow.x = 0;
 						//					shadow.y = 0;
-						shadow.x+= (speed*Math.cos(shadowAngleTo) + (shadowBefore.x - shadowAfter.x));
-						shadow.y+= (speed*Math.sin(shadowAngleTo) + (shadowBefore.y - shadowAfter.y));
+//						shadow.x+= (speed*Math.cos(shadowAngleTo) + (shadowBefore.x - shadowAfter.x));
+//						shadow.y+= (speed*Math.sin(shadowAngleTo) + (shadowBefore.y - shadowAfter.y));
 						var vec:b2Vec2 = new b2Vec2(
 							speed*Math.cos(shadowAngleTo) + (shadowBefore.x - shadowAfter.x),
 							speed*Math.sin(shadowAngleTo) + (shadowBefore.y - shadowAfter.y)
@@ -909,7 +909,12 @@ package
 						trace(vec.x,",",vec.y);
 //						vec.Multiply(1/30);
 //						vec.Multiply(20);
-//						shadow.body.SetLinearVelocity(vec);
+//						vec.Multiply(1/30);
+//						vec.Add(shadowPosition);
+//						shadow.body.SetPosition(vec);
+						//convert to meters then multiply by 20
+						vec.Multiply(20/30);
+						shadow.body.SetLinearVelocity(vec);
 //						gravitationalVelocity.Multiply(10);
 //						shadow.body.ApplyForce( gravitationalVelocity, shadow.body.GetWorldCenter());
 						
