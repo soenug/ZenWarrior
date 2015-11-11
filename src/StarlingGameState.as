@@ -765,7 +765,7 @@ package
 					if(enemy.scheduledForDeath){
 						//remove the enemy from the list
 						enemyThrowList.splice(k,1);
-					}else if((inner <= distance && distance <=outer + 100)){
+					}else if((inner <= distance && distance <=outer)){
 						
 						//enemy is within firing range, will circulate target
 						angleFrom+= angularSpeed*sign;
@@ -803,7 +803,7 @@ package
 					if(shadow.scheduledForDeath){
 						//remove the enemy from the list
 						shadowThrowList.splice(k,1);
-					}else if(inner <= shadowDistance && shadowDistance <=outer+100){
+					}else if(inner <= shadowDistance && shadowDistance <=outer){
 						
 						trace("in range");
 						shadowAngleFrom+=angularSpeed*sign;
