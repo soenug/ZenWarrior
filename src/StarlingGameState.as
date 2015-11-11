@@ -119,8 +119,8 @@ package
 				currentSpeed:100,
 				maxHealth:200,
 				healthRegen:3/5,
-				healingTimer:2000,
-				healingMultiplier:6
+				healingTimer:3500,
+				healingMultiplier:7
 			});
 			add(player);
 			player.rotation = 135;
