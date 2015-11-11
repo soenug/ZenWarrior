@@ -716,22 +716,29 @@ package
 						enemyThrowList.splice(k,1);
 						enemyShadowList.splice(k,1);
 					
-					}else if(inner <= distance && distance <=outer){
+					}else if((inner <= distance && distance <=outer)
+					|| (inner <= shadowDistance && shadowDistance <=outer)){
 						
 						//enemy is within firing range, will circulate target
-						angleFrom+= angularSpeed*sign;
 						
-						var newPos:b2Vec2 = new b2Vec2(
-							player.x + distance*Math.cos(angleFrom)-enemy.x,
-							player.y + distance*Math.sin(angleFrom)-enemy.y
-						);
-						var speedt:Number = newPos.Length();
+						if(inner <= distance && distance <=outer){
+							angleFrom+= angularSpeed*sign;
+							enemy.x = player.x + distance*Math.cos(angleFrom);
+							enemy.y = player.y + distance*Math.sin(angleFrom);
+						}
 						
-						enemy.x = player.x + distance*Math.cos(angleFrom);
-						enemy.y = player.y + distance*Math.sin(angleFrom);
-								
-						vec.Multiply(speedt*.5);
-						shadow.body.SetLinearVelocity(vec);
+						if(inner <= shadowDistance && shadowDistance <=outer){
+							shadowAngleFrom+= angularSpeed*sign;
+							
+							var newPos:b2Vec2 = new b2Vec2(
+								player.x + shadowDistance*Math.cos(shadowAngleFrom)-enemy.x,
+								player.y + shadowDistance*Math.sin(shadowAngleFrom)-enemy.y
+							);
+							var speedt:Number = newPos.Length();
+							vec.Multiply(speedt*.5);
+							shadow.body.SetLinearVelocity(vec);
+						}
+					
 					
 					}else if(distance > outer || shadowDistance > outer){
 						
