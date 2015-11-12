@@ -8,6 +8,7 @@ package
 	import citrus.physics.box2d.Box2D;
 	import citrus.physics.box2d.Box2DUtils;
 	import citrus.physics.box2d.IBox2DPhysicsObject;
+	import flash.geom.Rectangle;
 
 	public class Bullet extends Actor
 	{
@@ -143,9 +144,14 @@ package
 		override public function update(timeDelta:Number):void{
 			
 			super.update(timeDelta);
-			trace(obj);
+//			trace(obj);
 			fire();
 				
+//			(_ce.state as StarlingGameState).camera)
+//			if(!(_ce.state as StarlingGameState).camera.intersectsRect( new Rectangle(x,y ,width,height))){
+//				kill = true;
+//				trace(" oh boy " );
+//			}
 		}
 		
 		

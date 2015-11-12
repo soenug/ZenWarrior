@@ -12,7 +12,7 @@ package
 	import flash.text.TextField;
 	import flash.utils.Timer;
 	import flash.utils.getTimer;
-	
+	import starling.display.DisplayObject;
 	import Box2D.Common.Math.b2Vec2;
 	
 	import caurina.transitions.Tweener;
@@ -169,6 +169,7 @@ package
 			
 			skullbabyPool.initializePool(6);
 			bulletPool.initializePool(25);
+			
 			
 			//ADD GRAPHICS
 			//init zenbar
@@ -473,6 +474,29 @@ package
 		
 		override public function update(timeDelta:Number):void{
 
+			var art:StarlingArt;
+			var objectBounds:Rectangle = new Rectangle();
+			bulletPool.foreachRecycled(function(bullet:Bullet):Boolean
+			{
+				trace("Bullet: ",bullet.x,bullet.y);
+				if(!camera.contains(bullet.x,bullet.y)){
+					bullet.kill = true;
+				}
+//				art = view.getArt(bullet) as StarlingArt;
+//				if (art.content is DisplayObject)
+//				{
+//					(art.content as DisplayObject).getBounds( art.parent, objectBounds )
+//					trace(bullet.x+objectBounds.x,bullet.y+objectBounds.y,bullet.x+objectBounds.width,bullet.y+objectBounds.height);
+//					trace(camera.center.x,camera.center.y,camera.cameraLensWidth,camera.cameraLensHeight);
+//					if (!camera.intersectsRect( objectBounds ) ){
+//						bullet.kill = true;
+//						trace("bullet is off camera");
+//					}	
+//				}
+				return false;
+			});
+			
+			trace(bulletPool.length);
 			zenBar.graphics.clear();
 			updateHUD(player);
 			for each(var enemy:Skullbaby in skullbabyList){
