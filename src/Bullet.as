@@ -26,20 +26,7 @@ package
 			_ce = CitrusEngine.getInstance();
 			_box2D = _ce.state.getFirstObjectByType(Box2D) as Box2D;
 			
-			super(name, params);
-		
-			//set up shape
-			var rect:Shape = new Shape();
-			rect.graphics.beginFill(0xFF0000);
-			var radius:int = 5;
-			rect.graphics.drawRect(radius,radius,radius,radius);	//does not affect global sprite pos
-			
-			var bmpData:BitmapData = new BitmapData(radius*2, radius*2, true, 0x000000);
-			bmpData.draw(rect);
-			
-			var texture:Texture = Texture.fromBitmapData(bmpData);
-			var image:Image = new Image(texture);
-			view = Assets.getAtlas().getTexture(Assets.ENEMY_BULLET_IDLE);
+			super(Assets.ENEMY_BULLET, params);
 			
 			_speed = params.speed;
 			_angle = params.angle;
@@ -94,7 +81,7 @@ package
 			createFixture();
 			defineJoint();
 			createJoint();
-			fire();
+//			fire();
 		}
 		
 		override protected function defineBody():void

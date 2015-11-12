@@ -127,7 +127,6 @@ package
 				healthRegen:3/5,
 				healingTimer:3500,
 				healingMultiplier:7
-//				view: Assets.getView(Assets.HERO)
 			});
 			add(player);
 			player.rotation = 135;
@@ -158,9 +157,10 @@ package
 			
 			poolList.push(
 				bulletPool = new Box2DObjectPool(Bullet, {
-					speed:7, 
-					maxHealth: 1, 
-					recoil:1000}
+					speed:7 
+					,maxHealth: 1
+					,healthRegen:0
+					,recoil:1000}
 				)
 			);
 			
@@ -169,6 +169,7 @@ package
 			}
 			
 			skullbabyPool.initializePool(6);
+			bulletPool.initializePool(25);
 			
 			
 			//ADD GRAPHICS
@@ -251,16 +252,25 @@ package
 						var enemyPoint:Point = new Point(enemy.x,enemy.y);
 						var dummyPoint:Point = new Point(player.x,player.y);
 						var angleTo:Number = direction(enemyPoint, dummyPoint);
-						var bullet:Bullet = new Bullet(Assets.ENEMY_BULLET, {
-							x:enemy.x,
-							y:enemy.y, 
-							speed:7, 
-							angle:angleTo, 
-							maxHealth:1,
-							healing:1,
-							healthRegen:0
-						});
-						add(bullet);
+						
+						var bullet:Bullet = bulletPool.get({
+							x:enemy.x
+							,y:enemy.y
+							,speed:7
+							,angle:angleTo
+
+						}).data as Bullet;
+						
+//						var bullet:Bullet = new Bullet(Assets.ENEMY_BULLET, {
+//							x:enemy.x,
+//							y:enemy.y, 
+//							speed:7
+//							,angle:angleTo
+//							,maxHealth:1
+////							healing:1,
+//							,healthRegen:0
+//						});
+//						add(bullet);
 						projectileList.push(bullet);
 					}
 				}
