@@ -259,9 +259,9 @@ package
 		
 		protected function startFallAnimation(event:TimerEvent):void
 		{
-			//timer.removeEventListener(TimerEvent.TIMER, startFallAnimation);
 			if(!grounded && state!=DASH){
 				
+				scheduledForDeath = true;
 				(_ce.state as StarlingGameState).controlsEnabled = false;
 				
 				var w:Number = starlingart.content.width;
@@ -287,10 +287,6 @@ package
 						
 					);
 				}
-//				if(colorFilter){
-//					colorFilter.reset();
-//					colorFilter.tint(0xFF0000);
-//				}
 			}
 		}
 		

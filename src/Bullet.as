@@ -139,6 +139,9 @@ package
 			fire();
 		}
 		
+		override public function reset():void{
+			super.reset();
+		}
 		
 	}
 }
