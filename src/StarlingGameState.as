@@ -19,6 +19,7 @@ package
 	
 	import citrus.core.starling.StarlingCitrusEngine;
 	import citrus.core.starling.StarlingState;
+	import citrus.objects.Box2DObjectPool;
 	import citrus.objects.CitrusSprite;
 	import citrus.objects.rube.IRubeObject;
 	import citrus.physics.box2d.Box2D;
@@ -36,6 +37,9 @@ package
 	{
 		private var mouseDown:Boolean = false;
 		private var offset:Vector3D = new Vector3D();
+		
+		//entity pools
+		private var skullbabyPool:Box2DObjectPool;
 		
 		//entity lists
 		private var particleList:Vector.<CitrusSprite>;
@@ -95,6 +99,7 @@ package
 			_box2D.world.SetContactListener(new GameContactListener());
 			_box2D.visible = false;
 		
+			
 			//generate RUBE level
 			var JSONData:String = Assets.getJSON("Ground");
 			
@@ -121,6 +126,7 @@ package
 				healthRegen:3/5,
 				healingTimer:3500,
 				healingMultiplier:7
+//				view: Assets.getView(Assets.HERO)
 			});
 			add(player);
 			player.rotation = 135;
@@ -137,6 +143,28 @@ package
 			xyGhost.view = new Image(Assets.getAtlas().getTexture(Assets.HERO_IDLE+"0000"));
 			xyGhost.visible = false;
 			add(xyGhost);
+			
+			//create pools
+			var poolList:Vector.<Box2DObjectPool> =  new Vector.<Box2DObjectPool>();
+			poolList.push(
+				skullbabyPool = new Box2DObjectPool(Skullbaby, {
+					//view: Assets.getView(Assets.ENEMY_SKULLBABY),
+					x:  0, 
+					y: 0, 
+					width: 1, 
+					height: 1, 
+					maxHealth: 100, 
+					healing:1,
+					healthRegen:0,
+					ghost:false}
+				)
+			);
+			
+			for each(var poolObject:Box2DObjectPool in poolList){
+				addPoolObject(poolObject);
+			}
+			
+			skullbabyPool.initializePool(6);
 			
 			
 			//ADD GRAPHICS
@@ -227,6 +255,7 @@ package
 							maxHealth:1,
 							healing:1,
 							healthRegen:0
+							//view: Assets.getView(Assets.ENEMY_BULLET)
 						});
 						add(bullet);
 						projectileList.push(bullet);
@@ -251,7 +280,7 @@ package
 				var distance:Number = Math.random()*5+700;
 				var angle:Number = Math.random()*2*Math.PI;
 				
-				var enemy:Skullbaby = new Skullbaby(Assets.ENEMY_SKULLBABY, {
+				var enemy:Skullbaby = skullbabyPool.get({
 					x:  player.x + distance*Math.cos(angle), 
 					y: player.y + distance*Math.sin(angle), 
 					width: 1, 
@@ -260,12 +289,24 @@ package
 					healing:1,
 					healthRegen:0,
 					ghost:false, 
-					id:count});
-				
+					id:count
+//					view: Assets.getView(Assets.ENEMY_SKULLBABY)
+				}).data as Skullbaby;
+//				var enemy:Skullbaby = new Skullbaby(Assets.ENEMY_SKULLBABY, {
+//					x:  player.x + distance*Math.cos(angle), 
+//					y: player.y + distance*Math.sin(angle), 
+//					width: 1, 
+//					height: 1, 
+//					maxHealth: 100, 
+//					healing:1,
+//					healthRegen:0,
+//					ghost:false, 
+//					id:count});
+//				
 				enemy.registration = "center";
 				enemy.group = 3;
 				
-				add(enemy);
+//				add(enemy);
 				skullbabyList.push(enemy);
 			}
 		}

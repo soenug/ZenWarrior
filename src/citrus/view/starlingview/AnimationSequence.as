@@ -169,7 +169,9 @@ package citrus.view.starlingview {
 
 			onAnimationComplete.removeAll();
 
-			removeChild(_mcSequences[_previousAnimation]);
+			removeChild(
+				_mcSequences[
+					_previousAnimation]);
 			_ce.juggler.remove(_mcSequences[_previousAnimation]);
 
 			removeAllAnimations();

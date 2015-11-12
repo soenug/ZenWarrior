@@ -33,7 +33,8 @@ package
 			_currentHealth = _maxHealth;
 			_healthRegen = params.healthRegen;
 			_healingTimer = params.healingTimer;
-			_healingMultiplier = params.healingMultiplier;
+			_healingMultiplier = params.healingMultiplier;		
+			trace(name);
 			
 			//only healing enemies have this bonus
 			if(_healingTimer>0){
@@ -41,14 +42,22 @@ package
 				healthRegenTimer.addEventListener(TimerEvent.TIMER,onHurtTimer);
 				healthRegenTimer.start()
 			}
+			
+			trace(Assets.getAtlas());
+			trace(Assets.getAnimation(name));
 			//set view
 			_view = new AnimationSequence(
 				Assets.getAtlas(), 
 				Assets.getAnimation(name),
 				name+Assets.IDLE,
 				60,false);
+//			
+//			view = _view;
+			trace(_view);
+//			trace((_view as AnimationSequence).
 			
-			(_view as AnimationSequence).onAnimationComplete.add(onAnimationComplete);
+			
+//			(_view as AnimationSequence).onAnimationComplete.add(onAnimationComplete);
 		}
 		
 		protected function onHurtTimer(event:Event):void

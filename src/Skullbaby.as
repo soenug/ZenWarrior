@@ -33,7 +33,7 @@ package
 			_ce = CitrusEngine.getInstance();
 			_box2D = _ce.state.getFirstObjectByType(Box2D) as Box2D;
 		
-			super(name, params);
+			super(Assets.ENEMY_SKULLBABY, params);
 			
 			state = SLEEP;
 			_id = params.id;

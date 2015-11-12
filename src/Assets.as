@@ -4,6 +4,9 @@ package
 	import flash.media.Sound;
 	import flash.utils.Dictionary;
 	
+//	import citrus.view.away3dview.AnimationSequence;
+	import citrus.view.starlingview.AnimationSequence;
+	
 	import starling.textures.Texture;
 	import starling.textures.TextureAtlas;
 
@@ -121,6 +124,14 @@ package
 				JSONAssets[name] = json;
 			}
 			return JSONAssets[name];
+		}
+		
+		public static function getView(name:String):*{
+			return new AnimationSequence(
+				Assets.getAtlas(), 
+				Assets.getAnimation(name),
+				name+Assets.IDLE,
+				60,false);
 		}
 	}
 	
