@@ -29,6 +29,7 @@ package
 		public function Actor(name:String, params:Object=null)
 		{
 			super(name, params);
+			registration = "center";
 			_maxHealth = params.maxHealth;
 			_currentHealth = _maxHealth;
 			_healthRegen = params.healthRegen;
@@ -77,7 +78,7 @@ package
 		protected function startDeathAnimation():void
 		{
 			scheduledForDeath = true;
-			animation = name+"_die";
+			animation = name+Assets.DIE;
 		}
 		
 		public function get healing():int
@@ -177,6 +178,10 @@ package
 			if(!a2)
 				return;
 			
+			//don't collide things that are dead
+			if(a1.scheduledForDeath || a2.scheduledForDeath)
+				return;
+			
 			var s1:Object = a1.active.GetUserData();
 			var s2:Object = a2.active.GetUserData();
 			
@@ -197,7 +202,6 @@ package
 					
 					
 					temp = (s2.vulnerability*a2.defense)*(s2.recoil*a2.attack);	//apply recoil to a2
-//					a2.currentHealth -= temp;
 					a2.hurt(temp);
 					trace(s2.name + " suffers " + temp + " in recoil!");
 				}
@@ -248,6 +252,11 @@ package
 				}
 			}
 			
+		}
+		
+		public function reset():void{
+			_scheduledForDeath = false;
+			animation = name+Assets.IDLE;
 		}
 	}
 }

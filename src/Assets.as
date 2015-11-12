@@ -1,12 +1,9 @@
 package
 {
 	import flash.display.Bitmap;
-	import flash.media.Sound;
 	import flash.utils.Dictionary;
 	
 	import citrus.view.starlingview.AnimationSequence;
-	
-	import dragonBones.animation.Animation;
 	
 	import starling.textures.Texture;
 	import starling.textures.TextureAtlas;
@@ -83,11 +80,12 @@ package
 		public static const ANIMATIONS:Object = {
 			hero:
 				[HERO_WALK,HERO_IDLE,HERO_RUN,HERO_SPRINT,
-					HERO_PIVOT,GHOST_DASH,HERO_DASH,HERO_SLASH],
+					HERO_PIVOT,GHOST_DASH,HERO_DASH,HERO_SLASH
+					,HERO+DIE],
 			enemy_skullbaby:
 				[ENEMY_SKULLBABY_IDLE,ENEMY_SKULLBABY_DIE],
 			enemy_bullet:
-				[ENEMY_BULLET_IDLE],
+				[ENEMY_BULLET_IDLE,ENEMY_BULLET+DIE],
 			wall:
 				[WALL+IDLE],
 			ground:

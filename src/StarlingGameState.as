@@ -260,17 +260,8 @@ package
 							,currentHealth:1
 
 						}).data as Bullet;
-						
-//						var bullet:Bullet = new Bullet(Assets.ENEMY_BULLET, {
-//							x:enemy.x,
-//							y:enemy.y, 
-//							speed:7
-//							,angle:angleTo
-//							,maxHealth:1
-////							healing:1,
-//							,healthRegen:0
-//						});
-//						add(bullet);
+
+						bullet.reset();
 				
 						projectileList.push(bullet);
 					}

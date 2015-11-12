@@ -8,7 +8,6 @@ package
 	import citrus.physics.box2d.Box2D;
 	import citrus.physics.box2d.Box2DUtils;
 	import citrus.physics.box2d.IBox2DPhysicsObject;
-	import flash.geom.Rectangle;
 
 	public class Bullet extends Actor
 	{
@@ -42,11 +41,11 @@ package
 			return _angle;
 		}
 		
-		override protected function startDeathAnimation():void{
-			
-			kill = true;
-			
-		}
+//		override protected function startDeathAnimation():void{
+//			
+//			kill = true;
+//			
+//		}
 
 		public function set angle(value:Number):void
 		{
@@ -80,7 +79,6 @@ package
 			createFixture();
 			defineJoint();
 			createJoint();
-//			fire();
 		}
 		
 		override protected function defineBody():void
@@ -116,11 +114,6 @@ package
 			_fixtureDef.userData = { name:"bullet", vulnerability:1, damage:5, recoil:1000, state:ATTACK };
 			_fixtureDef.filter.categoryBits = BDVars.BULLET_MASK;
 			_fixtureDef.filter.maskBits = BDVars.PLAYER_MASK +  BDVars.WALL_MASK;
-//			_fixtureDef.shape = _shape;
-//			_fixtureDef.density = 1;
-//			_fixtureDef.friction = 0.6;
-//			_fixtureDef.shape = _shape;
-//			_fixture =  _body.CreateFixture(_fixtureDef);
 		}
 		
 		/**
@@ -129,7 +122,6 @@ package
 		override protected function createFixture():void
 		{
 			super.createFixture();
-//			_fixture = _body.CreateFixture(_fixtureDef);
 		}
 		
 		override public function handleBeginContact(contact:b2Contact):void{
@@ -137,21 +129,14 @@ package
 			trace("yea");
 			var collider:IBox2DPhysicsObject = Box2DUtils.CollisionGetOther(this, contact);
 			if(collider is Wall){
-				kill = true;
+				startDeathAnimation();
 			}
 		}
 		
 		override public function update(timeDelta:Number):void{
 			
 			super.update(timeDelta);
-//			trace(obj);
 			fire();
-				
-//			(_ce.state as StarlingGameState).camera)
-//			if(!(_ce.state as StarlingGameState).camera.intersectsRect( new Rectangle(x,y ,width,height))){
-//				kill = true;
-//				trace(" oh boy " );
-//			}
 		}
 		
 		

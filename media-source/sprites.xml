@@ -2,41 +2,48 @@
 <TextureAtlas imagePath="sprites.png">
 	<!-- Created with Adobe Flash Professional version 15.0.1.179 -->
 	<!-- http://www.adobe.com/products/flash.html -->
-	<SubTexture name="enemy_bullet_idle" x="0" y="0" width="17" height="17" pivotX="0" pivotY="0"/>
-	<SubTexture name="enemy_skullbaby_die0000" x="17" y="0" width="98" height="94" pivotX="53.25" pivotY="55.65"/>
-	<SubTexture name="enemy_skullbaby_die0001" x="115" y="0" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0002" x="213" y="0" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0003" x="311" y="0" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0004" x="409" y="0" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0005" x="507" y="0" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0006" x="605" y="0" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0007" x="703" y="0" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0008" x="801" y="0" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0009" x="899" y="0" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0010" x="0" y="94" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0011" x="98" y="94" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0012" x="196" y="94" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0013" x="294" y="94" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0014" x="392" y="94" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0015" x="490" y="94" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0016" x="588" y="94" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0017" x="686" y="94" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0018" x="784" y="94" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0019" x="882" y="94" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0020" x="0" y="188" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0021" x="98" y="188" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0022" x="196" y="188" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0023" x="294" y="188" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0024" x="392" y="188" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0025" x="490" y="188" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0026" x="588" y="188" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0027" x="686" y="188" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0028" x="784" y="188" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_die0029" x="882" y="188" width="98" height="94"/>
-	<SubTexture name="enemy_skullbaby_idle" x="0" y="282" width="64" height="64" pivotX="0" pivotY="0"/>
-	<SubTexture name="ghost_dash0000" x="64" y="282" width="256" height="256" pivotX="128" pivotY="128"/>
-	<SubTexture name="hero_dash0000" x="320" y="282" width="256" height="256" pivotX="128" pivotY="128"/>
-	<SubTexture name="hero_idle0000" x="576" y="282" width="256" height="256" pivotX="128" pivotY="128"/>
+	<SubTexture name="enemy_bullet_die0000" x="0" y="0" width="32" height="32" pivotX="16" pivotY="16"/>
+	<SubTexture name="enemy_bullet_die0001" x="32" y="0" width="32" height="32"/>
+	<SubTexture name="enemy_bullet_die0002" x="64" y="0" width="32" height="32"/>
+	<SubTexture name="enemy_bullet_die0003" x="96" y="0" width="32" height="32"/>
+	<SubTexture name="enemy_bullet_die0004" x="128" y="0" width="32" height="32"/>
+	<SubTexture name="enemy_bullet_die0005" x="160" y="0" width="32" height="32"/>
+	<SubTexture name="enemy_bullet_idle" x="192" y="0" width="17" height="17" pivotX="0" pivotY="0"/>
+	<SubTexture name="enemy_skullbaby_die0000" x="209" y="0" width="98" height="94" pivotX="53.25" pivotY="55.65"/>
+	<SubTexture name="enemy_skullbaby_die0001" x="307" y="0" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0002" x="405" y="0" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0003" x="503" y="0" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0004" x="601" y="0" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0005" x="699" y="0" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0006" x="797" y="0" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0007" x="895" y="0" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0008" x="0" y="94" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0009" x="98" y="94" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0010" x="196" y="94" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0011" x="294" y="94" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0012" x="392" y="94" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0013" x="490" y="94" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0014" x="588" y="94" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0015" x="686" y="94" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0016" x="784" y="94" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0017" x="882" y="94" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0018" x="0" y="188" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0019" x="98" y="188" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0020" x="196" y="188" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0021" x="294" y="188" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0022" x="392" y="188" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0023" x="490" y="188" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0024" x="588" y="188" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0025" x="686" y="188" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0026" x="784" y="188" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0027" x="882" y="188" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0028" x="0" y="282" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_die0029" x="98" y="282" width="98" height="94"/>
+	<SubTexture name="enemy_skullbaby_idle" x="196" y="282" width="64" height="64" pivotX="0" pivotY="0"/>
+	<SubTexture name="ghost_dash0000" x="260" y="282" width="256" height="256" pivotX="128" pivotY="128"/>
+	<SubTexture name="hero_dash0000" x="516" y="282" width="256" height="256" pivotX="128" pivotY="128"/>
+	<SubTexture name="hero_die0000" x="768" y="538" width="256" height="256" pivotX="128" pivotY="128"/>
+	<SubTexture name="hero_idle0000" x="768" y="538" width="256" height="256" pivotX="128" pivotY="128"/>
 	<SubTexture name="hero_pivot0000" x="0" y="538" width="256" height="256" pivotX="128" pivotY="128"/>
 	<SubTexture name="hero_pivot0001" x="0" y="538" width="256" height="256"/>
 	<SubTexture name="hero_pivot0002" x="0" y="538" width="256" height="256"/>
@@ -67,15 +74,15 @@
 	<SubTexture name="hero_pivot0027" x="512" y="538" width="256" height="256"/>
 	<SubTexture name="hero_pivot0028" x="512" y="538" width="256" height="256"/>
 	<SubTexture name="hero_pivot0029" x="512" y="538" width="256" height="256"/>
-	<SubTexture name="hero_pivot0030" x="576" y="282" width="256" height="256"/>
-	<SubTexture name="hero_pivot0031" x="576" y="282" width="256" height="256"/>
-	<SubTexture name="hero_pivot0032" x="576" y="282" width="256" height="256"/>
-	<SubTexture name="hero_pivot0033" x="576" y="282" width="256" height="256"/>
-	<SubTexture name="hero_pivot0034" x="576" y="282" width="256" height="256"/>
-	<SubTexture name="hero_pivot0035" x="576" y="282" width="256" height="256"/>
-	<SubTexture name="hero_pivot0036" x="576" y="282" width="256" height="256"/>
-	<SubTexture name="hero_pivot0037" x="576" y="282" width="256" height="256"/>
-	<SubTexture name="hero_pivot0038" x="576" y="282" width="256" height="256"/>
+	<SubTexture name="hero_pivot0030" x="768" y="538" width="256" height="256"/>
+	<SubTexture name="hero_pivot0031" x="768" y="538" width="256" height="256"/>
+	<SubTexture name="hero_pivot0032" x="768" y="538" width="256" height="256"/>
+	<SubTexture name="hero_pivot0033" x="768" y="538" width="256" height="256"/>
+	<SubTexture name="hero_pivot0034" x="768" y="538" width="256" height="256"/>
+	<SubTexture name="hero_pivot0035" x="768" y="538" width="256" height="256"/>
+	<SubTexture name="hero_pivot0036" x="768" y="538" width="256" height="256"/>
+	<SubTexture name="hero_pivot0037" x="768" y="538" width="256" height="256"/>
+	<SubTexture name="hero_pivot0038" x="768" y="538" width="256" height="256"/>
 	<SubTexture name="hero_run0000" x="0" y="794" width="256" height="256" pivotX="128" pivotY="128"/>
 	<SubTexture name="hero_run0001" x="0" y="794" width="256" height="256"/>
 	<SubTexture name="hero_run0002" x="0" y="794" width="256" height="256"/>
@@ -119,7 +126,7 @@
 	<SubTexture name="hero_run0040" x="256" y="794" width="256" height="256"/>
 	<SubTexture name="hero_run0041" x="256" y="794" width="256" height="256"/>
 	<SubTexture name="hero_run0042" x="256" y="794" width="256" height="256"/>
-	<SubTexture name="hero_slash0000" x="768" y="538" width="256" height="256" pivotX="128" pivotY="128"/>
+	<SubTexture name="hero_slash0000" x="256" y="1050" width="256" height="256" pivotX="128" pivotY="128"/>
 	<SubTexture name="hero_sprint0000" x="0" y="794" width="256" height="256" pivotX="128" pivotY="128"/>
 	<SubTexture name="hero_sprint0001" x="0" y="794" width="256" height="256"/>
 	<SubTexture name="hero_sprint0002" x="0" y="794" width="256" height="256"/>
@@ -206,5 +213,5 @@
 	<SubTexture name="hero_walk0056" x="256" y="794" width="256" height="256"/>
 	<SubTexture name="hero_walk0057" x="256" y="794" width="256" height="256"/>
 	<SubTexture name="hero_walk0058" x="256" y="794" width="256" height="256"/>
-	<SubTexture name="wall_idle0000" x="256" y="1050" width="64" height="64" pivotX="32" pivotY="32"/>
+	<SubTexture name="wall_idle0000" x="512" y="1050" width="64" height="64" pivotX="32" pivotY="32"/>
 </TextureAtlas>
