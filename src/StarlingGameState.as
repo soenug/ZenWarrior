@@ -40,6 +40,7 @@ package
 		
 		//entity pools
 		private var skullbabyPool:Box2DObjectPool;
+		private var bulletPool:Box2DObjectPool;
 		
 		//entity lists
 		private var particleList:Vector.<CitrusSprite>;
@@ -146,17 +147,19 @@ package
 			
 			//create pools
 			var poolList:Vector.<Box2DObjectPool> =  new Vector.<Box2DObjectPool>();
+			
 			poolList.push(
 				skullbabyPool = new Box2DObjectPool(Skullbaby, {
-					//view: Assets.getView(Assets.ENEMY_SKULLBABY),
-					x:  0, 
-					y: 0, 
-					width: 1, 
-					height: 1, 
 					maxHealth: 100, 
-					healing:1,
-					healthRegen:0,
 					ghost:false}
+				)
+			);
+			
+			poolList.push(
+				bulletPool = new Box2DObjectPool(Bullet, {
+					speed:7, 
+					maxHealth: 1, 
+					recoil:1000}
 				)
 			);
 			
@@ -255,7 +258,6 @@ package
 							maxHealth:1,
 							healing:1,
 							healthRegen:0
-							//view: Assets.getView(Assets.ENEMY_BULLET)
 						});
 						add(bullet);
 						projectileList.push(bullet);
