@@ -72,7 +72,6 @@ package
 		override public function update(timeDelta:Number):void{
 			super.update(timeDelta);
 			updateHealth(timeDelta);
-//			trace(hurtTimer.currentCount);
 		}
 		
 		protected function startDeathAnimation():void

@@ -271,6 +271,7 @@ package
 //							,healthRegen:0
 //						});
 //						add(bullet);
+				
 						projectileList.push(bullet);
 					}
 				}
