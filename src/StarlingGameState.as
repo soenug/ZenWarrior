@@ -157,8 +157,7 @@ package
 			
 			poolList.push(
 				bulletPool = new Box2DObjectPool(Bullet, {
-					speed:7 
-					,maxHealth: 1
+					maxHealth: 1
 					,healthRegen:0
 					,recoil:1000}
 				)
@@ -170,7 +169,6 @@ package
 			
 			skullbabyPool.initializePool(6);
 			bulletPool.initializePool(25);
-			
 			
 			//ADD GRAPHICS
 			//init zenbar
@@ -258,6 +256,7 @@ package
 							,y:enemy.y
 							,speed:7
 							,angle:angleTo
+							,currentHealth:1
 
 						}).data as Bullet;
 						

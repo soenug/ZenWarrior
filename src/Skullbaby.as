@@ -10,12 +10,9 @@ package
 	
 	import citrus.core.CitrusEngine;
 	import citrus.physics.box2d.Box2D;
-	import citrus.physics.box2d.Box2DUtils;
-	import citrus.physics.box2d.IBox2DPhysicsObject;
 	import citrus.view.starlingview.StarlingArt;
 	
 	import starling.filters.ColorMatrixFilter;
-	import Box2D.Dynamics.Contacts.b2Contact;
 	
 	public class Skullbaby extends ZenEnemy
 	{
@@ -111,6 +108,7 @@ package
 		
 		override public function update(timeDelta:Number):void{
 			super.update(timeDelta);
+			
 		}
 		
 		override protected function createFixture():void{

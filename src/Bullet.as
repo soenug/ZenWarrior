@@ -1,8 +1,6 @@
 package
 {
-	import flash.display.BitmapData;
-	import flash.display.Shape;
-	
+//	import flash.display.BitmapData;
 	import Box2D.Common.Math.b2Vec2;
 	import Box2D.Dynamics.Contacts.b2Contact;
 	
@@ -10,16 +8,15 @@ package
 	import citrus.physics.box2d.Box2D;
 	import citrus.physics.box2d.Box2DUtils;
 	import citrus.physics.box2d.IBox2DPhysicsObject;
-	
-	import starling.display.Image;
-	import starling.textures.Texture;
 
 	public class Bullet extends Actor
 	{
 		
+		private var obj:Object;
 		private var _speed:Number;
 		private var _angle:Number;
 		private var ATTACK:Number = 0;
+		private var fireBullet:Boolean = false;
 		
 		public function Bullet(name:String, params:Object=null)
 		{
@@ -36,6 +33,7 @@ package
 			_allianceCategory = BDVars.ENEMY_MASK;
 			_allianceMask = BDVars.ENEMY_MASK;
 			
+			obj= params;
 		}
 		
 		public function get angle():Number
@@ -143,12 +141,11 @@ package
 		}
 		
 		override public function update(timeDelta:Number):void{
+			
 			super.update(timeDelta);
-			
-//			if(_body.GetLinearVelocity().Length()!=(Subtract(new b2Vec2(_speed*Math.cos(_angle),_speed*Math.sin(_angle)))).Length()){
-//				kill = true;
-//			}
-			
+			trace(obj);
+			fire();
+				
 		}
 		
 		
