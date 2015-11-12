@@ -150,8 +150,9 @@ package
 			
 			poolList.push(
 				skullbabyPool = new Box2DObjectPool(Skullbaby, {
-					maxHealth: 100, 
-					ghost:false}
+					maxHealth: 100
+					,healthRegen:0
+					,ghost:false}
 				)
 			);
 			
@@ -284,31 +285,12 @@ package
 				
 				var enemy:Skullbaby = skullbabyPool.get({
 					x:  player.x + distance*Math.cos(angle), 
-					y: player.y + distance*Math.sin(angle), 
-					width: 1, 
-					height: 1, 
-					maxHealth: 100, 
-					healing:1,
-					healthRegen:0,
-					ghost:false, 
-					id:count
-//					view: Assets.getView(Assets.ENEMY_SKULLBABY)
+					y: player.y + distance*Math.sin(angle)
 				}).data as Skullbaby;
-//				var enemy:Skullbaby = new Skullbaby(Assets.ENEMY_SKULLBABY, {
-//					x:  player.x + distance*Math.cos(angle), 
-//					y: player.y + distance*Math.sin(angle), 
-//					width: 1, 
-//					height: 1, 
-//					maxHealth: 100, 
-//					healing:1,
-//					healthRegen:0,
-//					ghost:false, 
-//					id:count});
-//				
+				
 				enemy.registration = "center";
 				enemy.group = 3;
-				
-//				add(enemy);
+
 				skullbabyList.push(enemy);
 			}
 		}
