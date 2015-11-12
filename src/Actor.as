@@ -43,21 +43,10 @@ package
 				healthRegenTimer.start()
 			}
 			
-			trace(Assets.getAtlas());
-			trace(Assets.getAnimation(name));
 			//set view
-			_view = new AnimationSequence(
-				Assets.getAtlas(), 
-				Assets.getAnimation(name),
-				name+Assets.IDLE,
-				60,false);
-//			
-//			view = _view;
-			trace(_view);
-//			trace((_view as AnimationSequence).
+			_view = Assets.getView(name);	
 			
-			
-//			(_view as AnimationSequence).onAnimationComplete.add(onAnimationComplete);
+			(_view as AnimationSequence).onAnimationComplete.add(onAnimationComplete);
 		}
 		
 		protected function onHurtTimer(event:Event):void

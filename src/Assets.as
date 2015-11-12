@@ -4,8 +4,9 @@ package
 	import flash.media.Sound;
 	import flash.utils.Dictionary;
 	
-//	import citrus.view.away3dview.AnimationSequence;
 	import citrus.view.starlingview.AnimationSequence;
+	
+	import dragonBones.animation.Animation;
 	
 	import starling.textures.Texture;
 	import starling.textures.TextureAtlas;
@@ -99,8 +100,18 @@ package
 		
 		public static function getTexture(name:String):Texture{
 			if(gameTextures[name] == undefined){
-				var bitmap:Bitmap = new Assets[name]();
-				gameTextures[name] = Texture.fromBitmap(bitmap);
+				try{
+					var bitmap:Bitmap = new Assets[name]();
+					gameTextures[name] = Texture.fromBitmap(bitmap);
+				}catch(err:Error){
+					//instantiation on non-constructor
+					if(err.errorID==1007){
+						return null;
+					}else{
+						throw err;
+					}
+				}
+				
 			}
 			return gameTextures[name];
 		}
@@ -126,12 +137,32 @@ package
 			return JSONAssets[name];
 		}
 		
-		public static function getView(name:String):*{
+		public static function getAnimationSequence(name:String):AnimationSequence{
 			return new AnimationSequence(
-				Assets.getAtlas(), 
-				Assets.getAnimation(name),
-				name+Assets.IDLE,
-				60,false);
+				getAtlas(), 
+				ANIMATIONS[name],
+				name+IDLE,
+				60,
+				false);
+		}
+		
+		public static function getView(name:String):*{
+		
+			var view:*;
+			
+			if(view = getTexture(name)){
+				
+				trace("Created Texture view with",name);
+				return view;
+				
+			}else if(view = getAnimationSequence(name)){
+				
+				trace("Created AnimationSequence view with",name);
+				return view;
+				
+			}else
+				
+				throw new Error("Could not create view");
 		}
 	}
 	
