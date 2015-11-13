@@ -636,14 +636,16 @@ package
 					}
 				}
 			}
+			var sum:Number = 0;
 			for(i = 0; i < 3; i++){
 				counter+=("\n");
 				for(j = 0; j < 3; j++){
 					counter+=(", "+ particleCount[i][j]);
+					sum+=particleCount[i][j];
 				}
 			}
 			
-			trace(counter);
+			trace(counter,sum,particlePool.length);
 			
 			zenBar.graphics.clear();
 			updateHUD(player);
