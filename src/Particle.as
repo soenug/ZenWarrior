@@ -17,7 +17,7 @@ package
 			super(name, params);
 			
 			var circle:Shape = new Shape();
-			var colorTransform:ColorTransform = new ColorTransform(1,1,1,Math.random()*.3+.1,255,0,255,0);
+			var colorTransform:ColorTransform = new ColorTransform(1,1,1,(Math.random()*.3+.1)/2,255,0,255,0);
 			var radius:int = Math.random()*180+20;
 			var offset:Number = .7;
 			var bmpData:BitmapData = new BitmapData(radius*2, radius*2, true, 0x000000);
