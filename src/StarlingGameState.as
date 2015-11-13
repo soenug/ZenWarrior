@@ -243,6 +243,8 @@ package
 			bulletPool.initializePool(25);
 			particlePool.initializePool(120);
 			
+			
+			
 		}
 		
 		//contains a list of optional cheat vars
@@ -598,9 +600,19 @@ package
 						Math.floor(shiftX+(view as StarlingView).viewRoot.x),
 						Math.floor(shiftY+(view as StarlingView).viewRoot.y)
 					);
-					if(particleCount[i][j]<particlesPerRegionLimit && !(i==1 && j==1)){
-						//generate more only if this region 
-						//is not the current viewport
+					if(particleCount[i][j]<particlesPerRegionLimit){
+						/*generate more particles iff count permits
+						and this is not the current region
+						
+						loop invariant: the current region will 
+						always have count>limit since current region
+						was an exterior region at least one tick
+						before becoming the current region
+						therefore, all necessary generation will
+						have been performed in the previous tick
+						
+						this invariant is true except when the 
+						level initially loads*/
 						
 						var point:Point = camera.pointToLocal( new Point(
 							(view as StarlingView).viewRoot.x
