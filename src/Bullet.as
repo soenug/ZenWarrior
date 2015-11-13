@@ -23,6 +23,8 @@ package
 			_ce = CitrusEngine.getInstance();
 			_box2D = _ce.state.getFirstObjectByType(Box2D) as Box2D;
 			
+			
+	
 			super(Assets.ENEMY_BULLET, params);
 			
 			_speed = params.speed;

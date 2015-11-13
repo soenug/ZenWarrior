@@ -9,5 +9,6 @@ package
 		public static const WALL_MASK:uint =		1 << 4;
 		public static const BULLET_MASK:uint =		1 << 5;
 		public static const PLATFORM_MASK:uint =		1 << 6;
+		
 	}
 }

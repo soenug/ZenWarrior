@@ -10,8 +10,13 @@ package
 	import Box2D.Dynamics.b2BodyDef;
 	
 	import citrus.objects.Box2DPhysicsObject;
+	import citrus.objects.CitrusSprite;
 	import citrus.objects.rube.IRubeObject;
 	import citrus.view.starlingview.StarlingArt;
+	import flash.utils.getQualifiedClassName;
+	import starling.display.Sprite;
+	import citrus.view.spriteview.SpriteArt;
+	import starling.textures.SubTexture;
 	
 	public class Ground extends Box2DPhysicsObject implements IRubeObject
 	{
@@ -20,6 +25,7 @@ package
 		
 		public function Ground(name:String, params:Object=null, oBody:Object=null)
 		{
+//			params.group = BDVars.LEVEL1;
 			super(name, params);
 			
 			if ( params && params.x ) this.x = params.x * _box2D.scale;
@@ -27,6 +33,9 @@ package
 			//-------------------------------------------------------
 			this.oBody = oBody;
 			_view = Assets.getTexture(Assets.GROUND);
+//			trace(getQualifiedClassName(_view));
+//			(_view as SubTexture). = 10;
+			
 		}
 		
 		override protected function defineBody():void{

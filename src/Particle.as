@@ -13,11 +13,12 @@ package
 		
 		public function Particle(name:String, params:Object=null)
 		{
+		
 			super(name, params);
 			
 			var circle:Shape = new Shape();
 			var colorTransform:ColorTransform = new ColorTransform(1,1,1,Math.random()*.3+.1,255,0,255,0);
-			var radius:int = Math.random()*200;
+			var radius:int = Math.random()*180+20;
 			var offset:Number = .7;
 			var bmpData:BitmapData = new BitmapData(radius*2, radius*2, true, 0x000000);
 			
@@ -42,9 +43,11 @@ package
 			//set the values
 			_view = image;
 			_registration = "center";
-			_parallaxX = 200/radius;
-			_parallaxY = 200/radius;
-			_group = 4;
+			_parallaxX = 250/radius;
+			_parallaxY = 250/radius;
+//			_parallaxX = radius/200;
+//			_parallaxY = radius/200;
+			
 		}
 		
 		override public function update(timeDelta:Number):void{

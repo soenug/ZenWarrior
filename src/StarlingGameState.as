@@ -217,7 +217,8 @@ package
 				skullbabyPool = new Box2DObjectPool(Skullbaby, {
 					maxHealth: 100
 					,healthRegen:0
-					,ghost:false}
+					,ghost:false
+					}
 				)
 			);
 			
@@ -225,7 +226,8 @@ package
 				bulletPool = new Box2DObjectPool(Bullet, {
 					maxHealth: 1
 					,healthRegen:0
-					,recoil:1000}
+					,recoil:1000
+					}
 				)
 			);
 			
@@ -239,7 +241,7 @@ package
 			
 			skullbabyPool.initializePool(6);
 			bulletPool.initializePool(25);
-			particlePool.initializePool(25);
+			particlePool.initializePool(120);
 			
 		}
 		
@@ -513,9 +515,11 @@ package
 			//of the map. Set up here if
 			//not already set up
 //			if(!particleCount){
-				resetParticleCount();
+				
 //			}
 			trace(particlePool.length);
+			
+			resetParticleCount();
 			Particle.updateAngle();
 			particlePool.foreachRecycled(function(particle:Particle):Boolean{
 				
@@ -580,7 +584,7 @@ package
 			});
 			
 			var counter:String = "\n";
-			var particlesPerRegionLimit:Number = 3;
+			var particlesPerRegionLimit:Number = 6;
 			//we need to generate the right
 			//number of particles per region
 			//check if count is too low for each
