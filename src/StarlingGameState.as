@@ -182,7 +182,7 @@ package
 			_camera.easing.setTo(.05, .05);
 			_camera.rotationEasing = 1;
 			_camera.zoomEasing = 1;	
-			_camera.zoomFit(screenWidth*3,screenHeight*3, true);
+			_camera.zoomFit(screenWidth,screenHeight, true);
 			_camera.boundsMode = ACitrusCamera.BOUNDS_MODE_ADVANCED;
 			_camera.parallaxMode = ACitrusCamera.PARALLAX_MODE_DEPTH;
 			_camera.reset();
@@ -541,11 +541,12 @@ package
 						//the render region contains
 						//the particle
 						if(camera.contains(
-							particle.x - shiftX
-							, particle.y - shiftY)
+							particle.x + shiftX
+							, particle.y + shiftY)
 						){
 							//we found the particle
 							//so don't kill it
+//							trace(i,j);
 							particle.kill = false;
 							particleCount[i][j]++;
 						}
@@ -560,7 +561,7 @@ package
 			});
 			
 			var counter:String = "\n";
-			var particlesPerRegionLimit:Number = 3;
+			var particlesPerRegionLimit:Number = 1;
 			//we need to generate the right
 			//number of particles per region
 			//check if count is too low for each
@@ -570,16 +571,34 @@ package
 				var shiftX:Number = screenWidth*(i-1);
 				for(var j:int = 0; j <3; j++){
 					var shiftY:Number = screenHeight*(j-1);
+					trace(
+						Math.floor(shiftX+(view as StarlingView).viewRoot.x),
+						Math.floor(shiftY+(view as StarlingView).viewRoot.y)
+					);
 					if(particleCount[i][j]<particlesPerRegionLimit && !(i==1 && j==1)){
 						//generate more only if this region 
 						//is not the current viewport
+						
+						var point:Point = camera.pointToLocal( new Point(
+							(view as StarlingView).viewRoot.x
+							,(view as StarlingView).viewRoot.y)
+						);
 						particlePool.get({
-//							 x: Math.random()*screenWidth  - screenWidth/2   + shiftX
-//							,y: Math.random()*screenHeight - screenHeight/2 + shiftY
-							 x:  shiftX
-							,y:  shiftY
+							 x: Math.floor(
+//								 Math.random()*
+								 - point.x
+								 + screenWidth/2  
+								 - shiftX)
+							,y: Math.floor(
+//								Math.random()*
+								- point.y 
+								+ screenHeight/2 
+								- shiftY)
+//							 x:  shiftX
+//							,y:  shiftY
 						});
-						particleCount[i][j]++;
+//						particleCount[i][j]++;
+						particleCount[i][j]=-1;
 					}
 				}
 			}
