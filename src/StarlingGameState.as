@@ -197,7 +197,7 @@ package
 			StarlingArt.setLoopAnimations(Assets.getAnimation("loop"));
 			
 			//add some things to stage
-			generateParticles();
+			//generateParticles();
 			generateThrowingEnemy();
 			
 			//cheat on or cheat off
@@ -508,50 +508,65 @@ package
 				,[0,0,0]
 			];
 			
-			//count all the particles per region and delete those out of bounds
-			particlePool.foreachRecycled(function(particle:Particle):Boolean
-			{
-				var killParticle:Boolean = true;
-				for(var i:int = 0; i < 3; i++){
-					var offsetX:Number = screenWidth*(i-1);
-					for(var j:int = 0; j < 3; j++){
-						var offsetY:Number = screenWidth*(j-1);
-						if(camera.contains(
-							particle.x + offsetX
-							,particle.y + offsetY)
-						){
-							//found particle, don't kill it yet
-							count[i][j]++;
-							killParticle = false;
-						}
-					}
-				}
-				
-				particle.kill = killParticle;
-				return false;
-			});
+			var camRect:Rectangle = camera.getRect();
 			
+			//count all the particles per region and delete those out of bounds
+//			particlePool.foreachRecycled(function(particle:Particle):Boolean
+//			{
+//				var killParticle:Boolean = true;
+//				for(var i:int = 0; i < 3; i++){
+//					var offsetX:Number = camRect.width*(i-1);
+//					trace(offsetX);
+//					for(var j:int = 0; j < 3; j++){
+//						var offsetY:Number = camRect.height*(j-1);
+//						trace(offsetY);
+//						if(camera.contains(
+//							particle.x + offsetX
+//							,particle.y + offsetY)
+//						){
+//							//found particle, don't kill it yet
+//							count[i][j]++;
+//							killParticle = false;
+//						}
+//						count[i][j] = offsetX;
+//					}
+//				}
+//				
+//				particle.kill = killParticle;
+//				return false;
+//			});
+			
+			var counter:String = "\n";
 			//we need to generate the right
 			//number of particles per region
 			//check if count is too low for each
 			//region and generate particles
 			//if this is the case
 			for(var i:int = 0; i < 3; i++){
-				var offsetX:Number = screenWidth*(i-1);
+				var offsetX:Number = camRect.width*(i-1);
 				for(var j:int = 0; j < 3; j++){
-					var offsetY:Number = screenWidth*(j-1);
-					if(count[i][j]<3 && i!=1 && j!=1){
+					var offsetY:Number = camRect.height*(j-1);
+					if(count[i][j]<3 && !(i==1 && j==1)){
 						//generate more only if this region 
 						//is not the current viewport
 						particlePool.get({
 							x:Math.random()*screenWidth + offsetX
 							,y:Math.random()*screenWidth + offsetY
 						});
+						count[i][j]++;
+						trace(offsetX,offsetY);
 					}
 				}
 			}
+			for(var i:int = 0; i < 3; i++){
+				counter+=("\n");
+				for(var j:int = 0; j < 3; j++){
+					counter+=(", "+ count[i][j]);
+				}
+			}
 			
-			trace(bulletPool.length);
+			trace(counter);
+			
 			zenBar.graphics.clear();
 			updateHUD(player);
 			for each(var enemy:Skullbaby in skullbabyList){
