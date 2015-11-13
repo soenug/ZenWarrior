@@ -12,7 +12,7 @@ package
 	import flash.text.TextField;
 	import flash.utils.Timer;
 	import flash.utils.getTimer;
-	import citrus.view.starlingview.StarlingView;
+	
 	import Box2D.Common.Math.b2Vec2;
 	
 	import caurina.transitions.Tweener;
@@ -29,6 +29,7 @@ package
 	import citrus.view.ACitrusCamera;
 	import citrus.view.starlingview.StarlingArt;
 	import citrus.view.starlingview.StarlingCamera;
+	import citrus.view.starlingview.StarlingView;
 	
 	import starling.display.DisplayObject;
 	import starling.display.Image;
@@ -47,7 +48,7 @@ package
 		private var particlePool:CitrusSpritePool;
 		
 		//entity lists
-		private var particleList:Vector.<CitrusSprite>;
+		private var particleList:Vector.<Particle>;
 		private var skullbabyList:Vector.<Skullbaby>;
 		private var projectileList:Vector.<Bullet>;
 		
@@ -95,6 +96,7 @@ package
 		
 			super.initialize();
 			
+			particleList= new Vector.<Particle>();
 			totem = new Point();
 			
 			// load assets, then draw screen
@@ -318,7 +320,7 @@ package
 		
 		private function generateParticles():void{
 			speedList = new Vector.<Point>(); 
-			particleList= new Vector.<CitrusSprite>();
+//			particleList= new Vector.<CitrusSprite>();
 			var count:int = 7;
 			
 			while(count-->0){
@@ -516,6 +518,10 @@ package
 			resetParticleCount();
 			particlePool.foreachRecycled(function(particle:Particle):Boolean{
 				
+				//the first thing to do is
+				//to update this particle
+				particle.update(timeDelta);
+				
 				//we will kill this particle
 				//unless we find it within 
 				//the region defined by
@@ -552,6 +558,7 @@ package
 						}
 					}
 				}
+			
 				
 				//returning false tells
 				//the parent object to 
@@ -583,6 +590,7 @@ package
 							(view as StarlingView).viewRoot.x
 							,(view as StarlingView).viewRoot.y)
 						);
+
 						particlePool.get({
 							 x: Math.floor(
 //								 Math.random()*
@@ -594,11 +602,9 @@ package
 								- point.y 
 								+ screenHeight/2 
 								- shiftY)
-//							 x:  shiftX
-//							,y:  shiftY
 						});
-//						particleCount[i][j]++;
-						particleCount[i][j]=-1;
+
+						particleCount[i][j]++;
 					}
 				}
 			}

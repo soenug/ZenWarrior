@@ -44,5 +44,10 @@ package
 //			_parallaxY = 200/radius;
 			_group = 4;
 		}
+		
+		override public function update(timeDelta:Number):void{
+			super.update(timeDelta);
+			rotation+=.5;
+		}
 	}
 }
