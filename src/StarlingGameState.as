@@ -515,7 +515,7 @@ package
 //			if(!particleCount){
 				resetParticleCount();
 //			}
-			
+			trace(particlePool.length);
 			Particle.updateAngle();
 			particlePool.foreachRecycled(function(particle:Particle):Boolean{
 				

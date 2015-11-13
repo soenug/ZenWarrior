@@ -42,8 +42,8 @@ package
 			//set the values
 			_view = image;
 			_registration = "center";
-//			_parallaxX = 200/radius;
-//			_parallaxY = 200/radius;
+			_parallaxX = 200/radius;
+			_parallaxY = 200/radius;
 			_group = 4;
 		}
 		
