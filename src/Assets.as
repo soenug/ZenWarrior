@@ -20,8 +20,8 @@ package
 		[Embed(source="../media/graphics/menu/menu_bg.png")]
 		public static const MenuBg:Class;
 		
-		[Embed(source="../levels/level1.swf")]
-		public static const Level1:Class
+//		[Embed(source="../levels/level1.swf")]
+//		public static const Level1:Class
 		
 		[Embed(source="../media/graphics/sprites.png")]
 		public static const spritesPNG:Class;
@@ -138,7 +138,7 @@ package
 		
 		public static function getJSON(name:String):String{
 			if(JSONAssets[name] == undefined){
-				var json:String = String(new testlevel());
+				var json:String = String(new Assets[name]());
 				JSONAssets[name] = json;
 			}
 			return JSONAssets[name];

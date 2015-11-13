@@ -111,6 +111,7 @@ package
 		
 			
 			//generate RUBE level
+//			var JSONData:String = Assets.getJSON("testlevel");
 			var JSONData:String = Assets.getJSON("level1");
 			
 			var vCustomClass:Vector.<Class> = new Vector.<Class>();
@@ -171,8 +172,9 @@ package
 			
 			//init camera
 			var s:Number = 2;
-			screenWidth = Capabilities.screenResolutionX;
-			screenHeight = Capabilities.screenResolutionY;
+			var zoom:Number = 1;
+			screenWidth = Capabilities.screenResolutionX*zoom;
+			screenHeight = Capabilities.screenResolutionY*zoom;
 			atmosphereRange = Math.sqrt(screenWidth*screenWidth+screenHeight*screenHeight);
 			var o:Number = 1/5;
 			view.camera.enabled = true;
