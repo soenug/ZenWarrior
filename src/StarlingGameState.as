@@ -320,7 +320,15 @@ package
 				var radius:int = Math.random()*200 ;//+ 10 + ((Math.random()>.9)? 50*Math.random():0) + ((Math.random()>.95)? 100*Math.random():0);
 				particle.parallaxX = 200/radius;
 				particle.parallaxY = 200/radius;
-				circle.graphics.drawCircle(radius,radius,radius);
+				circle.graphics.drawRoundRect(radius/2,radius/2,radius,radius,radius*.25,radius*.25);
+				circle.graphics.beginFill(0x000000);
+				var offset:Number = .7;
+				circle.graphics.drawRoundRect(
+					radius/2+radius*(1-offset)/2,
+					radius/2+radius*(1-offset)/2,
+					radius*offset,radius*offset,
+					radius*.25*offset,radius*.25*offset);
+//				circle.graphics.drawRoundRect(0,0,radius,radius,radius-50,radius-50);
 				
 				var bmpData:BitmapData = new BitmapData(radius*2, radius*2, true, 0x000000);
 				bmpData.draw(circle,null,colorTransform);
@@ -802,8 +810,9 @@ package
 						particle.x = respawn.x;
 						particle.y = respawn.y;
 					}
-					particle.x += speedList[j].x;
-					particle.y += speedList[j].y;
+//					particle.x += speedList[j].x;
+//					particle.y += speedList[j].y;
+					particle.rotation += .5;
 				}
 			}
 			
