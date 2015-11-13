@@ -85,6 +85,7 @@ package
 		private var speedConverter:Number = 1 + 1/2*.6 + 1/4*.1 + 1/16*.1 + 1/32*.1;
 		private var screenWidth:Number;
 		private var screenHeight:Number;
+		private var particleCount:Array;
 		
 		public function StarlingGameState() {
 			super();
@@ -494,47 +495,24 @@ package
 			var objectBounds:Rectangle = new Rectangle();
 			bulletPool.foreachRecycled(function(bullet:Bullet):Boolean
 			{
-				trace("Bullet: ",bullet.x,bullet.y);
 				if(!camera.contains(bullet.x,bullet.y)){
 					bullet.kill = true;
 				}
 				return false;
 			});
 			
-			//var for tracking how many particles are on each region of the map
-			var count:Array = [
-				[0,0,0]
-				,[0,0,0]
-				,[0,0,0]
-			];
 			
-			var camRect:Rectangle = camera.getRect();
-			
-			//count all the particles per region and delete those out of bounds
-//			particlePool.foreachRecycled(function(particle:Particle):Boolean
-//			{
-//				var killParticle:Boolean = true;
-//				for(var i:int = 0; i < 3; i++){
-//					var offsetX:Number = camRect.width*(i-1);
-//					trace(offsetX);
-//					for(var j:int = 0; j < 3; j++){
-//						var offsetY:Number = camRect.height*(j-1);
-//						trace(offsetY);
-//						if(camera.contains(
-//							particle.x + offsetX
-//							,particle.y + offsetY)
-//						){
-//							//found particle, don't kill it yet
-//							count[i][j]++;
-//							killParticle = false;
-//						}
-//						count[i][j] = offsetX;
-//					}
-//				}
-//				
-//				particle.kill = killParticle;
-//				return false;
-//			});
+			//var for tracking how many 
+			//particles are on each region
+			//of the map. Set up here if
+			//not already set up
+			if(!particleCount){
+				 particleCount = [
+					[0,0,0]
+					,[0,0,0]
+					,[0,0,0]
+				];
+			}
 			
 			var counter:String = "\n";
 			//we need to generate the right
@@ -543,25 +521,25 @@ package
 			//region and generate particles
 			//if this is the case
 			for(var i:int = 0; i < 3; i++){
-				var offsetX:Number = camRect.width*(i-1);
+				var offsetX:Number = screenWidth*(i-1);
 				for(var j:int = 0; j < 3; j++){
-					var offsetY:Number = camRect.height*(j-1);
-					if(count[i][j]<3 && !(i==1 && j==1)){
+					var offsetY:Number = screenHeight*(j-1);
+					if(particleCount[i][j]<3 && !(i==1 && j==1)){
 						//generate more only if this region 
 						//is not the current viewport
 						particlePool.get({
 							x:Math.random()*screenWidth + offsetX
-							,y:Math.random()*screenWidth + offsetY
+							,y:Math.random()*screenHeight + offsetY
 						});
-						count[i][j]++;
+						particleCount[i][j]++;
 						trace(offsetX,offsetY);
 					}
 				}
 			}
-			for(var i:int = 0; i < 3; i++){
+			for(i = 0; i < 3; i++){
 				counter+=("\n");
-				for(var j:int = 0; j < 3; j++){
-					counter+=(", "+ count[i][j]);
+				for(j = 0; j < 3; j++){
+					counter+=(", "+ particleCount[i][j]);
 				}
 			}
 			
