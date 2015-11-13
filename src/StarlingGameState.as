@@ -510,14 +510,10 @@ package
 			//particles are on each region
 			//of the map. Set up here if
 			//not already set up
-			if(!particleCount){
-				 particleCount = [
-					[0,0,0]
-					,[0,0,0]
-					,[0,0,0]
-				];
-			}
-			
+//			if(!particleCount){
+				
+//			}
+			resetParticleCount();
 			particlePool.foreachRecycled(function(particle:Particle):Boolean{
 				
 				//we will kill this particle
@@ -545,12 +541,13 @@ package
 						//the render region contains
 						//the particle
 						if(camera.contains(
-							particle.x + shiftX
-							, particle.y + shiftY)
+							particle.x - shiftX
+							, particle.y - shiftY)
 						){
 							//we found the particle
 							//so don't kill it
 							particle.kill = false;
+							particleCount[i][j]++;
 						}
 					}
 				}
@@ -563,28 +560,26 @@ package
 			});
 			
 			var counter:String = "\n";
-			
+			var particlesPerRegionLimit:Number = 3;
 			//we need to generate the right
 			//number of particles per region
 			//check if count is too low for each
 			//region and generate particles
 			//if this is the case
-			for(var i:int = 0; i < 3; i++){
+			for(var i:int = 0; i <3; i++){
 				var shiftX:Number = screenWidth*(i-1);
-				for(var j:int = 0; j < 3; j++){
+				for(var j:int = 0; j <3; j++){
 					var shiftY:Number = screenHeight*(j-1);
-					trace(shiftX,shiftY);
-					if(particleCount[i][j]<3 && !(i==1 && j==1)){
+					if(particleCount[i][j]<particlesPerRegionLimit && !(i==1 && j==1)){
 						//generate more only if this region 
 						//is not the current viewport
 						particlePool.get({
-//							 x: -Math.random()*screenWidth/2  + shiftX
-//							,y: -Math.random()*screenHeight/2 + shiftY
-							 x: Math.random()*screenWidth  - screenWidth/2   + shiftX
-							,y: Math.random()*screenHeight - screenHeight/2 + shiftY
+//							 x: Math.random()*screenWidth  - screenWidth/2   + shiftX
+//							,y: Math.random()*screenHeight - screenHeight/2 + shiftY
+							 x:  shiftX
+							,y:  shiftY
 						});
 						particleCount[i][j]++;
-						trace(shiftX,shiftY);
 					}
 				}
 			}
@@ -627,6 +622,15 @@ package
 			animateEnemies(timeDelta);
 			animateAtmosphere();
 //			trace(skullbabyList.length);
+		}
+		
+		private function resetParticleCount():void
+		{
+			particleCount = [
+				[0,0,0]
+				,[0,0,0]
+				,[0,0,0]
+			];
 		}
 		
 		private function enterFrame(e:*):void{
