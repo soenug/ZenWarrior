@@ -1,10 +1,16 @@
 package
 {
 	import flash.display.Bitmap;
+	import flash.display.BitmapData;
+	import flash.display.Shape;
+	import flash.geom.ColorTransform;
+	import flash.geom.Point;
 	import flash.utils.Dictionary;
 	
+	import citrus.objects.CitrusSprite;
 	import citrus.view.starlingview.AnimationSequence;
 	
+	import starling.display.Image;
 	import starling.textures.Texture;
 	import starling.textures.TextureAtlas;
 

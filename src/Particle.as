@@ -1,0 +1,48 @@
+package
+{
+	import flash.display.BitmapData;
+	import flash.display.Shape;
+	import flash.geom.ColorTransform;
+	import citrus.objects.CitrusSprite;
+	import starling.display.Image;
+	import starling.textures.Texture;
+	
+	public class Particle extends CitrusSprite
+	{
+		public function Particle(name:String, params:Object=null)
+		{
+			super(name, params);
+			
+			var circle:Shape = new Shape();
+			var colorTransform:ColorTransform = new ColorTransform(1,1,1,Math.random()*.3+.1,255,0,255,0);
+			var radius:int = Math.random()*200;
+			var offset:Number = .7;
+			var bmpData:BitmapData = new BitmapData(radius*2, radius*2, true, 0x000000);
+			
+			//create outer shape
+			circle.graphics.beginFill(0x000000);
+			circle.graphics.drawRoundRect(radius/2,radius/2,radius,radius,radius*.25,radius*.25);
+			
+			//create innershape
+			circle.graphics.beginFill(0x000000);
+			circle.graphics.drawRoundRect(
+				radius/2+radius*(1-offset)/2,
+				radius/2+radius*(1-offset)/2,
+				radius*offset,radius*offset,
+				radius*.25*offset,radius*.25*offset);
+			
+			//draw the bmp
+			bmpData.draw(circle,null,colorTransform);
+			
+			var texture:Texture = Texture.fromBitmapData(bmpData);
+			var image:Image = new Image(texture);
+			
+			//set the values
+			_view = image;
+			_registration = "center";
+			_parallaxX = 200/radius;
+			_parallaxY = 200/radius;
+			_group = 4;
+		}
+	}
+}

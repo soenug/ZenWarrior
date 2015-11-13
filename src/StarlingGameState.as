@@ -12,7 +12,7 @@ package
 	import flash.text.TextField;
 	import flash.utils.Timer;
 	import flash.utils.getTimer;
-	import starling.display.DisplayObject;
+	
 	import Box2D.Common.Math.b2Vec2;
 	
 	import caurina.transitions.Tweener;
@@ -21,6 +21,7 @@ package
 	import citrus.core.starling.StarlingState;
 	import citrus.objects.Box2DObjectPool;
 	import citrus.objects.CitrusSprite;
+	import citrus.objects.CitrusSpritePool;
 	import citrus.objects.rube.IRubeObject;
 	import citrus.physics.box2d.Box2D;
 	import citrus.utils.objectmakers.ObjectMakerStarling2;
@@ -28,10 +29,12 @@ package
 	import citrus.view.starlingview.StarlingArt;
 	import citrus.view.starlingview.StarlingCamera;
 	
+	import starling.display.DisplayObject;
 	import starling.display.Image;
 	import starling.events.Event;
 	import starling.textures.Texture;
 	import starling.utils.AssetManager;
+	import citrus.datastructures.PoolObject;
 
 	public class StarlingGameState extends StarlingState
 	{
@@ -41,6 +44,7 @@ package
 		//entity pools
 		private var skullbabyPool:Box2DObjectPool;
 		private var bulletPool:Box2DObjectPool;
+		private var particlePool:CitrusSpritePool;
 		
 		//entity lists
 		private var particleList:Vector.<CitrusSprite>;
@@ -79,6 +83,8 @@ package
 		private var PPM:Number = 1+ 1*.8+ 1/4*.1 + 1/32*.1 + 1/256*.1 + 1/512*.1;
 		//heutistically determined to be relatively precise up to 30,000 pixels
 		private var speedConverter:Number = 1 + 1/2*.6 + 1/4*.1 + 1/16*.1 + 1/32*.1;
+		private var screenWidth:Number;
+		private var screenHeight:Number;
 		
 		public function StarlingGameState() {
 			super();
@@ -144,31 +150,7 @@ package
 			xyGhost.visible = false;
 			add(xyGhost);
 			
-			//create pools
-			var poolList:Vector.<Box2DObjectPool> =  new Vector.<Box2DObjectPool>();
-			
-			poolList.push(
-				skullbabyPool = new Box2DObjectPool(Skullbaby, {
-					maxHealth: 100
-					,healthRegen:0
-					,ghost:false}
-				)
-			);
-			
-			poolList.push(
-				bulletPool = new Box2DObjectPool(Bullet, {
-					maxHealth: 1
-					,healthRegen:0
-					,recoil:1000}
-				)
-			);
-			
-			for each(var poolObject:Box2DObjectPool in poolList){
-				addPoolObject(poolObject);
-			}
-			
-			skullbabyPool.initializePool(6);
-			bulletPool.initializePool(25);
+			initializePools();
 			
 			
 			//ADD GRAPHICS
@@ -186,9 +168,9 @@ package
 			
 			//init camera
 			var s:Number = 2;
-			var w:Number = Capabilities.screenResolutionX;
-			var h:Number = Capabilities.screenResolutionY;
-			atmosphereRange = Math.sqrt(w*w+h*h);
+			screenWidth = Capabilities.screenResolutionX;
+			screenHeight = Capabilities.screenResolutionY;
+			atmosphereRange = Math.sqrt(screenWidth*screenWidth+screenHeight*screenHeight);
 			var o:Number = 1/5;
 			view.camera.enabled = true;
 			_camera = view.camera as StarlingCamera; // a reference for future use
@@ -199,7 +181,7 @@ package
 			_camera.easing.setTo(.05, .05);
 			_camera.rotationEasing = 1;
 			_camera.zoomEasing = 1;	
-			_camera.zoomFit(w,h, true);
+			_camera.zoomFit(screenWidth,screenHeight, true);
 			_camera.boundsMode = ACitrusCamera.BOUNDS_MODE_ADVANCED;
 			_camera.parallaxMode = ACitrusCamera.PARALLAX_MODE_DEPTH;
 			_camera.reset();
@@ -220,6 +202,42 @@ package
 			
 			//cheat on or cheat off
 			addCheatSettings();
+		}
+		
+		private function initializePools():void
+		{
+			
+			//create pools
+			var poolList:Vector.<PoolObject> =  new Vector.<PoolObject>();
+			
+			poolList.push(
+				skullbabyPool = new Box2DObjectPool(Skullbaby, {
+					maxHealth: 100
+					,healthRegen:0
+					,ghost:false}
+				)
+			);
+			
+			poolList.push(
+				bulletPool = new Box2DObjectPool(Bullet, {
+					maxHealth: 1
+					,healthRegen:0
+					,recoil:1000}
+				)
+			);
+			
+			poolList.push(
+				particlePool = new CitrusSpritePool(Particle,{})
+			);
+			
+			for each(var poolObject:PoolObject in poolList){
+				addPoolObject(poolObject);
+			}
+			
+			skullbabyPool.initializePool(6);
+			bulletPool.initializePool(25);
+			particlePool.initializePool(25);
+			
 		}
 		
 		//contains a list of optional cheat vars
@@ -328,7 +346,6 @@ package
 					radius/2+radius*(1-offset)/2,
 					radius*offset,radius*offset,
 					radius*.25*offset,radius*.25*offset);
-//				circle.graphics.drawRoundRect(0,0,radius,radius,radius-50,radius-50);
 				
 				var bmpData:BitmapData = new BitmapData(radius*2, radius*2, true, 0x000000);
 				bmpData.draw(circle,null,colorTransform);
@@ -483,6 +500,56 @@ package
 				}
 				return false;
 			});
+			
+			//var for tracking how many particles are on each region of the map
+			var count:Array = [
+				[0,0,0]
+				,[0,0,0]
+				,[0,0,0]
+			];
+			
+			//count all the particles per region and delete those out of bounds
+			particlePool.foreachRecycled(function(particle:Particle):Boolean
+			{
+				var killParticle:Boolean = true;
+				for(var i:int = 0; i < 3; i++){
+					var offsetX:Number = screenWidth*(i-1);
+					for(var j:int = 0; j < 3; j++){
+						var offsetY:Number = screenWidth*(j-1);
+						if(camera.contains(
+							particle.x + offsetX
+							,particle.y + offsetY)
+						){
+							//found particle, don't kill it yet
+							count[i][j]++;
+							killParticle = false;
+						}
+					}
+				}
+				
+				particle.kill = killParticle;
+				return false;
+			});
+			
+			//we need to generate the right
+			//number of particles per region
+			//check if count is too low for each
+			//region and generate particles
+			//if this is the case
+			for(var i:int = 0; i < 3; i++){
+				var offsetX:Number = screenWidth*(i-1);
+				for(var j:int = 0; j < 3; j++){
+					var offsetY:Number = screenWidth*(j-1);
+					if(count[i][j]<3 && i!=1 && j!=1){
+						//generate more only if this region 
+						//is not the current viewport
+						particlePool.get({
+							x:Math.random()*screenWidth + offsetX
+							,y:Math.random()*screenWidth + offsetY
+						});
+					}
+				}
+			}
 			
 			trace(bulletPool.length);
 			zenBar.graphics.clear();
