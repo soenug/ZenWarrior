@@ -578,12 +578,10 @@ package
 						//generate more only if this region 
 						//is not the current viewport
 						particlePool.get({
-//							 x: Math.random()*screenWidth  + shiftX + (view as StarlingView).viewRoot.x
-//							,y: Math.random()*screenHeight + shiftY + (view as StarlingView).viewRoot.y
-//							 x: screenWidth/2  + shiftX + (view as StarlingView).viewRoot.x
-//							,y: screenHeight/2 + shiftY + (view as StarlingView).viewRoot.y
-							 x: shiftX 
-							,y: shiftY
+//							 x: -Math.random()*screenWidth/2  + shiftX
+//							,y: -Math.random()*screenHeight/2 + shiftY
+							 x: Math.random()*screenWidth  - screenWidth/2   + shiftX
+							,y: Math.random()*screenHeight - screenHeight/2 + shiftY
 						});
 						particleCount[i][j]++;
 						trace(shiftX,shiftY);
