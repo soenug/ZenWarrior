@@ -513,9 +513,10 @@ package
 			//of the map. Set up here if
 			//not already set up
 //			if(!particleCount){
-				
+				resetParticleCount();
 //			}
-			resetParticleCount();
+			
+			Particle.updateAngle();
 			particlePool.foreachRecycled(function(particle:Particle):Boolean{
 				
 				//the first thing to do is
@@ -548,13 +549,24 @@ package
 						//the particle
 						if(camera.contains(
 							particle.x + shiftX
-							, particle.y + shiftY)
+							, particle.y + shiftY) 
 						){
-							//we found the particle
-							//so don't kill it
-//							trace(i,j);
+							//don't kill the particle
+							//iff the particle is 
+							//in the region 
 							particle.kill = false;
-							particleCount[i][j]++;
+							particleCount[i][j]++;	
+							
+							if( particleCount[i][j]<particlesPerRegionLimit ){
+								//if keeping this particle
+								//violates the region limit
+								//then kill it instead
+								particle.kill = true;
+								particleCount[i][j]--;	
+								
+							}
+							
+							
 						}
 					}
 				}
@@ -568,7 +580,7 @@ package
 			});
 			
 			var counter:String = "\n";
-			var particlesPerRegionLimit:Number = 1;
+			var particlesPerRegionLimit:Number = 3;
 			//we need to generate the right
 			//number of particles per region
 			//check if count is too low for each
@@ -591,18 +603,16 @@ package
 							,(view as StarlingView).viewRoot.y)
 						);
 
-						particlePool.get({
+						(particlePool.get({
 							 x: Math.floor(
-//								 Math.random()*
+								   Math.random()*screenWidth
 								 - point.x
-								 + screenWidth/2  
 								 - shiftX)
 							,y: Math.floor(
-//								Math.random()*
+								  Math.random()*screenHeight
 								- point.y 
-								+ screenHeight/2 
 								- shiftY)
-						});
+						}).data as Particle).reset();
 
 						particleCount[i][j]++;
 					}

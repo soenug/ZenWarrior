@@ -9,6 +9,8 @@ package
 	
 	public class Particle extends CitrusSprite
 	{
+		private static var angle:Number = 0;
+		
 		public function Particle(name:String, params:Object=null)
 		{
 			super(name, params);
@@ -47,7 +49,17 @@ package
 		
 		override public function update(timeDelta:Number):void{
 			super.update(timeDelta);
-			rotation+=.5;
+			rotation = angle;
+		}
+		
+		public function reset():void{
+			
+		}
+		
+		public static function updateAngle():void{
+			angle+=.25;
+			angle%=180;
+			trace(angle);
 		}
 	}
 }
