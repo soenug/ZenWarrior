@@ -12,13 +12,14 @@ package
 	import flash.text.TextField;
 	import flash.utils.Timer;
 	import flash.utils.getTimer;
-	
+	import citrus.view.starlingview.StarlingView;
 	import Box2D.Common.Math.b2Vec2;
 	
 	import caurina.transitions.Tweener;
 	
 	import citrus.core.starling.StarlingCitrusEngine;
 	import citrus.core.starling.StarlingState;
+	import citrus.datastructures.PoolObject;
 	import citrus.objects.Box2DObjectPool;
 	import citrus.objects.CitrusSprite;
 	import citrus.objects.CitrusSpritePool;
@@ -34,7 +35,6 @@ package
 	import starling.events.Event;
 	import starling.textures.Texture;
 	import starling.utils.AssetManager;
-	import citrus.datastructures.PoolObject;
 
 	public class StarlingGameState extends StarlingState
 	{
@@ -109,7 +109,7 @@ package
 		
 			
 			//generate RUBE level
-			var JSONData:String = Assets.getJSON("Ground");
+			var JSONData:String = Assets.getJSON("level1");
 			
 			var vCustomClass:Vector.<Class> = new Vector.<Class>();
 			vCustomClass.push( Ground );
@@ -124,8 +124,8 @@ package
 			
 			//player uses STAGE COORDINATES
 			player= new Player(Assets.HERO, {
-				x:-375,
-				y:50,
+				x:0,
+				y:0,
 				maxSpeed:10,
 				minSpeed:1,
 				healing:1,
@@ -182,7 +182,7 @@ package
 			_camera.easing.setTo(.05, .05);
 			_camera.rotationEasing = 1;
 			_camera.zoomEasing = 1;	
-			_camera.zoomFit(screenWidth,screenHeight, true);
+			_camera.zoomFit(screenWidth*3,screenHeight*3, true);
 			_camera.boundsMode = ACitrusCamera.BOUNDS_MODE_ADVANCED;
 			_camera.parallaxMode = ACitrusCamera.PARALLAX_MODE_DEPTH;
 			_camera.reset();
@@ -498,6 +498,10 @@ package
 				if(!camera.contains(bullet.x,bullet.y)){
 					bullet.kill = true;
 				}
+				
+				//returning false tells
+				//the parent object to 
+				//continue looping
 				return false;
 			});
 			
@@ -514,25 +518,71 @@ package
 				];
 			}
 			
+			particlePool.foreachRecycled(function(particle:Particle):Boolean{
+				
+				//we will kill this particle
+				//unless we find it within 
+				//the region defined by
+				//a rectangle three times 
+				//the size of the viewport.
+				//therefore the region may be 
+				//subdivided into 9ths
+				particle.kill = true;
+				for(var i:int = 0; i < 3; i++){
+					
+					//the outer loop looks
+					//for the particle from 
+					//left to right
+					var shiftX:Number = screenWidth*(i-1);
+					for(var j:int = 0; j < 3; j++){
+						
+						//the inner loop looks
+						//for the particle from 
+						//top to bottom
+						var shiftY:Number = screenHeight*(j-1);
+					
+						//check if this 9th of
+						//the render region contains
+						//the particle
+						if(camera.contains(
+							particle.x + shiftX
+							, particle.y + shiftY)
+						){
+							//we found the particle
+							//so don't kill it
+							particle.kill = false;
+						}
+					}
+				}
+				
+				//returning false tells
+				//the parent object to 
+				//continue looping 
+				//on this method
+				return false;
+			});
+			
 			var counter:String = "\n";
+			
 			//we need to generate the right
 			//number of particles per region
 			//check if count is too low for each
 			//region and generate particles
 			//if this is the case
 			for(var i:int = 0; i < 3; i++){
-				var offsetX:Number = screenWidth*(i-1);
+				var shiftX:Number = screenWidth*(i-1);
 				for(var j:int = 0; j < 3; j++){
-					var offsetY:Number = screenHeight*(j-1);
+					var shiftY:Number = screenHeight*(j-1);
+					trace(shiftX,shiftY);
 					if(particleCount[i][j]<3 && !(i==1 && j==1)){
 						//generate more only if this region 
 						//is not the current viewport
 						particlePool.get({
-							x:Math.random()*screenWidth + offsetX
-							,y:Math.random()*screenHeight + offsetY
+							 x: Math.random()*screenWidth  + shiftX + (view as StarlingView).viewRoot.x
+							,y: Math.random()*screenHeight + shiftY + (view as StarlingView).viewRoot.y
 						});
 						particleCount[i][j]++;
-						trace(offsetX,offsetY);
+						trace(shiftX,shiftY);
 					}
 				}
 			}

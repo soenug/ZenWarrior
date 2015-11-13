@@ -1,2 +1,1 @@
-//Restarted script log at 11/12/15 01:43:14
-getFixture(11).deselect();
+//Restarted script log at 11/13/15 20:26:45

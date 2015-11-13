@@ -41,7 +41,10 @@ package
 //		public static const zenzaiTTF:Class;
 		
 		[Embed(source="../rube/level1.json", mimeType="application/octet-stream")]
-		private static const GroundJSON:Class;
+		private static const level1:Class;
+		
+		[Embed(source="../rube/testlevel.json", mimeType="application/octet-stream")]
+		private static const testlevel:Class;
 		
 		private static var JSONAssets:Dictionary = new Dictionary();
 		private static var gameTextures:Dictionary = new Dictionary();
@@ -135,7 +138,7 @@ package
 		
 		public static function getJSON(name:String):String{
 			if(JSONAssets[name] == undefined){
-				var json:String = String(new GroundJSON());
+				var json:String = String(new testlevel());
 				JSONAssets[name] = json;
 			}
 			return JSONAssets[name];
