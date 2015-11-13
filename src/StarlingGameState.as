@@ -473,17 +473,6 @@ package
 				if(!camera.contains(bullet.x,bullet.y)){
 					bullet.kill = true;
 				}
-//				art = view.getArt(bullet) as StarlingArt;
-//				if (art.content is DisplayObject)
-//				{
-//					(art.content as DisplayObject).getBounds( art.parent, objectBounds )
-//					trace(bullet.x+objectBounds.x,bullet.y+objectBounds.y,bullet.x+objectBounds.width,bullet.y+objectBounds.height);
-//					trace(camera.center.x,camera.center.y,camera.cameraLensWidth,camera.cameraLensHeight);
-//					if (!camera.intersectsRect( objectBounds ) ){
-//						bullet.kill = true;
-//						trace("bullet is off camera");
-//					}	
-//				}
 				return false;
 			});
 			
