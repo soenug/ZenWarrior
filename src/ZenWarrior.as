@@ -19,8 +19,8 @@ package
 			levelManager.applicationDomain = ApplicationDomain.currentDomain; // to be able to load your SWF level on iOS
 			levelManager.onLevelChanged.add(_onLevelChanged);
 			levelManager.levels = [
-				 [Level1,"level1"]
-				,[TestLevel,"testlevel"]
+				 [Level1,Level1]
+				,[TestLevel,TestLevel]
 			];
 			levelManager.gotoLevel(); //load the first level, you can change the index. You can also call it later.
 		}

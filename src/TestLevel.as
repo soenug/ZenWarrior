@@ -2,7 +2,7 @@ package
 {
 	public class TestLevel extends ALevel
 	{
-		public function TestLevel(level:String = null){
+		public function TestLevel(level:Object = null){
 			super(level);
 		}
 	}

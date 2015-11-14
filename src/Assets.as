@@ -6,6 +6,7 @@ package
 	import flash.geom.ColorTransform;
 	import flash.geom.Point;
 	import flash.utils.Dictionary;
+	import flash.utils.getQualifiedClassName;
 	
 	import citrus.objects.CitrusSprite;
 	import citrus.view.starlingview.AnimationSequence;
@@ -41,10 +42,10 @@ package
 //		public static const zenzaiTTF:Class;
 		
 		[Embed(source="../rube/level1.json", mimeType="application/octet-stream")]
-		private static const level1:Class;
+		private static const Level1:Class;
 		
 		[Embed(source="../rube/testlevel.json", mimeType="application/octet-stream")]
-		private static const testlevel:Class;
+		private static const TestLevel:Class;
 		
 		private static var JSONAssets:Dictionary = new Dictionary();
 		private static var gameTextures:Dictionary = new Dictionary();
@@ -136,8 +137,11 @@ package
 			return gameTextureAtlas;
 		}
 		
-		public static function getJSON(name:String):String{
+		public static function getJSON(name:Object):String{
 			if(JSONAssets[name] == undefined){
+//				trace(name);
+//				var className:String = getQualifiedClassName(name);
+//				trace(className);
 				var json:String = String(new Assets[name]());
 				JSONAssets[name] = json;
 			}
