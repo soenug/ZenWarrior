@@ -133,40 +133,14 @@ package
 				_fixtureDef.shape = shape;
 				_body.CreateFixture( _fixtureDef );		
 			}
-			
-			
-			
-	
-//			trace(sprite.width,sprite.height);
-			
-			//do view = sprite>bmp>texture>image 
-//			var bmpData:BitmapData = new BitmapData(sprite.width, sprite.height, true, 0x000000);
-//			var bounds:Rectangle = sprite.getBounds(sprite);
-//
-//			bmpData.draw(sprite, new Matrix( 1, 0, 0, 1, - bounds.x, - bounds.y ));
-//
-//			if(!Assets.gameTextures["platform"]){
-//				var texture:Texture = Texture.fromBitmapData(bmpData);
-//				Assets.gameTextures["platform"] = texture;
-//			}
-//
-//			var image:Image = new Image(Assets.getTexture("platform"));
-//			
-//			bmpData.dispose();
-			
-//			_view = new Image(texture) ;
 
 			var texture:Texture = Assets.getAtlas().getTexture("platform"+"0000");
 			
 			sprite.graphics.lineStyle(5,0xFF0000);
-			trace(minP.x - maxP.x);
-			trace(minP.y - maxP.y );
-			
-			
-			
-//			sprite.graphics.moveTo(allVertices[0][0].x*30,allVertices[0][0].y*30);
+			trace((- minP.x + maxP.x),(- minP.y + maxP.y));
+	
 			for each(var vert:Vector.<b2Vec2> in allVertices){
-				sprite.graphics.beginMaterialFill(new FlatColorMaterial(0x888888), new Matrix( 1, 0, 0, 1, minP.x - maxP.x, minP.y - maxP.y ));
+				sprite.graphics.beginMaterialFill(new FlatColorMaterial(0x888888));
 				sprite.graphics.moveTo(vert[vert.length-1].x*30,vert[vert.length-1].y*30);
 				for(var i:int = 0 ; i < vert.length; i++){
 					
@@ -180,9 +154,10 @@ package
 			
 			_view = sprite;
 			
-//			var spriteCenter:b2Vec2 = new b2Vec2(sprite.width/2,sprite.height/2);
 			this.offsetX = ((- minP.x + maxP.x)/2);//17;
-			this.offsetY = ((-minP.y + maxP.y )/2);
+			this.offsetY = ((- minP.y + maxP.y)/2);
+//			this.offsetX = ((- minP.x + maxP.x));//17;
+//			this.offsetY = ((- minP.y + maxP.y));
 
 		}
 	

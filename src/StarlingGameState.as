@@ -101,7 +101,7 @@ package
 			totem = new Point();
 			
 			// load assets, then draw screen
-			loadAssets();
+//			loadAssets();
 			
 			 //create the physics
 			_box2D = new Box2D("Box2D");
