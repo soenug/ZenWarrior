@@ -259,5 +259,13 @@ package
 			_scheduledForDeath = false;
 			animation = name+Assets.IDLE;
 		}
+		
+		override public function destroy():void{
+			super.destroy();
+			
+			if(healthRegenTimer)
+				healthRegenTimer.removeEventListener(TimerEvent.TIMER,onHurtTimer);
+			
+		}
 	}
 }

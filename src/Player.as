@@ -453,7 +453,11 @@ package
 		}
 		
 		override public function destroy():void{
+			
+			super.destroy();
+		
 			timer.removeEventListener(TimerEvent.TIMER, startFallAnimation);
+			
 		}
 		
 	}
