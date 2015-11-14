@@ -3,7 +3,6 @@ package bronzeshark.core.starling {
 	import flash.display.Stage3D;
 	import flash.events.Event;
 	import flash.geom.Rectangle;
-	import citrus.core.CitrusEngine;
 	import citrus.core.State;
 	import citrus.core.starling.CitrusStarlingJuggler;
 	import citrus.core.starling.StarlingState;
@@ -12,6 +11,7 @@ package bronzeshark.core.starling {
 	import starling.events.Event;
 	import starling.utils.RectangleUtil;
 	import starling.utils.ScaleMode;
+	import bronzeshark.core.CitrusEngine;
 
 	/**
 	 * Extends this class if you create a Starling based game. Don't forget to call <code>setUpStarling</code> function.
