@@ -140,9 +140,9 @@ package
 		public static function getJSON(name:Object):String{
 			if(JSONAssets[name] == undefined){
 //				trace(name);
-//				var className:String = getQualifiedClassName(name);
+				var className:String = getQualifiedClassName(name);
 //				trace(className);
-				var json:String = String(new Assets[name]());
+				var json:String = String(new Assets[className]());
 				JSONAssets[name] = json;
 			}
 			return JSONAssets[name];
