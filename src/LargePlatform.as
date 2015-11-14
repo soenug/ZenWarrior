@@ -161,10 +161,11 @@ package
 			trace(minP.x - maxP.x);
 			trace(minP.y - maxP.y );
 			
-			sprite.graphics.beginTextureFill(texture, new Matrix( 1, 0, 0, 1, minP.x - maxP.x, minP.y - maxP.y ));
+			
 			
 //			sprite.graphics.moveTo(allVertices[0][0].x*30,allVertices[0][0].y*30);
 			for each(var vert:Vector.<b2Vec2> in allVertices){
+				sprite.graphics.beginTextureFill(texture, new Matrix( 1, 0, 0, 1, minP.x - maxP.x, minP.y - maxP.y ));
 				sprite.graphics.moveTo(vert[vert.length-1].x*30,vert[vert.length-1].y*30);
 				for(var i:int = 0 ; i < vert.length; i++){
 					
@@ -173,9 +174,9 @@ package
 					
 				}
 				sprite.graphics.lineTo(vert[0].x*30,vert[0].y*30);
+				sprite.graphics.endFill();
 			}
 			
-			sprite.graphics.endFill();
 			_view = sprite;
 			
 //			var spriteCenter:b2Vec2 = new b2Vec2(sprite.width/2,sprite.height/2);
