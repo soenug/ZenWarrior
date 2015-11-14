@@ -48,7 +48,7 @@ package
 		[Embed(source="../rube/testlevel.json", mimeType="application/octet-stream")]
 		private static const TestLevel:Class;
 		
-		public static var BMPData:Dictionary = new Dictionary();
+		public static var BMPData:Vector.<Object> = new Vector.<Object>();
 		private static var JSONAssets:Dictionary = new Dictionary();
 		private static var gameTextures:Dictionary = new Dictionary();
 		private static var gameTextureAtlas:TextureAtlas;
@@ -181,6 +181,7 @@ package
 		public static function loadDynamicTextures():void{
 			trace("loading dynamic textures" );
 			for each(var obj:Object in BMPData){
+				trace(obj);
 				trace(obj.item);
 				var citrusSprite:CitrusSprite = (obj.item as CitrusSprite);
 				var bmpData:BitmapData = (obj.value as BitmapData);
