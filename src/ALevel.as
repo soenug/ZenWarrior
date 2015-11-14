@@ -7,7 +7,7 @@ package
 	
 	import org.osflash.signals.Signal;
 	
-	public class ALevel extends StarlingState {
+	public class ALevel extends StarlingGameState {
 		
 		public var lvlEnded:Signal;
 		public var restartLevel:Signal;
@@ -32,8 +32,8 @@ package
 			
 			super.initialize();
 			
-			var box2d:Box2D = new Box2D("Box2D");
-			add(box2d);
+//			var box2d:Box2D = new Box2D("Box2D");
+//			add(box2d);
 			
 			trace(_level);
 			var JSONData:String = Assets.getJSON(_level);

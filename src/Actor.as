@@ -28,6 +28,7 @@ package
 		
 		public function Actor(name:String, params:Object=null)
 		{
+			params.group = 50;
 			super(name, params);
 			registration = "center";
 			_maxHealth = params.maxHealth;

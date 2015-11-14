@@ -14,6 +14,7 @@ package
 		public function Particle(name:String, params:Object=null)
 		{
 		
+//			params.group = 51;
 			super(name, params);
 			
 			var circle:Shape = new Shape();
@@ -45,6 +46,7 @@ package
 			_registration = "center";
 			_parallaxX = 250/radius;
 			_parallaxY = 250/radius;
+			_group = 51;
 //			_parallaxX = radius/200;
 //			_parallaxY = radius/200;
 			

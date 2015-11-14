@@ -12,6 +12,7 @@ package bronzeshark.utils {
 		public function BronzesharkLevelManager(ALevel:Class) {
 			super(ALevel);
 			currentIndexThatIsntFuckingPrivateAndGayAssReadOnlyYouDickWadFucks = currentIndex;
+//			currentIndexThatIsntFuckingPrivateAndGayAssReadOnlyYouDickWadFucks = 1;
 		}
 	
 		override public function gotoLevel(index:uint=0):void{

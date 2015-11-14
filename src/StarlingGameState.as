@@ -117,15 +117,15 @@ package
 			
 			//generate RUBE level
 //			var JSONData:String = Assets.getJSON("testlevel");
-			var JSONData:String = Assets.getJSON("level1");
-			
-			var vCustomClass:Vector.<Class> = new Vector.<Class>();
-			vCustomClass.push( Ground );
-			
-			var vRubeObjects:Vector.<IRubeObject> = ObjectMakerStarling2.FromRUBE( 
-				JSONData,
-				vCustomClass,
-				_ce as StarlingCitrusEngine);
+//			var JSONData:String = Assets.getJSON("level1");
+//			
+//			var vCustomClass:Vector.<Class> = new Vector.<Class>();
+//			vCustomClass.push( Ground );
+//			
+//			var vRubeObjects:Vector.<IRubeObject> = ObjectMakerStarling2.FromRUBE( 
+//				JSONData,
+//				vCustomClass,
+//				_ce as StarlingCitrusEngine);
 			
 			
 			//player uses STAGE COORDINATES
