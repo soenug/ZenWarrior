@@ -56,6 +56,12 @@ package
 			console.addCommand("goto", goToLevel);
 			console.addCommand("list", listLevels);
 			console.addCommand("generate", generateEnemies);
+			console.addCommand("zoom", zoom);
+		}
+		
+		private function zoom(zoom:Number):void
+		{
+			(state as StarlingGameState).updateCamera(zoom);
 		}
 		
 		private function generateEnemies(count:int):void
