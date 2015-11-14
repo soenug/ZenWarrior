@@ -116,7 +116,7 @@ package
 			add(_box2D);
 			_box2D.world.SetGravity(new b2Vec2(0,0));
 			_box2D.world.SetContactListener(new GameContactListener());
-			_box2D.visible = true;
+			_box2D.visible = false;
 			(_box2D.debugView.debugDrawer as b2DebugDraw).SetFillAlpha(0);
 			
 			//generate RUBE level
