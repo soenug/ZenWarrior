@@ -25,13 +25,11 @@ package
 	import citrus.objects.CitrusSpritePool;
 	import citrus.physics.box2d.Box2D;
 	import citrus.view.ACitrusCamera;
-	import citrus.view.spriteview.SpriteView;
 	import citrus.view.starlingview.StarlingArt;
 	import citrus.view.starlingview.StarlingCamera;
 	import citrus.view.starlingview.StarlingView;
 	
 	import starling.display.Image;
-	import starling.display.Sprite;
 	import starling.events.Event;
 	import starling.filters.ColorMatrixFilter;
 	import starling.textures.Texture;
@@ -72,12 +70,10 @@ package
 		private var xyGhost:CitrusSprite;
 		private const DASH_WEAK_TIME:Number = .36;
 		private const DASH_STRONG_TIME:Number = DASH_WEAK_TIME;
-		private var cheat:Boolean = false;
 		private var dragRange:Number = 200;
 		private var previousDisplacement:Number;
 		private var displacement:Number;
 		private var zenBar:Shape;
-		private var invincible:Boolean = false;
 		private var disableRecoil:Boolean;
 		private var wall:Wall;
 		//heuristically determined to be accurate up to 50,000 pixels
@@ -196,9 +192,6 @@ package
 			//add some things to stage
 			//generateParticles();
 			generateThrowingEnemy(6);
-			
-			//cheat on or cheat off
-			addCheatSettings();
 		
 		}
 		
@@ -240,20 +233,6 @@ package
 			
 			
 			
-		}
-		
-		//contains a list of optional cheat vars
-		private function addCheatSettings():void
-		{	
-			if(!cheat)
-				return;
-			
-			//debug options:
-			//fun stuff
-			disableRecoil = true;
-			player.healthRegen = 1;
-			invincible = false;
-
 		}
 		
 		protected function throwAttack(event:TimerEvent):void
@@ -299,8 +278,6 @@ package
 			
 			if(!skullbabyList)
 				skullbabyList = new Vector.<Skullbaby>();
-			
-//			var count:int = 6;
 			
 			while(count--){
 				
@@ -709,7 +686,6 @@ package
 			if(mouseDown){
 				runPlayerLogic();
 			}
-			cheatingFrames();
 		}
 		
 		private function runPlayerLogic():void
@@ -840,13 +816,6 @@ package
 			}else if(timeDelay>0){
 				projection.visible = true;
 			}
-		}
-		
-		private function cheatingFrames():void{
-			if(!cheat) 
-				return;
-//			text.text=Assets.HEALTH_DISPLAY + player.currentHealth;
-//			text2.text=Assets.COUNT_DISPLAY + enemyThrowList.length;
 		}
 		
 		private function updateHUD(actor:Actor):void
@@ -1011,7 +980,7 @@ package
 				text2.scaleX = 50;
 				text2.scaleY = 20;
 				return true;
-			}else if(player.currentHealth<0 && !invincible){
+			}else if(player.currentHealth<0){
 				player.currentHealth = -1;
 				text= new TextField();
 				text.textColor = 0xFFFFFF;
