@@ -1031,6 +1031,11 @@ package
 		}
 
 		override public function destroy():void{
+			for each(var obj:Object in Assets.gameTextures){
+				trace(obj);
+			}
+			
+			
 			timer.removeEventListener(TimerEvent.TIMER, throwAttack );
 			_ce.stage.removeEventListener(MouseEvent.MOUSE_DOWN, touchStart);
 			_ce.stage.removeEventListener(MouseEvent.MOUSE_UP, touchEnd);
@@ -1041,6 +1046,10 @@ package
 			
 			Assets.gameTextures["platform"].dispose();
 			Assets.gameTextures["platform"] = null;
+			
+			for each(var obj:Object in Assets.gameTextures){
+				trace(obj);
+			}
 			
 			super.destroy();
 		}
