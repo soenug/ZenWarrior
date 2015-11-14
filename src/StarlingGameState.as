@@ -14,9 +14,11 @@ package
 	import flash.utils.getTimer;
 	
 	import Box2D.Common.Math.b2Vec2;
+	import Box2D.Dynamics.b2DebugDraw;
 	
 	import caurina.transitions.Tweener;
 	
+	import citrus.core.CitrusObject;
 	import citrus.core.starling.StarlingCitrusEngine;
 	import citrus.core.starling.StarlingState;
 	import citrus.datastructures.PoolObject;
@@ -24,6 +26,7 @@ package
 	import citrus.objects.CitrusSprite;
 	import citrus.objects.CitrusSpritePool;
 	import citrus.objects.rube.IRubeObject;
+	import citrus.physics.APhysicsEngine;
 	import citrus.physics.box2d.Box2D;
 	import citrus.utils.objectmakers.ObjectMakerStarling2;
 	import citrus.view.ACitrusCamera;
@@ -33,7 +36,9 @@ package
 	
 	import starling.display.DisplayObject;
 	import starling.display.Image;
+	import starling.display.Sprite;
 	import starling.events.Event;
+	import starling.filters.ColorMatrixFilter;
 	import starling.textures.Texture;
 	import starling.utils.AssetManager;
 
@@ -87,6 +92,8 @@ package
 		private var screenWidth:Number;
 		private var screenHeight:Number;
 		private var particleCount:Array;
+		private var starlingart:Object;
+		private var colorFilter:ColorMatrixFilter;
 		
 		public function StarlingGameState() {
 			super();
@@ -95,6 +102,8 @@ package
 		override public function initialize():void {
 		
 			super.initialize();
+			
+			
 			
 			particleList= new Vector.<Particle>();
 			totem = new Point();
@@ -107,8 +116,8 @@ package
 			add(_box2D);
 			_box2D.world.SetGravity(new b2Vec2(0,0));
 			_box2D.world.SetContactListener(new GameContactListener());
-			_box2D.visible = false;
-		
+			_box2D.visible = true;
+			(_box2D.debugView.debugDrawer as b2DebugDraw).SetFillAlpha(0);
 			
 			//generate RUBE level
 //			var JSONData:String = Assets.getJSON("testlevel");
@@ -155,6 +164,7 @@ package
 			add(xyGhost);
 			
 			initializePools();
+			
 			
 			
 			//ADD GRAPHICS
@@ -207,6 +217,7 @@ package
 			
 			//cheat on or cheat off
 			addCheatSettings();
+		
 		}
 		
 		private function initializePools():void
@@ -499,7 +510,19 @@ package
 		
 		override public function update(timeDelta:Number):void{
 
-			var art:StarlingArt;
+			trace(starlingart);
+//			if(starlingart){
+				if(!colorFilter){
+					colorFilter = new ColorMatrixFilter();
+				}else{
+					colorFilter.reset();
+					colorFilter.invert();
+				}
+//				(this as Sprite).filter = colorFilter;
+//			}else{
+//				starlingart = (_ce.state.view.getArt(camera));
+//			}
+			
 			var objectBounds:Rectangle = new Rectangle();
 			bulletPool.foreachRecycled(function(bullet:Bullet):Boolean
 			{

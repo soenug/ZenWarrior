@@ -381,14 +381,13 @@ package
 	
 		
 		public function updateAlpha():void{
-			
+		
 			if(starlingart){
 				if(!colorFilter){
 					starlingart.filter = colorFilter = new ColorMatrixFilter();
 					colorFilter.adjustBrightness(1);
 				}else{
-//					colorFilter.reset();
-//					colorFilter.tint(0x00FF00);
+					
 					if(hurt){
 						starlingart.alpha = 0;
 						hurt = false;

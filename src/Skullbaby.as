@@ -102,12 +102,15 @@ package
 			_sensor_fixtureDef.shape = _sensor_shape;
 			_sensor_fixtureDef.isSensor = true;
 			_sensor_fixtureDef.filter.categoryBits = BDVars.ENEMY_MASK;
-			_sensor_fixtureDef.filter.maskBits = BDVars.PLAYER_MASK ;
+			_sensor_fixtureDef.filter.maskBits = BDVars.PLAYER_MASK 
 			
 		}
 		
 		override public function update(timeDelta:Number):void{
 			super.update(timeDelta);
+			if(state==ATTACK){
+				_body.DestroyFixture(_sensor_fixture);
+			}
 			
 		}
 		
@@ -122,13 +125,11 @@ package
 			_fixture = _body.CreateFixture(_fixtureDef);
 			
 			_sensor_fixture = _body.CreateFixture(_sensor_fixtureDef);
-			
 		}
 		
 		public function setState(stateNew:Number):void
 		{
 			_state = stateNew;
-			
 		}
 	}	
 }
