@@ -31,9 +31,9 @@ package
 			];
 			levelManager.gotoLevel(); //load the first level, you can change the index. You can also call it later.
 			
+			addConsoleCommands();
 		}
-		
-		
+	
 		private function _onLevelChanged(lvl:ALevel):void {
 			trace("level changed");
 			
@@ -41,12 +41,6 @@ package
 			
 			lvl.lvlEnded.add(_nextLevel);
 			lvl.restartLevel.add(_restartLevel);
-			
-//			state.update(0);
-			(state as ALevel).doStuff();
-			trace(state);
-			
-			Assets.loadDynamicTextures();
 		}
 		
 		private function _nextLevel():void {
@@ -61,8 +55,28 @@ package
 			state = levelManager.currentLevel as IState;
 		}
 		
-		// Note that you must create an abstract class : Level1 and Level2 extends ALevel 
-		// which extends the State or StarlingState class. From our example :
+		
+		
+		private function addConsoleCommands():void{
+			console.addCommand("pause", pauseGame);
+			console.addCommand("goto", goToLevel);
+			console.addCommand("list", listLevels);
+		}
+		
+		private function listLevels():void
+		{
+			trace("Game Levels:",levelManager.levels);
+//			trace("Current Level:",levelManager.nameCurrentLevel);
+			trace("Level Index:",levelManager.currentIndex);
+		}
+		
+		private function goToLevel(level:uint):void{
+			levelManager.gotoLevel(level);;
+		}
+		
+		private function pauseGame():void{
+			playing = !playing;
+		}
 		
 	}
 	
