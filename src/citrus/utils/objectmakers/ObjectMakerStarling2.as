@@ -94,15 +94,17 @@ package citrus.utils.objectmakers
 			var oBody:Object;
 			var rube:IRubeObject;
 			var position:Point = new Point();
+			var angle:Number = 0;
 			var max:int        = aBodies.length;
 			//-------------------------------------------------------
 			for ( var i:int = 0; i < max; i++ ) 
 			{
 				oBody       = aBodies[i];
+				angle = (oBody.angle is Number) && oBody.angle ? oBody.angle : 0;
 				position.x  = !(oBody.position is Number) && oBody.position.x ? oBody.position.x : 0;
 				position.y  = !(oBody.position is Number) && oBody.position.y ? oBody.position.y : 0;
 				//---------------------------------------------------
-				rube = getRubeObject( oBody, position, vCustomClasses );
+				rube = getRubeObject( oBody, position, vCustomClasses , angle);
 				//---------------------------------------------------
 				
 				_ce.state.add( rube as Box2DPhysicsObject );
@@ -118,7 +120,7 @@ package citrus.utils.objectmakers
 		//-----------------------------------------------------------------------------------------
 		//---------------------------------------------------------- Return the specify rube object
 		//-----------------------------------------------------------------------------------------
-		private static function getRubeObject( oBody:Object, position:Point, vCustomClasses:Vector.<Class> ):IRubeObject 
+		private static function getRubeObject( oBody:Object, position:Point, vCustomClasses:Vector.<Class> , angle:Number = 0):IRubeObject 
 		{
 			var value:*;
 			var oParams:Object          = new Object();
@@ -141,6 +143,7 @@ package citrus.utils.objectmakers
 			//-------------------------------------------------------
 			oParams.x = position.x;
 			oParams.y = position.y;
+			oParams.rotation = angle*180/Math.PI;
 			//-------------------------------------------------------
 			//-------------------------------------------------------
 			//-------------------------------------------------------

@@ -16,10 +16,16 @@ package
 	public class LargePlatform extends Ground
 	{
 	
+		private var rotationVal:Number;
+		
 		public function LargePlatform(name:String, params:Object=null, oBody:Object=null)
 		{
+//			this.rotation = 0;
 			super(name, params, oBody);
-			this.registration = "center";
+//			this.registration = "center";
+//			rotation = 0;
+			rotationVal = params.rotation;
+//			trace(params.rotation);
 			
 		}
 		
@@ -28,6 +34,7 @@ package
 			if (!_box2D)
 				throw new Error("Cannot create a Box2DPhysicsObject when a Box2D object has not been added to the state.");
 			
+			
 			defineBody();
 			createBody();
 			createShape();
@@ -35,6 +42,7 @@ package
 			createFixture();
 			defineJoint();
 			createJoint();
+//			rotation = rotationVal;
 //			addView();
 		}
 		
@@ -152,10 +160,21 @@ package
 				sprite.graphics.endFill();
 			}
 			
+			sprite.graphics.drawRect(
+				minP.x
+				,minP.y
+				,maxP.x-minP.x
+				,maxP.y-minP.y);
+			
+			sprite.graphics.beginFill(0x00FF00);
+			sprite.graphics.drawCircle(0,0,100);
+			
 			_view = sprite;
+			
 			
 			this.offsetX = ((- minP.x + maxP.x)/2);//17;
 			this.offsetY = ((- minP.y + maxP.y)/2);
+//			this.rotation = 0;
 //			this.offsetX = ((- minP.x + maxP.x));//17;
 //			this.offsetY = ((- minP.y + maxP.y));
 

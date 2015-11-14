@@ -57,6 +57,13 @@ package
 			console.addCommand("list", listLevels);
 			console.addCommand("generate", generateEnemies);
 			console.addCommand("zoom", zoom);
+			console.addCommand("godmode",godmode);
+		}
+		
+		private function godmode():void
+		{
+			var player:Player = (state as StarlingGameState).player;
+			player.healthRegen = 1 << 30;
 		}
 		
 		private function zoom(zoom:Number):void

@@ -52,7 +52,7 @@ package
 		
 		// "player" is the name of the character
 		private var _controlsEnabled:Boolean = true;
-		private var player:Player;
+		public var player:Player;
 		private var _totem:Point;
 		private var lastAngles:Vector.<Number> = new Vector.<Number>();
 		protected var _camera:StarlingCamera;
