@@ -2,9 +2,11 @@ package
 {
 	import flash.display.Loader;
 	import flash.system.ApplicationDomain;
+	
 	import citrus.core.IState;
 	import citrus.core.starling.StarlingCitrusEngine;
 	import citrus.utils.LevelManager;
+	
 	import starling.core.Starling;
 	
 	[SWF(backgroundColor="#222222", frameRate="60", width="800", height="600")]
@@ -41,6 +43,7 @@ package
 		private function _restartLevel():void {
 			
 			state = levelManager.currentLevel as IState;
+			Assets.loadDynamicTextures();
 		}
 		
 		// Note that you must create an abstract class : Level1 and Level2 extends ALevel 

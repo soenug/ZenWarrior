@@ -32,7 +32,7 @@ package
 			if ( params && params.y ) this.y = -params.y * _box2D.scale;
 			//-------------------------------------------------------
 			this.oBody = oBody;
-			_view = Assets.getTexture(Assets.GROUND);
+//			_view = Assets.getTexture(Assets.GROUND);
 //			trace(getQualifiedClassName(_view));
 //			(_view as SubTexture). = 10;
 			

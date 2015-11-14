@@ -138,7 +138,7 @@ package citrus.utils {
 			} else if (levels[_currentIndex][1] is Class || levels[_currentIndex][1] is XML) {
 				
 				currentLevel = (levels[_currentIndex][1] is Class) ? _ALevel(new levels[_currentIndex][0](new levels[_currentIndex][1]())) : _ALevel(new levels[_currentIndex][0](levels[_currentIndex][1]));
-				
+			
 				onLevelChanged.dispatch(currentLevel);				
 				
 			// So it's an external SWF or XML, we load it 

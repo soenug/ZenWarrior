@@ -8,6 +8,7 @@ package
 	import flash.utils.Dictionary;
 	import flash.utils.getQualifiedClassName;
 	
+	import citrus.core.CitrusObject;
 	import citrus.objects.CitrusSprite;
 	import citrus.view.starlingview.AnimationSequence;
 	
@@ -47,6 +48,7 @@ package
 		[Embed(source="../rube/testlevel.json", mimeType="application/octet-stream")]
 		private static const TestLevel:Class;
 		
+		public static var BMPData:Dictionary = new Dictionary();
 		private static var JSONAssets:Dictionary = new Dictionary();
 		private static var gameTextures:Dictionary = new Dictionary();
 		private static var gameTextureAtlas:TextureAtlas;
@@ -174,6 +176,18 @@ package
 			}else
 				
 				throw new Error("Could not create view");
+		}
+		
+		public static function loadDynamicTextures():void{
+			trace("loading dynamic textures" );
+			for each(var obj:Object in BMPData){
+				trace(obj.item);
+				var citrusSprite:CitrusSprite = (obj.item as CitrusSprite);
+				var bmpData:BitmapData = (obj.value as BitmapData);
+				var texture:Texture = Texture.fromBitmapData(bmpData);
+				var image:Image = new Image(texture);
+				citrusSprite.view = image ;
+			}
 		}
 	}
 	

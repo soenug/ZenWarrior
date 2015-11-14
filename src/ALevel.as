@@ -4,14 +4,10 @@ package
 	import flash.utils.getQualifiedClassName;
 	
 	import citrus.core.State;
-	import citrus.core.starling.StarlingCitrusEngine;
 	import citrus.objects.rube.IRubeObject;
 	import citrus.physics.box2d.Box2D;
 	import citrus.utils.objectmakers.ObjectMakerStarling2;
-	
 	import org.osflash.signals.Signal;
-	
-	import starling.display.MovieClip;
 	
 	public class ALevel extends State {
 		
@@ -28,10 +24,7 @@ package
 			//to be passed instances of this class
 			//eg new ALevel(new ALevel(Level1));
 			//is valid due to this if loop
-			if(level is Class){
-				trace("Class",getQualifiedClassName(level));
-				_level = level;
-			}else if(level is ALevel){
+			if(level is ALevel){
 				trace("ALevel",getQualifiedClassName(level));
 				_level = Class(getDefinitionByName(getQualifiedClassName(level)));
 			}else{
@@ -52,23 +45,13 @@ package
 			
 			var box2d:Box2D = new Box2D("Box2D");
 			add(box2d);
-			
-//			if(_level is ALevel){
-//				trace("ALevel",getQualifiedClassName(level));
-//				_level = Class(getDefinitionByName(getQualifiedClassName(level)));
-//			}else{
-//				trace("Else",getQualifiedClassName(level));
-//				_level = level;
-//			}
+	
 			var JSONData:String = Assets.getJSON(_level);
-			trace("JSON",JSONData);
 			objectsUsed.push( Ground );
 			
 			var vRubeObjects:Vector.<IRubeObject> = ObjectMakerStarling2.FromRUBE( 
 				JSONData,
-				objectsUsed,
-				_ce as StarlingCitrusEngine);
-			
+				objectsUsed);		
 		}
 	}
 }

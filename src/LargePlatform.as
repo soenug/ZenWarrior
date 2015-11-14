@@ -117,46 +117,26 @@ package
 				_fixtureDef.shape = shape;
 				_body.CreateFixture( _fixtureDef );		
 			}
-			
-			
-			
-			//draw this path
-//			sprite.graphics.drawPath(commands,path);
-			trace(sprite.width,sprite.height);
-//			sprite.x = sprite.width/2;
-//			sprite.y = sprite.height/2;
+
+//			trace(sprite.width,sprite.height);
 			
 			//do view = sprite>bmp>texture>image 
 			var bmpData:BitmapData = new BitmapData(sprite.width, sprite.height, true, 0x000000);
 			var bounds:Rectangle = sprite.getBounds(sprite);
-//			sprite.graphics.endFill();
-//			sprite.graphics.lineStyle(3,0xff0000);
-//			sprite.graphics.drawRect(bounds.x,bounds.y,bounds.width,bounds.height);
-//			sprite.graphics.drawRect(
-//				_body.GetWorldCenter().x*30-50,
-//				_body.GetWorldCenter().y*30-50,
-//				_body.GetWorldCenter().x*30+50,
-//				_body.GetWorldCenter().y*30+50
-//				);
-//			sprite.graphics.lineStyle(3,0x00ff00);
-//			sprite.graphics.drawRect(
-//				(bounds.x+bounds.width/2)-50,
-//				(bounds.y+bounds.height/2)-50,
-//				(bounds.x+bounds.width/2)+50,
-//				(bounds.y+bounds.height/2)+50
-//			);
+
 			bmpData.draw(sprite, new Matrix( 1, 0, 0, 1, - bounds.x, - bounds.y ));
-			trace("bmpdata",bmpData.width,bmpData.height);
-//			_ce.stage.addChild(sprite);
-			//				_ce.stage.addChild(new Bitmap(bmpData));
-			var texture:Texture = Texture.fromBitmapData(bmpData);
-			var image:Image = new Image(texture);
+//			trace("bmpdata",bmpData.width,bmpData.height);
+
+//			var texture:Texture = Texture.fromBitmapData(bmpData);
+//			var image:Image = new Image(texture);
 			
-			_view = image ;
+//			_view = image ;
+			Assets.BMPData[this] = {item:this,value:bmpData};
+			
 			var spriteCenter:b2Vec2 = new b2Vec2(sprite.width/2,sprite.height/2);
 			this.offsetX = (bounds.x+bounds.width/2);//17;
 			this.offsetY = (bounds.y+bounds.height/2);
-			trace(offsetX,offsetY);
+//			trace(offsetX,offsetY);
 		}
 	
 	}

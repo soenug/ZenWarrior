@@ -40,6 +40,7 @@ package citrus.utils.objectmakers
 	import citrus.objects.rube.RubeTeleporter;
 	import citrus.objects.rube.RubeTreadmill;
 	import citrus.physics.box2d.Box2D;
+	
 	import starling.display.Image;
 	import starling.textures.Texture;
 	
@@ -49,18 +50,14 @@ package citrus.utils.objectmakers
 		//-----------------------------------------------------------------------------------------
 		//------------------------------------------------------------------ Function - constructor
 		//-----------------------------------------------------------------------------------------
-		public function ObjectMakerStarling2():void 
-		{
-			//-------------------------------------------------------
-			//-------------------------------------------------------
-		}
+		public function ObjectMakerStarling2():void {}
 		//-----------------------------------------------------------------------------------------
 		//------------------------------------------------------------------------ Importation RUBE
 		//-----------------------------------------------------------------------------------------
 		
 		public static function FromRUBE( JSONData:String, vCustomClasses:Vector.<Class> = null ,  ce:StarlingCitrusEngine = null):Vector.<IRubeObject> 
 		{
-			_ce = ce;
+			_ce = CitrusEngine.getInstance();
 			
 			CitrusObject.hideParamWarnings = true;
 			//-------------------------------------------------------
@@ -117,10 +114,16 @@ package citrus.utils.objectmakers
 				//---------------------------------------------------
 				rube = getRubeObject( oBody, position, vCustomClasses );
 				//---------------------------------------------------
+				
 				_ce.state.add( rube as Box2DPhysicsObject );
 
 				vRubeObjects.push( rube );				
 			}
+//			var ce:CitrusEngine = CitrusEngine.getInstance();
+//			for each (var object:Box2DPhysicsObject in vRubeObjects)
+//			ce.state.add(object);
+				
+//			return vRubeObjects;
 		}
 		//-----------------------------------------------------------------------------------------
 		//---------------------------------------------------------- Return the specify rube object
