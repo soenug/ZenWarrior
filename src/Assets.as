@@ -179,7 +179,10 @@ package
 		}
 	
 		public static function destroyAssets():void{
-			
+//			for each(var texture:Texture in gameTextures){
+//				if(texture)
+//					texture.dispose();
+//			}
 		}
 	}
 	

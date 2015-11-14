@@ -99,6 +99,8 @@ package
 		
 			super.initialize();
 			
+			Assets.destroyAssets();
+			
 			particleList= new Vector.<Particle>();
 			totem = new Point();
 			
@@ -1062,9 +1064,9 @@ package
 			_ce.stage.removeEventListener(MouseEvent.MOUSE_DOWN, touchStart);
 			_ce.stage.removeEventListener(MouseEvent.MOUSE_UP, touchEnd);
 			_ce.stage.removeEventListener(Event.ENTER_FRAME, enterFrame);
-//			_ce.removeChild(zenBar);
-//			_ce.removeChild(line);
-			_ce.removeChildren();
+			_ce.removeChild(zenBar);
+			_ce.removeChild(line);
+//			_ce.removeChildren();
 			
 			Assets.gameTextures["platform"].dispose();
 			Assets.gameTextures["platform"] = null;
