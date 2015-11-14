@@ -140,7 +140,7 @@ package
 			trace((- minP.x + maxP.x),(- minP.y + maxP.y));
 	
 			for each(var vert:Vector.<b2Vec2> in allVertices){
-				sprite.graphics.beginMaterialFill(new FlatColorMaterial(0x888888));
+				sprite.graphics.beginMaterialFill(Assets.GRAY_COLOR_MATERIAL);
 				sprite.graphics.moveTo(vert[vert.length-1].x*30,vert[vert.length-1].y*30);
 				for(var i:int = 0 ; i < vert.length; i++){
 					

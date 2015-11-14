@@ -20,7 +20,7 @@ package
 			super(name, params);
 			
 			var circle:Shape = new Shape();
-			var material:StandardMaterial = new StandardMaterial();
+			var material:StandardMaterial = Assets.STANDARD_MATERIAL;
 			var radius:int = Math.random()*180+20;
 			var offset:Number = .7;
 			
