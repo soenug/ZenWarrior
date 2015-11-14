@@ -2,10 +2,11 @@ package
 {
 	import flash.system.ApplicationDomain;
 	
-	import citrus.core.IState;
-	import citrus.core.starling.StarlingState;
-	import citrus.core.starling.StarlingCitrusEngine;
 	import bronzeshark.utils.BronzesharkLevelManager;
+	
+	import citrus.core.IState;
+	import citrus.core.starling.StarlingCitrusEngine;
+	import citrus.core.starling.StarlingState;
 	
 	[SWF(backgroundColor="#222222", frameRate="60", width="800", height="600")]
 	public class ZenWarrior extends StarlingCitrusEngine
@@ -54,6 +55,13 @@ package
 			console.addCommand("pause", pauseGame);
 			console.addCommand("goto", goToLevel);
 			console.addCommand("list", listLevels);
+			console.addCommand("generate", generateEnemies);
+		}
+		
+		private function generateEnemies(count:int):void
+		{
+			(state as StarlingGameState).generateThrowingEnemy(count);
+			
 		}
 		
 		private function listLevels():void

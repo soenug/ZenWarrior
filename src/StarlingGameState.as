@@ -195,7 +195,7 @@ package
 			
 			//add some things to stage
 			//generateParticles();
-			generateThrowingEnemy();
+			generateThrowingEnemy(6);
 			
 			//cheat on or cheat off
 			addCheatSettings();
@@ -289,16 +289,18 @@ package
 			}
 		}
 		
-		private function generateThrowingEnemy():void{
+		public function generateThrowingEnemy(count:Number):void{
 			
-			timer = new Timer(500);
-			timer.start();
-			timer.addEventListener(TimerEvent.TIMER, throwAttack );
+			if(!timer){
+				timer = new Timer(500);
+				timer.start();
+				timer.addEventListener(TimerEvent.TIMER, throwAttack );
+			}
 			
 			if(!skullbabyList)
 				skullbabyList = new Vector.<Skullbaby>();
 			
-			var count:int = 6;
+//			var count:int = 6;
 			
 			while(count--){
 				
