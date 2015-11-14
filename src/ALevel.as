@@ -64,11 +64,16 @@ package
 		
 		
 		override public function initialize():void {
+			
+			//does the level exist
+			if(!_level)
+				return;
+			
 			super.initialize();
 			
 			var box2d:Box2D = new Box2D("Box2D");
 			add(box2d);
-	
+			
 			var JSONData:String = Assets.getJSON(_level);
 			objectsUsed.push( Ground );
 			
