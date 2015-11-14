@@ -7,15 +7,46 @@ package bronzeshark.utils {
 	 */
 	public class BronzesharkLevelManager extends citrus.utils.LevelManager{
 		
+		protected var currentIndexThatIsntFuckingPrivateAndGayAssReadOnlyYouDickWadFucks:Number;
+		
 		public function BronzesharkLevelManager(ALevel:Class) {
 			super(ALevel);
+			currentIndexThatIsntFuckingPrivateAndGayAssReadOnlyYouDickWadFucks = currentIndex;
 		}
 	
 		override public function gotoLevel(index:uint=0):void{
 			
-			currentLevel = ALevel(new levels[currentIndex](levels[currentIndex]));
+			if (index != 0)
+				currentIndexThatIsntFuckingPrivateAndGayAssReadOnlyYouDickWadFucks = index - 1;
+			
+			currentLevel = ALevel(
+				new levels[currentIndexThatIsntFuckingPrivateAndGayAssReadOnlyYouDickWadFucks]
+				(levels[currentIndexThatIsntFuckingPrivateAndGayAssReadOnlyYouDickWadFucks]));
 				
 			onLevelChanged.dispatch(currentLevel);
+		}
+		
+		override public function nextLevel():void {
+			
+			if (currentIndexThatIsntFuckingPrivateAndGayAssReadOnlyYouDickWadFucks < levels.length - 1) {
+				++currentIndexThatIsntFuckingPrivateAndGayAssReadOnlyYouDickWadFucks;
+			}
+			
+			gotoLevel();
+		}
+		
+		override public function prevLevel():void {
+			
+			if (currentIndexThatIsntFuckingPrivateAndGayAssReadOnlyYouDickWadFucks > 0) {
+				--currentIndexThatIsntFuckingPrivateAndGayAssReadOnlyYouDickWadFucks;
+			}
+			
+			gotoLevel();
+		}
+		
+		override public function get currentIndex():uint
+		{
+			return currentIndexThatIsntFuckingPrivateAndGayAssReadOnlyYouDickWadFucks;
 		}
 	}
 	
