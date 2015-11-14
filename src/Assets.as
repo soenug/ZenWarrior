@@ -48,9 +48,9 @@ package
 		[Embed(source="../rube/testlevel.json", mimeType="application/octet-stream")]
 		private static const TestLevel:Class;
 		
-		public static var BMPData:Vector.<Object> = new Vector.<Object>();
+//		public static var BMPData:Vector.<Object> = new Vector.<Object>();
 		private static var JSONAssets:Dictionary = new Dictionary();
-		private static var gameTextures:Dictionary = new Dictionary();
+		public static var gameTextures:Dictionary = new Dictionary();
 		private static var gameTextureAtlas:TextureAtlas;
 		
 		//LIST ALL STRINGS HERE
@@ -177,18 +177,9 @@ package
 				
 				throw new Error("Could not create view");
 		}
-		
-		public static function loadDynamicTextures():void{
-			trace("loading dynamic textures" );
-			for each(var obj:Object in BMPData){
-				trace(obj);
-				trace(obj.item);
-				var citrusSprite:CitrusSprite = (obj.item as CitrusSprite);
-				var bmpData:BitmapData = (obj.value as BitmapData);
-				var texture:Texture = Texture.fromBitmapData(bmpData);
-				var image:Image = new Image(texture);
-				citrusSprite.view = image ;
-			}
+	
+		public static function destroyAssets():void{
+			
 		}
 	}
 	

@@ -37,6 +37,7 @@ package
 	import starling.filters.ColorMatrixFilter;
 	import starling.textures.Texture;
 	import starling.utils.AssetManager;
+	import citrus.core.CitrusObject;
 
 	public class StarlingGameState extends StarlingState
 	{
@@ -99,8 +100,6 @@ package
 		
 			super.initialize();
 			
-			
-			
 			particleList= new Vector.<Particle>();
 			totem = new Point();
 			
@@ -108,7 +107,7 @@ package
 			loadAssets();
 			
 			 //create the physics
-			_box2D = new Box2D("box2D");
+			_box2D = new Box2D("Box2D");
 			add(_box2D);
 			_box2D.world.SetGravity(new b2Vec2(0,0));
 			_box2D.world.SetContactListener(new GameContactListener());
@@ -1070,6 +1069,19 @@ package
 			_totem = value;
 		}
 
-
+		override public function destroy():void{
+			timer.removeEventListener(TimerEvent.TIMER, throwAttack );
+			_ce.stage.removeEventListener(MouseEvent.MOUSE_DOWN, touchStart);
+			_ce.stage.removeEventListener(MouseEvent.MOUSE_UP, touchEnd);
+			_ce.stage.removeEventListener(Event.ENTER_FRAME, enterFrame);
+//			_ce.removeChild(zenBar);
+//			_ce.removeChild(line);
+			_ce.removeChildren();
+			
+			Assets.gameTextures["platform"].dispose();
+			Assets.gameTextures["platform"] = null;
+			
+			super.destroy();
+		}
 	}
 }

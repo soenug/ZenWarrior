@@ -18,9 +18,6 @@ package
 
 	public class LargePlatform extends Ground
 	{
-		public var bmpData:BitmapData;
-		private var texture:Texture;
-		
 	
 		public function LargePlatform(name:String, params:Object=null, oBody:Object=null)
 		{
@@ -126,37 +123,27 @@ package
 //			trace(sprite.width,sprite.height);
 			
 			//do view = sprite>bmp>texture>image 
-			bmpData = new BitmapData(sprite.width, sprite.height, true, 0x000000);
+			var bmpData:BitmapData = new BitmapData(sprite.width, sprite.height, true, 0x000000);
 			var bounds:Rectangle = sprite.getBounds(sprite);
 
 			bmpData.draw(sprite, new Matrix( 1, 0, 0, 1, - bounds.x, - bounds.y ));
-//			trace("bmpdata",bmpData.width,bmpData.height);
 
-			var texture:Texture = Texture.fromBitmapData(bmpData);
-			var image:Image = new Image(texture);
+			if(!Assets.gameTextures["platform"]){
+				var texture:Texture = Texture.fromBitmapData(bmpData);
+				Assets.gameTextures["platform"] = texture;
+			}
+
+			var image:Image = new Image(Assets.getTexture("platform"));
+			
+			bmpData.dispose();
 			
 			_view = image ;
-			Assets.BMPData.push({item:this,value:bmpData});
 			
 			var spriteCenter:b2Vec2 = new b2Vec2(sprite.width/2,sprite.height/2);
 			this.offsetX = (bounds.x+bounds.width/2);//17;
 			this.offsetY = (bounds.y+bounds.height/2);
-//			trace(offsetX,offsetY);
-		
-			
+
 		}
-		
-//		override public function update(timeDelta:Number):void{
-//			super.update(timeDelta);
-//			trace("update...",this.ID);
-//			if(!texture){
-//				trace("creating view...");
-//				texture = Texture.fromBitmapData(bmpData);
-//				var image:Image = new Image(texture);
-//				
-//				_view = image ;
-//			}
-//		}
 	
 	}
 }

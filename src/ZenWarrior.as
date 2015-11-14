@@ -3,6 +3,7 @@ package
 	import flash.system.ApplicationDomain;
 	
 	import citrus.core.IState;
+	import citrus.core.starling.StarlingState;
 	import citrus.core.starling.StarlingCitrusEngine;
 	import bronzeshark.utils.BronzesharkLevelManager;
 	
@@ -30,6 +31,7 @@ package
 		private function _onLevelChanged(lvl:ALevel):void {
 			trace("level changed");
 			
+//			(state as StarlingState).dispose();
 			state = lvl;
 			
 			lvl.lvlEnded.add(_nextLevel);
@@ -47,8 +49,6 @@ package
 			
 			state = levelManager.currentLevel as IState;
 		}
-		
-		
 		
 		private function addConsoleCommands():void{
 			console.addCommand("pause", pauseGame);
