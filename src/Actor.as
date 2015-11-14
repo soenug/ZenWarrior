@@ -36,7 +36,7 @@ package
 			_healthRegen = params.healthRegen;
 			_healingTimer = params.healingTimer;
 			_healingMultiplier = params.healingMultiplier;		
-			trace(name);
+			//trace(name);
 			
 			//only healing enemies have this bonus
 			if(_healingTimer>0){
@@ -66,7 +66,7 @@ package
 		
 		protected function onAnimationComplete(animation:String):void
 		{
-			trace(name,"'s ", animation ,"animation just completed.");
+			//trace(name,"'s ", animation ,"animation just completed.");
 			if(animation==name+Assets.DIE)
 				kill = true;
 		}	
@@ -198,13 +198,13 @@ package
 				//check if hit should register based on states
 				if(a2.state==s2.state){
 					temp =  (s1.vulnerability*a1.defense)*(s2.damage*a2.attack);	//settle damage to a1
-					trace(s2.name + " deals " + temp + " damage to " + s1.name);
+					//trace(s2.name + " deals " + temp + " damage to " + s1.name);
 					a1.hurt(temp);
 					
 					
 					temp = (s2.vulnerability*a2.defense)*(s2.recoil*a2.attack);	//apply recoil to a2
 					a2.hurt(temp);
-					trace(s2.name + " suffers " + temp + " in recoil!");
+					//trace(s2.name + " suffers " + temp + " in recoil!");
 				}
 			}
 			
@@ -214,11 +214,11 @@ package
 				if(a1.state==s1.state){
 					temp = (s2.vulnerability*a2.defense)*(s1.damage*a1.attack);	//settle damage to a2
 					a2.hurt(temp);
-					trace(s1.name + " deals " + temp + " damage to " + s2.name);
+					//trace(s1.name + " deals " + temp + " damage to " + s2.name);
 					
 					temp =(s1.vulnerability*a1.defense)*(s1.recoil*a1.attack);	//apply recoil to a1
 					a1.hurt(temp);
-					trace("" + s1.name + " suffers " + temp + " in recoil!" );
+					//trace("" + s1.name + " suffers " + temp + " in recoil!" );
 				}
 		}
 

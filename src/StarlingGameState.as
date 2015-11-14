@@ -18,27 +18,24 @@ package
 	
 	import caurina.transitions.Tweener;
 	
-	import starling.core.Starling;
-	import citrus.core.starling.StarlingCitrusEngine;
 	import citrus.core.starling.StarlingState;
 	import citrus.datastructures.PoolObject;
 	import citrus.objects.Box2DObjectPool;
 	import citrus.objects.CitrusSprite;
 	import citrus.objects.CitrusSpritePool;
-	import citrus.objects.rube.IRubeObject;
 	import citrus.physics.box2d.Box2D;
-	import citrus.utils.objectmakers.ObjectMakerStarling2;
 	import citrus.view.ACitrusCamera;
+	import citrus.view.spriteview.SpriteView;
 	import citrus.view.starlingview.StarlingArt;
 	import citrus.view.starlingview.StarlingCamera;
 	import citrus.view.starlingview.StarlingView;
 	
 	import starling.display.Image;
+	import starling.display.Sprite;
 	import starling.events.Event;
 	import starling.filters.ColorMatrixFilter;
 	import starling.textures.Texture;
 	import starling.utils.AssetManager;
-	import citrus.core.CitrusObject;
 
 	public class StarlingGameState extends StarlingState
 	{
@@ -186,6 +183,7 @@ package
 			_camera.reset();
 		
 			//add some event listeners
+//			var stageSprite:Sprite = ((view as SpriteView).viewRoot as Sprite);
 			_ce.stage.addEventListener(MouseEvent.MOUSE_DOWN, touchStart);
 			_ce.stage.addEventListener(MouseEvent.MOUSE_UP, touchEnd);
 			_ce.stage.addEventListener(Event.ENTER_FRAME, enterFrame, false, 0,true);
@@ -493,7 +491,7 @@ package
 		
 		override public function update(timeDelta:Number):void{
 
-			trace(starlingart);
+//			trace(starlingart);
 //			if(starlingart){
 				if(!colorFilter){
 					colorFilter = new ColorMatrixFilter();
@@ -527,7 +525,7 @@ package
 //			if(!particleCount){
 				
 //			}
-			trace(particlePool.length);
+//			trace(particlePool.length);
 			
 			resetParticleCount();
 			Particle.updateAngle();
@@ -604,10 +602,10 @@ package
 				var shiftX:Number = screenWidth*(i-1);
 				for(var j:int = 0; j <3; j++){
 					var shiftY:Number = screenHeight*(j-1);
-					trace(
-						Math.floor(shiftX+(view as StarlingView).viewRoot.x),
-						Math.floor(shiftY+(view as StarlingView).viewRoot.y)
-					);
+//					trace(
+//						Math.floor(shiftX+(view as StarlingView).viewRoot.x),
+//						Math.floor(shiftY+(view as StarlingView).viewRoot.y)
+//					);
 					if(particleCount[i][j]<particlesPerRegionLimit){
 						/*generate more particles iff count permits
 						and this is not the current region
@@ -651,7 +649,7 @@ package
 				}
 			}
 			
-			trace(counter,sum,particlePool.length);
+//			trace(counter,sum,particlePool.length);
 			
 			zenBar.graphics.clear();
 			updateHUD(player);
@@ -1061,8 +1059,8 @@ package
 
 		override public function destroy():void{
 			timer.removeEventListener(TimerEvent.TIMER, throwAttack );
-			removeEventListener(MouseEvent.MOUSE_DOWN, touchStart);
-			removeEventListener(MouseEvent.MOUSE_UP, touchEnd);
+			_ce.stage.removeEventListener(MouseEvent.MOUSE_DOWN, touchStart);
+			_ce.stage.removeEventListener(MouseEvent.MOUSE_UP, touchEnd);
 			_ce.stage.removeEventListener(Event.ENTER_FRAME, enterFrame);
 //			_ce.removeChild(zenBar);
 //			_ce.removeChild(line);

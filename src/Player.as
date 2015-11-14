@@ -68,6 +68,7 @@ package
 		
 		public function Player(name:String, params:Object=null)
 		{
+			
 			_ce = CitrusEngine.getInstance();
 			_box2D = _ce.state.getFirstObjectByType(Box2D) as Box2D;
 			
@@ -331,7 +332,7 @@ package
 				grounded = true;
 				
 				groundContacts.push(contact);
-				trace("Timer stopped at ",timer.currentCount );
+//				trace("Timer stopped at ",timer.currentCount );
 				timer.stop();
 			}
 			
@@ -357,7 +358,7 @@ package
 					timer.reset();
 					timer.start();
 				}
-				trace("Timer started at ",timer.currentCount );
+				//trace("Timer started at ",timer.currentCount );
 //				
 //				if(colorFilter){
 //					colorFilter.reset();
@@ -449,6 +450,10 @@ package
 			
 			//update previous state
 			_lastState = _state;
+		}
+		
+		override public function destroy():void{
+			timer.removeEventListener(TimerEvent.TIMER, startFallAnimation);
 		}
 		
 	}

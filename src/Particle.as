@@ -64,7 +64,7 @@ package
 		public static function updateAngle():void{
 			angle+=.25;
 			angle%=180;
-			trace(angle);
+//			trace(angle);
 		}
 	}
 }

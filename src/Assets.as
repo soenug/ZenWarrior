@@ -170,7 +170,7 @@ package
 				
 			}else if(view = getAnimationSequence(name)){
 				
-				trace("Created AnimationSequence view with",name);
+//				trace("Created AnimationSequence view with",name);
 				return view;
 				
 			}else
