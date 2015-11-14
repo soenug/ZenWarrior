@@ -1,10 +1,10 @@
 package
 {
 	import flash.display.Loader;
-	import flash.events.Event;
-	
+	import flash.system.ApplicationDomain;
+	import citrus.core.IState;
 	import citrus.core.starling.StarlingCitrusEngine;
-	
+	import citrus.utils.LevelManager;
 	import starling.core.Starling;
 	
 	[SWF(backgroundColor="#222222", frameRate="60", width="800", height="600")]
@@ -12,34 +12,41 @@ package
 	{
 		private var _starling:Starling;
 		private var loader:Loader;
-		public function ZenWarrior()
-		{
+		//In your Main class :
+		public function ZenWarrior() {
 			
-			super();
-			
-//			state = new Assets.Level1.content();
-//			loader = new Loader();
-//			loader.contentLoaderInfo.addEventListener(Event.COMPLETE, onLoad);
-//			loader.load(new Assets.Level1());
+			levelManager = new LevelManager(ALevel);
+			levelManager.applicationDomain = ApplicationDomain.currentDomain; // to be able to load your SWF level on iOS
+			levelManager.onLevelChanged.add(_onLevelChanged);
+			levelManager.levels = [
+				 [Level1,"level1"]
+				,[TestLevel,"testlevel"]
+			];
+			levelManager.gotoLevel(); //load the first level, you can change the index. You can also call it later.
 		}
 		
-		protected function onLoad(e:Event):void
-		{
-			setUpStarling(true);
-//			state = new Assets.Level1();(e.target.loader.content);
-//			
-//			loader.removeEventListener(Event.COMPLETE, onLoad);
-//			loader.unloadAndStop(true);
-//			
+		private function _onLevelChanged(lvl:ALevel):void {
+			
+			state = lvl;
+			
+			lvl.lvlEnded.add(_nextLevel);
+			lvl.restartLevel.add(_restartLevel);
 		}
 		
-		override public function initialize():void {
-			setUpStarling(true);
+		private function _nextLevel():void {
 			
+			levelManager.nextLevel();
 		}
-//	
-		override public function handleStarlingReady():void {
-			state = new StarlingGameState();
+		
+		private function _restartLevel():void {
+			
+			state = levelManager.currentLevel as IState;
 		}
+		
+		// Note that you must create an abstract class : Level1 and Level2 extends ALevel 
+		// which extends the State or StarlingState class. From our example :
+		
 	}
+	
+	
 }

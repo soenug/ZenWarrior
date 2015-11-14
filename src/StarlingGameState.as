@@ -18,7 +18,6 @@ package
 	
 	import caurina.transitions.Tweener;
 	
-	import citrus.core.CitrusObject;
 	import citrus.core.starling.StarlingCitrusEngine;
 	import citrus.core.starling.StarlingState;
 	import citrus.datastructures.PoolObject;
@@ -26,7 +25,6 @@ package
 	import citrus.objects.CitrusSprite;
 	import citrus.objects.CitrusSpritePool;
 	import citrus.objects.rube.IRubeObject;
-	import citrus.physics.APhysicsEngine;
 	import citrus.physics.box2d.Box2D;
 	import citrus.utils.objectmakers.ObjectMakerStarling2;
 	import citrus.view.ACitrusCamera;
@@ -34,9 +32,7 @@ package
 	import citrus.view.starlingview.StarlingCamera;
 	import citrus.view.starlingview.StarlingView;
 	
-	import starling.display.DisplayObject;
 	import starling.display.Image;
-	import starling.display.Sprite;
 	import starling.events.Event;
 	import starling.filters.ColorMatrixFilter;
 	import starling.textures.Texture;
@@ -125,8 +121,6 @@ package
 			
 			var vCustomClass:Vector.<Class> = new Vector.<Class>();
 			vCustomClass.push( Ground );
-			
-//			trace(JSONData.length);
 			
 			var vRubeObjects:Vector.<IRubeObject> = ObjectMakerStarling2.FromRUBE( 
 				JSONData,
