@@ -1,11 +1,8 @@
 package
 {
-	import flash.events.Event;
 	import flash.utils.getDefinitionByName;
 	import flash.utils.getQualifiedClassName;
 	
-	import citrus.core.CitrusObject;
-	import citrus.core.State;
 	import citrus.core.starling.StarlingState;
 	import citrus.objects.rube.IRubeObject;
 	import citrus.physics.box2d.Box2D;
@@ -13,7 +10,6 @@ package
 	
 	import org.osflash.signals.Signal;
 	
-	import starling.core.Starling;
 	import starling.display.Image;
 	import starling.textures.Texture;
 	
