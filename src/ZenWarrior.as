@@ -4,7 +4,7 @@ package
 	
 	import citrus.core.IState;
 	import citrus.core.starling.StarlingCitrusEngine;
-	import citrus.utils.LevelManager;
+	import bronzeshark.utils.BronzesharkLevelManager;
 	
 	[SWF(backgroundColor="#222222", frameRate="60", width="800", height="600")]
 	public class ZenWarrior extends StarlingCitrusEngine
@@ -15,12 +15,12 @@ package
 			
 			setUpStarling(true);
 			
-			levelManager = new LevelManager(ALevel);
+			levelManager = new BronzesharkLevelManager(ALevel);
 			levelManager.applicationDomain = ApplicationDomain.currentDomain; // to be able to load your SWF level on iOS
 			levelManager.onLevelChanged.add(_onLevelChanged);
 			levelManager.levels = [
-				 [Level1,Level1]
-				,[TestLevel,TestLevel]
+				 Level1
+				,TestLevel
 			];
 			levelManager.gotoLevel(); //load the first level, you can change the index. You can also call it later.
 			

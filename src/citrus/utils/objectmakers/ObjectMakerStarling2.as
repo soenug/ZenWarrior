@@ -6,15 +6,11 @@
 package citrus.utils.objectmakers 
 {
 
-	import flash.display.BitmapData;
 	import flash.geom.Point;
-	import flash.utils.getDefinitionByName;
 	import flash.utils.getQualifiedClassName;
 	
-	import Box2D.Collision.Shapes.b2PolygonShape;
 	import Box2D.Common.Math.b2Vec2;
 	import Box2D.Dynamics.b2World;
-	import Box2D.Dynamics.Contacts.b2Contact;
 	import Box2D.Dynamics.Joints.b2DistanceJointDef;
 	import Box2D.Dynamics.Joints.b2FrictionJointDef;
 	import Box2D.Dynamics.Joints.b2JointDef;
@@ -24,11 +20,8 @@ package citrus.utils.objectmakers
 	
 	import citrus.core.CitrusEngine;
 	import citrus.core.CitrusObject;
-	import citrus.core.IState;
 	import citrus.core.starling.StarlingCitrusEngine;
 	import citrus.objects.Box2DPhysicsObject;
-	import citrus.objects.CitrusSprite;
-	import citrus.objects.platformer.box2d.Hero;
 	import citrus.objects.rube.IRubeObject;
 	import citrus.objects.rube.RubeCoin;
 	import citrus.objects.rube.RubeEnemy;
@@ -40,9 +33,6 @@ package citrus.utils.objectmakers
 	import citrus.objects.rube.RubeTeleporter;
 	import citrus.objects.rube.RubeTreadmill;
 	import citrus.physics.box2d.Box2D;
-	
-	import starling.display.Image;
-	import starling.textures.Texture;
 	
 	public class ObjectMakerStarling2 
 	{
