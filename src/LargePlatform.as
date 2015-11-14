@@ -10,6 +10,7 @@ package
 	
 	import starling.display.Image;
 	import starling.display.Shape;
+	import starling.display.materials.FlatColorMaterial;
 	import starling.textures.Texture;
 
 	public class LargePlatform extends Ground
@@ -165,7 +166,7 @@ package
 			
 //			sprite.graphics.moveTo(allVertices[0][0].x*30,allVertices[0][0].y*30);
 			for each(var vert:Vector.<b2Vec2> in allVertices){
-				sprite.graphics.beginTextureFill(texture, new Matrix( 1, 0, 0, 1, minP.x - maxP.x, minP.y - maxP.y ));
+				sprite.graphics.beginMaterialFill(new FlatColorMaterial(0x888888), new Matrix( 1, 0, 0, 1, minP.x - maxP.x, minP.y - maxP.y ));
 				sprite.graphics.moveTo(vert[vert.length-1].x*30,vert[vert.length-1].y*30);
 				for(var i:int = 0 ; i < vert.length; i++){
 					
