@@ -53,6 +53,7 @@ package
 			var maxP:b2Vec2 = new b2Vec2(0,0);
 			var path:Vector.<Number> = new Vector.<Number>();
 			var commands:Vector.<int> = new Vector.<int>();
+			var allVertices:Vector.<Vector.<b2Vec2>> = new Vector.<Vector.<b2Vec2>>();
 			//------------------------------------------------------
 			for ( var i:int = 0; i < max; i++ ) 
 			{
@@ -85,6 +86,7 @@ package
 					path.push(vVertices[0].x*30,vVertices[0].y*30);
 					var scale:Number = 30;
 //					sprite.graphics.moveTo(vVertices[0].x*scale,vVertices[0].y*scale);
+					allVertices.push(vVertices);
 					for each(var vector:b2Vec2 in vVertices){
 						if(vector.x*30>maxP.x){
 							maxP.x = vector.x*30;
@@ -102,7 +104,9 @@ package
 						path.push(vector.x*30,vector.y*30);
 //						trace(vector.x*30,vector.y*30);
 						commands.push(2);
+	
 					}
+//					allVertices.push(vVertices[0]);
 					path.push(vVertices[0].x*30,vVertices[0].y*30);
 					commands.push(2);
 					
@@ -158,13 +162,19 @@ package
 			trace(minP.y - maxP.y );
 			
 			sprite.graphics.beginTextureFill(texture, new Matrix( 1, 0, 0, 1, minP.x - maxP.x, minP.y - maxP.y ));
-			sprite.graphics.moveTo(vVertices[0].x*30,vVertices[0].y*30);
-			for(var i:int =0 ; i < vVertices.length; i++){
 			
-				var v:b2Vec2 = vVertices[i];
-				sprite.graphics.lineTo(v.x*30,v.y*30);
+//			sprite.graphics.moveTo(allVertices[0][0].x*30,allVertices[0][0].y*30);
+			for each(var vert:Vector.<b2Vec2> in allVertices){
+				sprite.graphics.moveTo(vert[vert.length-1].x*30,vert[vert.length-1].y*30);
+				for(var i:int = 0 ; i < vert.length; i++){
 					
+					var v:b2Vec2 = vert[i];
+					sprite.graphics.lineTo(v.x*30,v.y*30);
+					
+				}
+				sprite.graphics.lineTo(vert[0].x*30,vert[0].y*30);
 			}
+			
 			sprite.graphics.endFill();
 			_view = sprite;
 			
