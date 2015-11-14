@@ -1044,12 +1044,12 @@ package
 			_ce.removeChild(line);
 //			_ce.removeChildren();
 			
-			Assets.gameTextures["platform"].dispose();
-			Assets.gameTextures["platform"] = null;
+//			Assets.gameTextures["platform"].dispose();
+//			Assets.gameTextures["platform"] = null;
 			
-			for each(var obj:Object in Assets.gameTextures){
-				trace(obj);
-			}
+//			for each(var obj:Object in Assets.gameTextures){
+//				trace(obj);
+//			}
 			
 			super.destroy();
 		}

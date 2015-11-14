@@ -1,8 +1,5 @@
 package
 {
-	import flash.display.Bitmap;
-	import flash.display.BitmapData;
-	import flash.display.Shape;
 	import flash.geom.Matrix;
 	import flash.geom.Rectangle;
 	
@@ -10,10 +7,9 @@ package
 	import Box2D.Collision.Shapes.b2PolygonShape;
 	import Box2D.Collision.Shapes.b2Shape;
 	import Box2D.Common.Math.b2Vec2;
-	import Box2D.Dynamics.b2World;
 	
 	import starling.display.Image;
-	import starling.display.Sprite;
+	import starling.display.Shape;
 	import starling.textures.Texture;
 
 	public class LargePlatform extends Ground
@@ -52,8 +48,9 @@ package
 			
 			//create a shape for drawing
 			var sprite:Shape = new Shape();
-//			sprite.graphics.lineStyle(2,0xFF0000);
-			sprite.graphics.beginFill(0x888888);
+		
+			var minP:b2Vec2 = new b2Vec2(0,0);
+			var maxP:b2Vec2 = new b2Vec2(0,0);
 			var path:Vector.<Number> = new Vector.<Number>();
 			var commands:Vector.<int> = new Vector.<int>();
 			//------------------------------------------------------
@@ -84,20 +81,32 @@ package
 				
 					
 					//add the vertices to path
-//					commands.push(1);
-//					path.push(vVertices[0].x*30,vVertices[0].y*30);
+					commands.push(1);
+					path.push(vVertices[0].x*30,vVertices[0].y*30);
 					var scale:Number = 30;
-					sprite.graphics.moveTo(vVertices[0].x*scale,vVertices[0].y*scale);
+//					sprite.graphics.moveTo(vVertices[0].x*scale,vVertices[0].y*scale);
 					for each(var vector:b2Vec2 in vVertices){
-						sprite.graphics.lineTo(vector.x*scale,vector.y*scale);
-//						path.push(vector.x*30,vector.y*30);
+						if(vector.x*30>maxP.x){
+							maxP.x = vector.x*30;
+						}
+						if(vector.y*30>maxP.y){
+							maxP.y = vector.y*30;
+						}
+						if(vector.x*30<minP.x){
+							minP.x = vector.x*30;
+						}
+						if(vector.y*30<minP.y){
+							minP.y = vector.y*30;
+						}
+//						sprite.graphics.lineTo(vector.x*scale,vector.y*scale);
+						path.push(vector.x*30,vector.y*30);
 //						trace(vector.x*30,vector.y*30);
-//						commands.push(2);
+						commands.push(2);
 					}
-//					path.push(vVertices[0].x*30,vVertices[0].y*30);
-//					commands.push(2);
+					path.push(vVertices[0].x*30,vVertices[0].y*30);
+					commands.push(2);
 					
-					sprite.graphics.lineTo(vVertices[0].x*scale,vVertices[0].y*scale);
+//					sprite.graphics.lineTo(vVertices[0].x*scale,vVertices[0].y*scale);
 					//remove the last command
 					
 					
@@ -119,29 +128,49 @@ package
 				_fixtureDef.shape = shape;
 				_body.CreateFixture( _fixtureDef );		
 			}
-
+			
+			
+			
+	
 //			trace(sprite.width,sprite.height);
 			
 			//do view = sprite>bmp>texture>image 
-			var bmpData:BitmapData = new BitmapData(sprite.width, sprite.height, true, 0x000000);
-			var bounds:Rectangle = sprite.getBounds(sprite);
+//			var bmpData:BitmapData = new BitmapData(sprite.width, sprite.height, true, 0x000000);
+//			var bounds:Rectangle = sprite.getBounds(sprite);
+//
+//			bmpData.draw(sprite, new Matrix( 1, 0, 0, 1, - bounds.x, - bounds.y ));
+//
+//			if(!Assets.gameTextures["platform"]){
+//				var texture:Texture = Texture.fromBitmapData(bmpData);
+//				Assets.gameTextures["platform"] = texture;
+//			}
+//
+//			var image:Image = new Image(Assets.getTexture("platform"));
+//			
+//			bmpData.dispose();
+			
+//			_view = new Image(texture) ;
 
-			bmpData.draw(sprite, new Matrix( 1, 0, 0, 1, - bounds.x, - bounds.y ));
-
-			if(!Assets.gameTextures["platform"]){
-				var texture:Texture = Texture.fromBitmapData(bmpData);
-				Assets.gameTextures["platform"] = texture;
+			var texture:Texture = Assets.getAtlas().getTexture("platform"+"0000");
+			
+			sprite.graphics.lineStyle(5,0xFF0000);
+			trace(minP.x - maxP.x);
+			trace(minP.y - maxP.y );
+			
+			sprite.graphics.beginTextureFill(texture, new Matrix( 1, 0, 0, 1, minP.x - maxP.x, minP.y - maxP.y ));
+			sprite.graphics.moveTo(vVertices[0].x*30,vVertices[0].y*30);
+			for(var i:int =0 ; i < vVertices.length; i++){
+			
+				var v:b2Vec2 = vVertices[i];
+				sprite.graphics.lineTo(v.x*30,v.y*30);
+					
 			}
-
-			var image:Image = new Image(Assets.getTexture("platform"));
+			sprite.graphics.endFill();
+			_view = sprite;
 			
-			bmpData.dispose();
-			
-			_view = image ;
-			
-			var spriteCenter:b2Vec2 = new b2Vec2(sprite.width/2,sprite.height/2);
-			this.offsetX = (bounds.x+bounds.width/2);//17;
-			this.offsetY = (bounds.y+bounds.height/2);
+//			var spriteCenter:b2Vec2 = new b2Vec2(sprite.width/2,sprite.height/2);
+			this.offsetX = ((- minP.x + maxP.x)/2);//17;
+			this.offsetY = ((-minP.y + maxP.y )/2);
 
 		}
 	
