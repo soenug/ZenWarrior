@@ -18,6 +18,7 @@ package
 	
 	import caurina.transitions.Tweener;
 	
+	import starling.core.Starling;
 	import citrus.core.starling.StarlingCitrusEngine;
 	import citrus.core.starling.StarlingState;
 	import citrus.datastructures.PoolObject;
@@ -91,6 +92,7 @@ package
 		private var particleCount:Array;
 		private var starlingart:Object;
 		private var colorFilter:ColorMatrixFilter;
+
 		
 		public function StarlingGameState() {
 			super();
@@ -113,19 +115,6 @@ package
 			_box2D.world.SetContactListener(new GameContactListener());
 			_box2D.visible = false;
 			(_box2D.debugView.debugDrawer as b2DebugDraw).SetFillAlpha(0);
-			
-			//generate RUBE level
-//			var JSONData:String = Assets.getJSON("testlevel");
-//			var JSONData:String = Assets.getJSON("level1");
-//			
-//			var vCustomClass:Vector.<Class> = new Vector.<Class>();
-//			vCustomClass.push( Ground );
-//			
-//			var vRubeObjects:Vector.<IRubeObject> = ObjectMakerStarling2.FromRUBE( 
-//				JSONData,
-//				vCustomClass,
-//				_ce as StarlingCitrusEngine);
-			
 			
 			//player uses STAGE COORDINATES
 			player= new Player(Assets.HERO, {
@@ -414,6 +403,7 @@ package
 			line.graphics.clear();
 			player.healing = 1;
 			projection.visible = false;
+			projection.group = 49;
 			
 			var _camera_pointFromLocal_ce_mouse:Point = _camera.pointFromLocal(_ce.mouseX, _ce.mouseY);
 			var _dummy:Point = new Point(player.x, player.y);
@@ -1071,8 +1061,8 @@ package
 
 		override public function destroy():void{
 			timer.removeEventListener(TimerEvent.TIMER, throwAttack );
-			_ce.stage.removeEventListener(MouseEvent.MOUSE_DOWN, touchStart);
-			_ce.stage.removeEventListener(MouseEvent.MOUSE_UP, touchEnd);
+			removeEventListener(MouseEvent.MOUSE_DOWN, touchStart);
+			removeEventListener(MouseEvent.MOUSE_UP, touchEnd);
 			_ce.stage.removeEventListener(Event.ENTER_FRAME, enterFrame);
 //			_ce.removeChild(zenBar);
 //			_ce.removeChild(line);

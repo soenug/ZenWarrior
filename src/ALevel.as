@@ -32,9 +32,6 @@ package
 			
 			super.initialize();
 			
-//			var box2d:Box2D = new Box2D("Box2D");
-//			add(box2d);
-			
 			trace(_level);
 			var JSONData:String = Assets.getJSON(_level);
 			objectsUsed.push( Ground );

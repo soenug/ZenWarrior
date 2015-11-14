@@ -17,6 +17,11 @@ package bronzeshark.utils {
 	
 		override public function gotoLevel(index:uint=0):void{
 			
+			if(index>levels.length){
+				trace("get that shit outta here");
+				return;
+			}
+			
 			if (index != 0)
 				currentIndexThatIsntFuckingPrivateAndGayAssReadOnlyYouDickWadFucks = index - 1;
 			
