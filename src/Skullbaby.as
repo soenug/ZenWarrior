@@ -113,21 +113,7 @@ package
 				_body.DestroyFixture(_sensor_fixture);
 			}
 			
-			if(starlingart){
-				if(!colorFilter){
-					starlingart.filter = colorFilter = new ColorMatrixFilter();
-				}else{
-					if(display){
-						colorFilter.reset();
-						colorFilter.tint(0xff00ff);
-					}else{
-						colorFilter.reset();
-					}
-				}
-			}else{
-				
-				starlingart= (_ce.state.view.getArt(this) as StarlingArt);
-			}
+			
 			
 		}
 		
@@ -149,14 +135,6 @@ package
 			_state = stateNew;
 		}
 		
-		public function displayAttack():void
-		{
-			display = true;
-		}
-		
-		public function displayWait():void
-		{
-			display = false;
-		}
+
 	}	
 }

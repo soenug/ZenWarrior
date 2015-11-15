@@ -249,12 +249,12 @@ package
 			
 			if(skullbabyList){
 				for(var k:int = 0; k < skullbabyList.length; k++){
-					var enemy:Skullbaby = skullbabyList[k];
+					
 					if(k%(skullbabyList.length/5)==0){
+						var enemy:Skullbaby = skullbabyList[k];
 						if(enemy.state==Skullbaby.SLEEP)
 							continue;
 						
-						enemy.displayAttack();
 					
 						var enemyPoint:Point = new Point(enemy.x,enemy.y);
 						var dummyPoint:Point = new Point(player.x,player.y);
@@ -272,9 +272,8 @@ package
 						bullet.reset();
 				
 						projectileList.push(bullet);
-					}else{
-						enemy.displayWait();
 					}
+				
 				}
 			}
 		}

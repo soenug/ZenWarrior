@@ -25,7 +25,7 @@ package
 		}
 		
 		override public function BeginContact(contact:b2Contact):void{
-		
+			
 			super.BeginContact(contact);
 			
 			//trace(" something happens");
@@ -76,39 +76,39 @@ package
 		override public function PreSolve(contact:b2Contact, oldManifold:b2Manifold):void{
 			super.PreSolve(contact,oldManifold);
 			
-			//trace("presolve");
-			var bodyA:b2Body = contact.GetFixtureA().GetBody();
-			var bodyB:b2Body = contact.GetFixtureB().GetBody();
-			
-			var fixtureA:b2Fixture = contact.GetFixtureA();
-			var fixtureB:b2Fixture = contact.GetFixtureB();
-			
-			var dataA:Actor = bodyA.GetUserData() as Actor;
-			var dataB:Actor = bodyB.GetUserData() as Actor;
-			
-			var player:Player;
-			var playerbox:b2Fixture;
-			var enemy:ZenEnemy;
-			var enemybox:b2Fixture;
-
-			//get player
-			if(dataA is Player){
-				player = dataA as Player;
-				playerbox = fixtureA;
-			}else if(dataB is Player){
-				player = dataB as Player;
-				playerbox = fixtureB;
-			}
+//			//trace("presolve");
+//			var bodyA:b2Body = contact.GetFixtureA().GetBody();
+//			var bodyB:b2Body = contact.GetFixtureB().GetBody();
+//			
+//			var fixtureA:b2Fixture = contact.GetFixtureA();
+//			var fixtureB:b2Fixture = contact.GetFixtureB();
+//			
+//			var dataA:Actor = bodyA.GetUserData() as Actor;
+//			var dataB:Actor = bodyB.GetUserData() as Actor;
+//			
+//			var player:Player;
+//			var playerbox:b2Fixture;
+//			var enemy:ZenEnemy;
+//			var enemybox:b2Fixture;
+//
+//			//get player
+//			if(dataA is Player){
+//				player = dataA as Player;
+//				playerbox = fixtureA;
+//			}else if(dataB is Player){
+//				player = dataB as Player;
+//				playerbox = fixtureB;
+//			}
 
 			//get enemy
-			if(dataA is ZenEnemy){
-				enemy = dataA as ZenEnemy;
-				enemybox = fixtureA;
-			}else if(dataB is ZenEnemy){
-				enemy = dataB as ZenEnemy;
-				enemybox = fixtureB;
-			}
-			
+//			if(dataA is ZenEnemy){
+//				enemy = dataA as ZenEnemy;
+//				enemybox = fixtureA;
+//			}else if(dataB is ZenEnemy){
+//				enemy = dataB as ZenEnemy;
+//				enemybox = fixtureB;
+//			}
+//			
 //			//disable contact for a moment
 //			if(player && enemy){
 //				if(playerbox.GetUserData() != player.PRIMARY){
