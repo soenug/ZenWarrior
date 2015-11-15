@@ -73,7 +73,8 @@ package
 		private function godmode():void
 		{
 			var player:Player = (state as StarlingGameState).player;
-			player.healthRegen = 1 << 30;
+//			player.healthRegen = 1 << 30;
+			player.defense = 0;
 		}
 		
 		private function zoom(zoom:Number):void

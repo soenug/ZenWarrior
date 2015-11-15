@@ -8,6 +8,8 @@ package
 	import Box2D.Collision.Shapes.b2Shape;
 	import Box2D.Common.Math.b2Vec2;
 	
+	import nape.shape.Circle;
+	
 	import starling.display.Image;
 	import starling.display.Shape;
 	import starling.display.materials.FlatColorMaterial;
@@ -20,15 +22,11 @@ package
 		
 		public function LargePlatform(name:String, params:Object=null, oBody:Object=null)
 		{
-//			this.rotation = 0;
+
 			super(name, params, oBody);
-//			trace(name);
-		
-//			this.registration = "center";
-//			rotation = 0;
 			rotationVal = params.rotation;
+			
 			trace(rotationVal);
-//			trace(params.rotation);
 			
 		}
 		
@@ -94,10 +92,7 @@ package
 				
 					
 					//add the vertices to path
-					commands.push(1);
-					path.push(vVertices[0].x*30,vVertices[0].y*30);
 					var scale:Number = 30;
-//					sprite.graphics.moveTo(vVertices[0].x*scale,vVertices[0].y*scale);
 					allVertices.push(vVertices);
 					for each(var vector:b2Vec2 in vVertices){
 						if(vector.x*30>maxP.x){
@@ -112,21 +107,7 @@ package
 						if(vector.y*30<minP.y){
 							minP.y = vector.y*30;
 						}
-//						sprite.graphics.lineTo(vector.x*scale,vector.y*scale);
-						path.push(vector.x*30,vector.y*30);
-//						trace(vector.x*30,vector.y*30);
-						commands.push(2);
-	
 					}
-//					allVertices.push(vVertices[0]);
-					path.push(vVertices[0].x*30,vVertices[0].y*30);
-					commands.push(2);
-					
-//					sprite.graphics.lineTo(vVertices[0].x*scale,vVertices[0].y*scale);
-					//remove the last command
-					
-					
-			
 					(shape as b2PolygonShape).SetAsVector( vVertices, vVertices.length );
 					
 				}
@@ -144,12 +125,7 @@ package
 				_fixtureDef.shape = shape;
 				_body.CreateFixture( _fixtureDef );		
 			}
-
-			var texture:Texture = Assets.getAtlas().getTexture("platform"+"0000");
-			
-			sprite.graphics.lineStyle(5,0xFF0000);
-			trace((- minP.x + maxP.x),(- minP.y + maxP.y));
-	
+		
 			for each(var vert:Vector.<b2Vec2> in allVertices){
 				sprite.graphics.beginMaterialFill(Assets.GRAY_COLOR_MATERIAL);
 				sprite.graphics.moveTo(vert[vert.length-1].x*30,vert[vert.length-1].y*30);
@@ -162,41 +138,15 @@ package
 				sprite.graphics.lineTo(vert[0].x*30,vert[0].y*30);
 				sprite.graphics.endFill();
 			}
-			
-//			sprite.graphics.drawRect(
-//				minP.x
-//				,minP.y
-//				,maxP.x-minP.x
-//				,maxP.y-minP.y);
-			
-			
-//			sprite.graphics.beginFill(0x00FF00);
-//			sprite.graphics.drawCircle(0,0,100);
-//			sprite.graphics.endFill();
-			
-			
-//			sprite.graphics.lineStyle(25,0x0000FF);
-//			sprite.graphics.moveTo(0,0);
-//			sprite.graphics.lineTo(,0);
-//			sprite.graphics.moveTo(0,0);
-//			sprite.graphics.lineTo(0,((- minP.y + maxP.y)/2));
-			
-//			sprite.graphics.lineStyle(50,0xFF00FF);
-//			sprite.graphics.moveTo(0,0);
-//			sprite.graphics.lineTo(_body.GetWorldCenter().x*30,_body.GetWorldCenter().y*30);	
-//			sprite.graphics.moveTo(0,0);
-//			sprite.graphics.lineTo(0,((- minP.y + maxP.y)/2)*Math.sin(rotationVal));	
-			
-			_view = sprite;
-			
-//			this.offsetX = (- minP.x + maxP.x)/2;
-//			this.offsetY = ((- minP.y + maxP.y)/2);
-			this.offsetX = ((- minP.x + maxP.x)/2)*Math.cos(rotationVal) + ((- minP.y + maxP.y)/2)*Math.sin(rotationVal);//- ((- minP.y + maxP.y))*Math.sin(rotationVal);
-			this.offsetY = ((- minP.x + maxP.x)/2)*Math.cos(rotationVal) - ((- minP.y + maxP.y)/2)*Math.sin(rotationVal);
-//			this.rotation = 0;
-//			this.offsetX = ((- minP.x + maxP.x));//17;
-//			this.offsetY = ((- minP.y + maxP.y));
 
+			_view = sprite;
+
+			var w:Number = - minP.x + maxP.x;
+			var h:Number = - minP.y + maxP.y;
+			var a:Number = rotationVal;
+			this.offsetX = (w/2)*(Math.cos(a) + Math.sin(a));
+			this.offsetY = (h/2)*(Math.cos(a) - Math.sin(a));
+	
 		}
 	
 	}
