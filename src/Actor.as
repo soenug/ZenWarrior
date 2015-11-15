@@ -67,8 +67,10 @@ package
 		protected function onAnimationComplete(animation:String):void
 		{
 			//trace(name,"'s ", animation ,"animation just completed.");
-			if(animation==name+Assets.DIE)
-				kill = true;
+			if(animation==name+Assets.DIE){
+				scheduledForDeath=true;
+//				controlsEnabled = false;
+			}				
 		}	
 		
 		override public function update(timeDelta:Number):void{

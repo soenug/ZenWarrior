@@ -240,7 +240,6 @@ package
 			updateState();
 			updateAlpha();
 			
-			
 			if(state==DASH){
 				var target:Point = (_ce.state as StarlingGameState).totem;
 				var velocity:b2Vec2 = new b2Vec2(target.x-x,target.y-y);
@@ -262,7 +261,7 @@ package
 		{
 			if(!grounded && state!=DASH){
 				
-				scheduledForDeath = true;
+//				scheduledForDeath = true;
 				(_ce.state as StarlingGameState).controlsEnabled = false;
 				
 				var w:Number = starlingart.content.width;
@@ -276,13 +275,12 @@ package
 							,width:1
 							,height:1
 							,time:4
-							,onComplete: function func():void{ currentHealth = 0}
 						}
 						
 					);
 					Tweener.addTween(this,
 						{
-							currentHealth:0
+							currentHealth:-1
 							,time:4
 						}
 						

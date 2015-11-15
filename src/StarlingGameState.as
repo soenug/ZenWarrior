@@ -16,6 +16,8 @@ package
 	import Box2D.Common.Math.b2Vec2;
 	import Box2D.Dynamics.b2DebugDraw;
 	
+	import bronzeshark.utils.BronzesharkLevelManager;
+	
 	import caurina.transitions.Tweener;
 	
 	import citrus.core.starling.StarlingState;
@@ -974,26 +976,28 @@ package
 		{
 			
 			if(skullbabyList.length==0){
-				player.currentHealth = -1;
-				text2= new TextField();
-				text2.textColor = 0xFFFFFF;
-				_ce.stage.addChild(text2);
-				text2.x = 50;
-				text2.y = 50;
-				text2.text=" YOU \nWON!";
-				text2.scaleX = 50;
-				text2.scaleY = 20;
+//				player.currentHealth = -1;
+//				text2= new TextField();
+//				text2.textColor = 0xFFFFFF;
+//				_ce.stage.addChild(text2);
+//				text2.x = 50;
+//				text2.y = 50;
+//				text2.text=" YOU \nWON!";
+//				text2.scaleX = 50;
+//				text2.scaleY = 20;
+				_ce.levelManager.nextLevel();
 				return true;
 			}else if(player.currentHealth<0){
 				player.currentHealth = -1;
-				text= new TextField();
-				text.textColor = 0xFFFFFF;
-				_ce.stage.addChild(text);
-				text.x = 50;
-				text.y = 50;
-				text.text="GAME \nOVER!";
-				text.scaleX = 50;
-				text.scaleY = 20;
+//				text= new TextField();
+//				text.textColor = 0xFFFFFF;
+//				_ce.stage.addChild(text);
+//				text.x = 50;
+//				text.y = 50;
+//				text.text="GAME \nOVER!";
+//				text.scaleX = 50;
+//				text.scaleY = 20;
+				_ce.levelManager.gotoLevel();
 				return true;
 			}	
 			

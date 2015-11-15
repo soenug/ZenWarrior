@@ -30,14 +30,14 @@ package
 			
 			//create outer shape
 			circle.graphics.beginMaterialFill(material);
-			circle.graphics.drawRoundRect(0,0,radius,radius,radius*.25);
+			circle.graphics.drawRoundRect(0,0,radius,radius,radius*.15);
 			
 			//create innershape
 			circle.graphics.drawRoundRect(
 				radius*(1-offset)/2,
 				radius*(1-offset)/2,
 				radius*offset,radius*offset,
-				radius*.25*offset);
+				radius*.15*offset);
 		
 			//set the values
 			_view = circle;

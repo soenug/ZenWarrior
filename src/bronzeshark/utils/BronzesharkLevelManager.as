@@ -7,7 +7,7 @@ package bronzeshark.utils {
 	 */
 	public class BronzesharkLevelManager extends citrus.utils.LevelManager{
 		
-		protected var currentIndexThatIsntFuckingPrivateAndGayAssReadOnlyYouDickWadFucks:Number;
+		protected var _currentIndexThatIsntFuckingPrivateAndGayAssReadOnlyYouDickWadFucks:Number;
 		
 		public function BronzesharkLevelManager(ALevel:Class) {
 			super(ALevel);
@@ -54,6 +54,17 @@ package bronzeshark.utils {
 		{
 			return currentIndexThatIsntFuckingPrivateAndGayAssReadOnlyYouDickWadFucks;
 		}
+
+		public function get currentIndexThatIsntFuckingPrivateAndGayAssReadOnlyYouDickWadFucks():Number
+		{
+			return _currentIndexThatIsntFuckingPrivateAndGayAssReadOnlyYouDickWadFucks;
+		}
+
+		public function set currentIndexThatIsntFuckingPrivateAndGayAssReadOnlyYouDickWadFucks(value:Number):void
+		{
+			_currentIndexThatIsntFuckingPrivateAndGayAssReadOnlyYouDickWadFucks = value;
+		}
+
 	}
 	
 }

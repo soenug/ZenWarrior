@@ -45,10 +45,10 @@ package
 //        embedAsCFF="false")]
 //		public static const zenzaiTTF:Class;
 		
-		[Embed(source="../rube/level1.json", mimeType="application/octet-stream")]
+		[Embed(source="../levels/level1.json", mimeType="application/octet-stream")]
 		private static const Level1:Class;
 		
-		[Embed(source="../rube/testlevel.json", mimeType="application/octet-stream")]
+		[Embed(source="../levels/testlevel.json", mimeType="application/octet-stream")]
 		private static const TestLevel:Class;
 		
 //		public static var BMPData:Vector.<Object> = new Vector.<Object>();
