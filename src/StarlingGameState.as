@@ -39,6 +39,7 @@ package
 
 	public class StarlingGameState extends StarlingState
 	{
+		
 		private var mouseDown:Boolean = false;
 		private var offset:Vector3D = new Vector3D();
 		
@@ -96,6 +97,8 @@ package
 		override public function initialize():void {
 		
 			super.initialize();
+			
+			return; 
 			
 			Assets.destroyAssets();
 			
