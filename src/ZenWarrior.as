@@ -73,7 +73,6 @@ package
 		private function godmode():void
 		{
 			var player:Player = (state as StarlingGameState).player;
-//			player.healthRegen = 1 << 30;
 			player.defense *= -1;
 		}
 		
@@ -91,7 +90,7 @@ package
 		private function listLevels():void
 		{
 			trace("Game Levels:",levelManager.levels);
-//			trace("Current Level:",levelManager.nameCurrentLevel);
+			trace("Current Level:",levelManager.nameCurrentLevel);
 			trace("Level Index:",levelManager.currentIndex);
 		}
 		
