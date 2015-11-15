@@ -24,6 +24,7 @@ package
 		private var _sensor_shape:b2PolygonShape;
 		private var _sensor_fixtureDef:b2FixtureDef;
 		private var _sensor_fixture:b2Fixture;
+		private var display:Boolean;
 		
 		public function Skullbaby(name:String, params:Object=null)
 		{
@@ -112,6 +113,22 @@ package
 				_body.DestroyFixture(_sensor_fixture);
 			}
 			
+			if(starlingart){
+				if(!colorFilter){
+					starlingart.filter = colorFilter = new ColorMatrixFilter();
+				}else{
+					if(display){
+						colorFilter.reset();
+						colorFilter.tint(0xff00ff);
+					}else{
+						colorFilter.reset();
+					}
+				}
+			}else{
+				
+				starlingart= (_ce.state.view.getArt(this) as StarlingArt);
+			}
+			
 		}
 		
 		override protected function createFixture():void{
@@ -130,6 +147,16 @@ package
 		public function setState(stateNew:Number):void
 		{
 			_state = stateNew;
+		}
+		
+		public function displayAttack():void
+		{
+			display = true;
+		}
+		
+		public function displayWait():void
+		{
+			display = false;
 		}
 	}	
 }
