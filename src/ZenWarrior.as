@@ -74,7 +74,7 @@ package
 		{
 			var player:Player = (state as StarlingGameState).player;
 //			player.healthRegen = 1 << 30;
-			player.defense = 0;
+			player.defense *= -1;
 		}
 		
 		private function zoom(zoom:Number):void
