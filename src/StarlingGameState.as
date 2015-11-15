@@ -52,7 +52,7 @@ package
 		
 		// "player" is the name of the character
 		private var _controlsEnabled:Boolean = true;
-		private var player:Player;
+		public var player:Player;
 		private var _totem:Point;
 		private var lastAngles:Vector.<Number> = new Vector.<Number>();
 		protected var _camera:StarlingCamera;
@@ -101,7 +101,7 @@ package
 			totem = new Point();
 			
 			// load assets, then draw screen
-			loadAssets();
+//			loadAssets();
 			
 			 //create the physics
 			_box2D = new Box2D("Box2D");
@@ -160,25 +160,10 @@ package
 			//init camera
 			var s:Number = 2;
 			var zoom:Number = 1;
-			screenWidth = Capabilities.screenResolutionX*zoom;
-			screenHeight = Capabilities.screenResolutionY*zoom;
-			atmosphereRange = Math.sqrt(screenWidth*screenWidth+screenHeight*screenHeight);
 			var o:Number = 1/5;
 			view.camera.enabled = true;
 			_camera = view.camera as StarlingCamera; // a reference for future use
-			_camera.setUp(player,null,new Point(0.5,0.5));
-			_camera.bounds = new Rectangle(-10000,-10000,20000,20000);
-			_camera.allowRotation = true;
-			_camera.allowZoom = true;
-			_camera.easing.setTo(.05, .05);
-			_camera.rotationEasing = 1;
-			_camera.zoomEasing = 1;	
-			_camera.zoomFit(screenWidth,screenHeight, true);
-			_camera.boundsMode = ACitrusCamera.BOUNDS_MODE_ADVANCED;
-			_camera.parallaxMode = ACitrusCamera.PARALLAX_MODE_DEPTH;
-			_camera.reset();
-			//_camera.deadZone = new Rectangle(0,0,w*.20,h*.20);
-			_camera.reset();
+			updateCamera(zoom);
 		
 			//add some event listeners
 //			var stageSprite:Sprite = ((view as SpriteView).viewRoot as Sprite);
@@ -193,6 +178,25 @@ package
 			//generateParticles();
 			generateThrowingEnemy(6);
 		
+		}
+		
+		public function updateCamera(zoom:Number):void{
+		
+			screenWidth = Capabilities.screenResolutionX*zoom;
+			screenHeight = Capabilities.screenResolutionY*zoom;
+			atmosphereRange = Math.sqrt(screenWidth*screenWidth+screenHeight*screenHeight);
+			
+			camera.setUp(player,null,new Point(0.5,0.5));
+			camera.bounds = new Rectangle(-10000,-10000,20000,20000);
+			camera.allowRotation = true;
+			camera.allowZoom = true;
+			camera.easing.setTo(.05, .05);
+			camera.rotationEasing = 1;
+			camera.zoomEasing = 1;	
+			camera.zoomFit(screenWidth,screenHeight, true);
+			camera.boundsMode = ACitrusCamera.BOUNDS_MODE_ADVANCED;
+			camera.parallaxMode = ACitrusCamera.PARALLAX_MODE_DEPTH;
+			camera.reset();
 		}
 		
 		private function initializePools():void
@@ -1044,12 +1048,12 @@ package
 			_ce.removeChild(line);
 //			_ce.removeChildren();
 			
-			Assets.gameTextures["platform"].dispose();
-			Assets.gameTextures["platform"] = null;
+//			Assets.gameTextures["platform"].dispose();
+//			Assets.gameTextures["platform"] = null;
 			
-			for each(var obj:Object in Assets.gameTextures){
-				trace(obj);
-			}
+//			for each(var obj:Object in Assets.gameTextures){
+//				trace(obj);
+//			}
 			
 			super.destroy();
 		}

@@ -7,6 +7,8 @@ package
 	import citrus.core.IState;
 	import citrus.core.starling.StarlingCitrusEngine;
 	import citrus.core.starling.StarlingState;
+	import citrus.objects.Box2DPhysicsObject;
+	import citrus.objects.rube.IRubeObject;
 	
 	[SWF(backgroundColor="#222222", frameRate="60", width="800", height="600")]
 	public class ZenWarrior extends StarlingCitrusEngine
@@ -56,6 +58,28 @@ package
 			console.addCommand("goto", goToLevel);
 			console.addCommand("list", listLevels);
 			console.addCommand("generate", generateEnemies);
+			console.addCommand("zoom", zoom);
+			console.addCommand("godmode",godmode);
+			console.addCommand("position",position);
+		}
+		
+		private function position(i:int, x:Number, y:Number):void
+		{
+			var rb:Box2DPhysicsObject = (state as ALevel).vRubeObjects[i] as Box2DPhysicsObject;
+			rb.offsetX = x;
+			rb.offsetY = y;
+		}
+		
+		private function godmode():void
+		{
+			var player:Player = (state as StarlingGameState).player;
+//			player.healthRegen = 1 << 30;
+			player.defense *= -1;
+		}
+		
+		private function zoom(zoom:Number):void
+		{
+			(state as StarlingGameState).updateCamera(zoom);
 		}
 		
 		private function generateEnemies(count:int):void

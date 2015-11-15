@@ -13,8 +13,11 @@ package
 	import citrus.view.starlingview.AnimationSequence;
 	
 	import starling.display.Image;
+	import starling.display.materials.FlatColorMaterial;
+	import starling.display.materials.IMaterial;
 	import starling.textures.Texture;
 	import starling.textures.TextureAtlas;
+	import starling.display.materials.StandardMaterial;
 
 
 	public class Assets
@@ -107,6 +110,9 @@ package
 			loop:
 				[HERO_WALK,HERO_RUN,HERO_SPRINT,HERO_PIVOT]
 		};
+		
+		public static var GRAY_COLOR_MATERIAL:IMaterial = new FlatColorMaterial(0x888888);
+		public static var STANDARD_MATERIAL:StandardMaterial = new StandardMaterial();;
 		
 		public static function getTexture(name:String):Texture{
 			if(gameTextures[name] == undefined){
