@@ -13,6 +13,7 @@ package
 		public var restartLevel:Signal;
 		protected var _level:Class;
 		private var objectsUsed:Vector.<Class>;
+		public var vRubeObjects:Vector.<IRubeObject>;
 		
 		public function ALevel(level:Class = null) {
 			super();
@@ -38,7 +39,7 @@ package
 			
 			trace("JSON",this,JSONData.length);
 			
-			var vRubeObjects:Vector.<IRubeObject> = ObjectMakerStarling2.FromRUBE( 
+			vRubeObjects = ObjectMakerStarling2.FromRUBE( 
 				JSONData,
 				objectsUsed);	
 			

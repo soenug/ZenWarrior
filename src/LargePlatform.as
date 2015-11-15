@@ -22,9 +22,12 @@ package
 		{
 //			this.rotation = 0;
 			super(name, params, oBody);
+//			trace(name);
+		
 //			this.registration = "center";
 //			rotation = 0;
 			rotationVal = params.rotation;
+			trace(rotationVal);
 //			trace(params.rotation);
 			
 		}
@@ -160,20 +163,36 @@ package
 				sprite.graphics.endFill();
 			}
 			
-			sprite.graphics.drawRect(
-				minP.x
-				,minP.y
-				,maxP.x-minP.x
-				,maxP.y-minP.y);
+//			sprite.graphics.drawRect(
+//				minP.x
+//				,minP.y
+//				,maxP.x-minP.x
+//				,maxP.y-minP.y);
 			
-			sprite.graphics.beginFill(0x00FF00);
-			sprite.graphics.drawCircle(0,0,100);
+			
+//			sprite.graphics.beginFill(0x00FF00);
+//			sprite.graphics.drawCircle(0,0,100);
+//			sprite.graphics.endFill();
+			
+			
+//			sprite.graphics.lineStyle(25,0x0000FF);
+//			sprite.graphics.moveTo(0,0);
+//			sprite.graphics.lineTo(,0);
+//			sprite.graphics.moveTo(0,0);
+//			sprite.graphics.lineTo(0,((- minP.y + maxP.y)/2));
+			
+//			sprite.graphics.lineStyle(50,0xFF00FF);
+//			sprite.graphics.moveTo(0,0);
+//			sprite.graphics.lineTo(_body.GetWorldCenter().x*30,_body.GetWorldCenter().y*30);	
+//			sprite.graphics.moveTo(0,0);
+//			sprite.graphics.lineTo(0,((- minP.y + maxP.y)/2)*Math.sin(rotationVal));	
 			
 			_view = sprite;
 			
-			
-			this.offsetX = ((- minP.x + maxP.x)/2);//17;
-			this.offsetY = ((- minP.y + maxP.y)/2);
+//			this.offsetX = (- minP.x + maxP.x)/2;
+//			this.offsetY = ((- minP.y + maxP.y)/2);
+			this.offsetX = ((- minP.x + maxP.x)/2)*Math.cos(rotationVal) + ((- minP.y + maxP.y)/2)*Math.sin(rotationVal);//- ((- minP.y + maxP.y))*Math.sin(rotationVal);
+			this.offsetY = ((- minP.x + maxP.x)/2)*Math.cos(rotationVal) - ((- minP.y + maxP.y)/2)*Math.sin(rotationVal);
 //			this.rotation = 0;
 //			this.offsetX = ((- minP.x + maxP.x));//17;
 //			this.offsetY = ((- minP.y + maxP.y));

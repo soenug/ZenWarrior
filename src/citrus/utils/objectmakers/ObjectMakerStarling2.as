@@ -143,7 +143,7 @@ package citrus.utils.objectmakers
 			//-------------------------------------------------------
 			oParams.x = position.x;
 			oParams.y = position.y;
-			oParams.rotation = angle*180/Math.PI;
+			oParams.rotation = angle;
 			//-------------------------------------------------------
 			//-------------------------------------------------------
 			//-------------------------------------------------------
@@ -171,7 +171,7 @@ package citrus.utils.objectmakers
 					rubeObject = new Wall(oBody.name, oParams, oBody ) as Wall;
 				
 				if(oParams.citrusClass == "LargePlatform")
-					rubeObject = new LargePlatform(oBody.name, oParams, oBody ) as LargePlatform;
+					rubeObject = new LargePlatform("p"+i, oParams, oBody ) as LargePlatform;
 //				trace(className);
 //				if ("G" + className == citrusClass 
 //				||   className == "Rube" + citrusClass )
