@@ -66,8 +66,6 @@ package citrus.utils.objectmakers
 		//-----------------------------------------------------------------------------------------
 		static private function setupWorld( oLevel:Object ):void 
 		{
-
-			
 //			var box2d:Box2D    = (_ce
 //				.state
 //				.getFirstObjectByType(Box2D) as Box2D);
@@ -164,31 +162,6 @@ package citrus.utils.objectmakers
 						rubeObject = new classRef(citrusClass,oParams,oBody);
 				
 			}
-//			for ( i = 0; i < max; i++ ) 
-//			{
-//				
-//				RubeClass = vRubeClass[i];
-//				className = getQualifiedClassName( RubeClass );
-////				className = className.substr( className.lastIndexOf("::") + 2, className.length );
-//				//---------------------------------------------------
-//				if(className == citrusClass){
-//					trace("yes!");
-//				}
-//				
-//				if(oParams.citrusClass == "Ground")
-//					rubeObject = new Ground(oBody.name, oParams, oBody ) as Ground;
-//				
-//				if(oParams.citrusClass == "Wall")
-//					rubeObject = new Wall(oBody.name, oParams, oBody ) as Wall;
-//				
-//				if(oParams.citrusClass == "LargePlatform")
-//					rubeObject = new LargePlatform("p"+i, oParams, oBody ) as LargePlatform;
-//
-////				{
-////					trace(className);
-////					rubeObject = new RubeClass( oBody.name, oParams, oBody );
-////				}
-//			}
 //			//-------------------------------------------------------
 			if( !rubeObject ) rubeObject = new RubeObject( oBody.name, oParams, oBody );
 			//-------------------------------------------------------

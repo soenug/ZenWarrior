@@ -6,6 +6,9 @@ package
 	import flash.net.SharedObject;
 	import flash.system.ApplicationDomain;
 	import flash.utils.Dictionary;
+	import flash.utils.getDefinitionByName;
+	import flash.utils.getQualifiedClassName;
+	import flash.utils.getQualifiedSuperclassName;
 	
 	import bronzeshark.utils.BronzesharkLevelManager;
 	
@@ -107,10 +110,21 @@ package
 			
 		}
 		
-		private function add(className:Class, params:Object):void
+		private function add(className:String, ... args):void
 		{
-			var object:Class = new Class();
+			var classRef:Class = getDefinitionByName(className) as Class;
+			var params:Object = new Object();
+			if(args.length%2==1)
+				throw(new Error("Could not create "+className+
+					". Mismatch between parameters and paramater values. Got : "+args.length + ", expected " + args.length+1));
 			
+			for(var i:int = 0; i < args.length/2; i++){
+				params[args[i].toString] = args[i+1];
+			}
+			
+			var obj:CitrusObject = new classRef(className,params);
+			state.add(obj);
+			trace(obj);
 		}
 		
 		private function save(file:String = null):void
@@ -122,6 +136,8 @@ package
 			if(!saved){
 				saved = new Array();
 			}
+			
+			trace(saved);
 			
 			for(var i:int = cmds.length-2;
 				cmds[i].indexOf("save")<0 && 
