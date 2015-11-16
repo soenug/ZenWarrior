@@ -1,8 +1,11 @@
 package
 {
+	import flash.display.Shape;
+	import flash.events.MouseEvent;
 	import flash.filesystem.File;
 	import flash.filesystem.FileMode;
 	import flash.filesystem.FileStream;
+	import flash.geom.Point;
 	import flash.net.SharedObject;
 	import flash.system.ApplicationDomain;
 	import flash.utils.Dictionary;
@@ -16,6 +19,10 @@ package
 	import citrus.core.IState;
 	import citrus.core.starling.StarlingCitrusEngine;
 	import citrus.objects.Box2DPhysicsObject;
+	import citrus.objects.CitrusSprite;
+	import citrus.view.starlingview.StarlingView;
+	
+	import starling.display.Sprite;
 	
 	[SWF(backgroundColor="#222222", frameRate="60", width="800", height="600")]
 	public class ZenWarrior extends StarlingCitrusEngine
@@ -24,6 +31,7 @@ package
 		public var _shared:SharedObject;
 		public var _saved:SharedObject;
 		private var _commandDelegates:Dictionary;
+		private var _editMode:Boolean;
 		
 		public function ZenWarrior() {
 			
@@ -31,6 +39,7 @@ package
 			
 			_shared = SharedObject.getLocal("history");
 			_saved =  SharedObject.getLocal("saved");
+			_editMode = false;
 			
 			levelManager = new BronzesharkLevelManager(ALevel);
 			levelManager.applicationDomain = ApplicationDomain.currentDomain; // to be able to load your SWF level on iOS
@@ -68,6 +77,7 @@ package
 		
 		private function addConsoleCommands():void{
 			
+			//all repeatable commands
 			_commandDelegates = new Dictionary();
 			_commandDelegates["pause"] = add;
 //			_commandDelegates["goto"] = goToLevel;
@@ -76,12 +86,13 @@ package
 			_commandDelegates["zoom"] = zoom;
 			_commandDelegates["godmode"] = godmode;
 			_commandDelegates["position"] = position;
-			_commandDelegates["load"] = load;
-			_commandDelegates["save"] = save;
+//			_commandDelegates["load"] = load;
+//			_commandDelegates["save"] = save;
 			_commandDelegates["add"] = add;
 			_commandDelegates["new"] = newSave;
 			_commandDelegates["set"] = handleConsoleSetCommand;
 			_commandDelegates["get"] = handleConsoleGetCommand;
+			_commandDelegates["adjust"] = adjust;
 //			_commandDelegates["clear"] = clear;
 			
 			console.addCommand("pause", pauseGame);
@@ -96,7 +107,55 @@ package
 			console.addCommand("add",add);
 			console.addCommand("new",newSave);
 			console.addCommand("clear",clear);
+			console.addCommand("edit",edit);
+			console.addCommand("adjust",adjust);
 	
+		}
+		
+		private function edit():void
+		{
+			if(!_editMode){
+				_editMode = true;
+				playing = false;
+				stage.addEventListener(MouseEvent.MOUSE_OVER, mouseOver);
+				stage.addEventListener(MouseEvent.MOUSE_UP, mouseUp);
+			}else{
+				_editMode = false;
+				playing = true;
+				stage.removeEventListener(MouseEvent.MOUSE_OVER, mouseOver);
+				stage.removeEventListener(MouseEvent.MOUSE_UP, mouseUp);
+			}
+			
+		}
+		
+		protected function mouseUp(event:MouseEvent):void
+		{
+			trace("mouse released at", mouseX,mouseY);
+			var shape:Shape = new Shape();
+			shape.graphics.beginFill(0x00FF00,.1);
+			
+			var active:CitrusSprite;
+			//when you get your touch
+			var result:Point = new Point();
+			((state.view as StarlingView).viewRoot as Sprite).globalToLocal(new Point(mouseX,mouseY),result);
+			var objs:Array = stage.getObjectsUnderPoint(result);
+			trace(objs);
+			if(objs)
+				active = objs[0];
+			if(active){
+				shape.graphics.drawRect(active.x, active.y, active.width, active.height);
+				stage.addChild(shape);
+			}else{
+				shape.graphics.drawRect(mouseX-50, mouseY-50, mouseX+50, mouseY+50);
+				stage.addChild(shape);
+			}
+			trace(active);
+			
+		}
+		
+		protected function mouseOver(event:MouseEvent):void
+		{
+			
 		}
 		
 		private function clear():void
@@ -118,13 +177,48 @@ package
 				throw(new Error("Could not create "+className+
 					". Mismatch between parameters and paramater values. Got : "+args.length + ", expected " + args.length+1));
 			
-			for(var i:int = 0; i < args.length/2; i++){
+			for(var i:int = 0; i < args.length; i+=2){
 				params[args[i].toString] = args[i+1];
 			}
 			
 			var obj:CitrusObject = new classRef(className,params);
 			state.add(obj);
-			trace(obj);
+			trace(obj.name);
+		}
+		
+		private function adjust(objectName:String, ... args):void
+		{
+			var object:CitrusObject = _state.getObjectByName(objectName);
+//			trace(object);
+			
+			if (!object)
+			{
+				trace("Warning: There is no object named " + objectName);
+				return;
+			}
+			
+			if(args.length%2==1)
+				throw(new Error("Could not adjust "+objectName+
+					". Mismatch between parameters and paramater values. Got : "+args.length + ", expected " + args.length+1));
+			
+			for(var i:int = 0; i < args.length; i+=2){
+				var value:Object;
+//				trace(args[i].toString());
+				var paramName:String = args[i].toString();
+				var paramValue:Object = args[i+1];
+				
+				if (paramValue == "true")
+					value = true;
+				else if (paramValue == "false")
+					value = false;
+				else
+					value = paramValue;
+				
+				if (object.hasOwnProperty(paramName))
+					object[paramName] = value;
+				else
+					trace("Warning: " + objectName + " has no parameter named " + paramName + ".");
+			}
 		}
 		
 		private function save(file:String = null):void
@@ -136,8 +230,6 @@ package
 			if(!saved){
 				saved = new Array();
 			}
-			
-			trace(saved);
 			
 			for(var i:int = cmds.length-2;
 				cmds[i].indexOf("save")<0 && 
@@ -162,6 +254,8 @@ package
 				stream.close();
 			}
 			
+			
+			trace(saved);
 			_saved.data.saved = saved;
 			_saved.flush();
 		
