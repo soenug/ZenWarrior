@@ -7,7 +7,7 @@ package citrus.utils.objectmakers
 {
 
 	import flash.geom.Point;
-	import flash.utils.getQualifiedClassName;
+	import flash.utils.getDefinitionByName;
 	
 	import Box2D.Common.Math.b2Vec2;
 	import Box2D.Dynamics.b2World;
@@ -157,36 +157,39 @@ package citrus.utils.objectmakers
 			var citrusClass:String = oParams.citrusClass;
 			max                    = vRubeClass.length;
 			//-------------------------------------------------------
-			for ( i = 0; i < max; i++ ) 
-			{
+			trace(className);
+			if(citrusClass!=null){
+					var classRef:Class = getDefinitionByName(citrusClass) as Class;
+					if(vRubeClass.indexOf(classRef)!=-1)
+						rubeObject = new classRef(citrusClass,oParams,oBody);
 				
-				RubeClass = vRubeClass[i];
-				className = getQualifiedClassName( RubeClass );
-				className = className.substr( className.lastIndexOf("::") + 2, className.length );
-				//---------------------------------------------------
-				if(oParams.citrusClass == "Ground")
-					rubeObject = new Ground(oBody.name, oParams, oBody ) as Ground;
-				
-				if(oParams.citrusClass == "Wall")
-					rubeObject = new Wall(oBody.name, oParams, oBody ) as Wall;
-				
-				if(oParams.citrusClass == "LargePlatform")
-					rubeObject = new LargePlatform("p"+i, oParams, oBody ) as LargePlatform;
-//				trace(className);
-//				if ("G" + className == citrusClass 
-//				||   className == "Rube" + citrusClass )
-//				{
-//					trace(className);
-//					rubeObject = new RubeClass( oBody.name, oParams, oBody );
-//				}
-//				if ("W" + className == citrusClass 
-//					||   className == "Rube" + citrusClass )
-//				{
-//					trace(className);
-//					rubeObject = new RubeClass( oBody.name, oParams, oBody );
-//				}
 			}
-			//-------------------------------------------------------
+//			for ( i = 0; i < max; i++ ) 
+//			{
+//				
+//				RubeClass = vRubeClass[i];
+//				className = getQualifiedClassName( RubeClass );
+////				className = className.substr( className.lastIndexOf("::") + 2, className.length );
+//				//---------------------------------------------------
+//				if(className == citrusClass){
+//					trace("yes!");
+//				}
+//				
+//				if(oParams.citrusClass == "Ground")
+//					rubeObject = new Ground(oBody.name, oParams, oBody ) as Ground;
+//				
+//				if(oParams.citrusClass == "Wall")
+//					rubeObject = new Wall(oBody.name, oParams, oBody ) as Wall;
+//				
+//				if(oParams.citrusClass == "LargePlatform")
+//					rubeObject = new LargePlatform("p"+i, oParams, oBody ) as LargePlatform;
+//
+////				{
+////					trace(className);
+////					rubeObject = new RubeClass( oBody.name, oParams, oBody );
+////				}
+//			}
+//			//-------------------------------------------------------
 			if( !rubeObject ) rubeObject = new RubeObject( oBody.name, oParams, oBody );
 			//-------------------------------------------------------
 			return rubeObject;

@@ -30,6 +30,7 @@ package
 			//this should not be used, our levels are not stored this way
 			// Useful for not forgetting to import object from the Level Editor
 			objectsUsed = new Vector.<Class>;
+			objectsUsed.push(LargePlatform, Skullbaby, Player, Bullet, Wall);
 		}
 		
 		
