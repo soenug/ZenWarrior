@@ -147,7 +147,7 @@ package
 				var savedinfo:String = "";
 				for(i = 0;i<saved.length;i++){
 					if(saved[i]!=null )
-						savedinfo+=saved[i]+";\n";
+						savedinfo+=saved[i]+";";
 				}
 				var savefile:File =  File.applicationStorageDirectory.resolvePath(file);
 				var stream:FileStream = new FileStream();
@@ -183,7 +183,6 @@ package
 		
 		private function position(i:int, x:Number, y:Number):void
 		{
-			trace("hey!");
 			var rb:Box2DPhysicsObject = (state as ALevel).vRubeObjects[i] as Box2DPhysicsObject;
 			rb.offsetX = x;
 			rb.offsetY = y;
@@ -202,7 +201,6 @@ package
 		
 		private function generateEnemies(count:int):void
 		{
-			trace("hey!!!");
 			(state as StarlingGameState).generateThrowingEnemy(count);
 			
 		}
@@ -236,16 +234,18 @@ package
 					trace("Running command:",commands[i]);
 					var args:Array = (commands[i] as String).split(" ");
 					var command:String = args.shift();
-					trace(command);
-					
+					var com:Array = command.match(/\b.*\b/m);
+					if(com)
+ 						command = com[0];
+					trace("Regex conversion",command);
+				
 					var func:Function = _commandDelegates[command];
-					for(var j:int = 0; j<args.length;j++)
-						trace(args[j]);
 					
 					if (func != null)
 					{
 						try
 						{
+							trace("Trying this command.");
 							func.apply(state, args);
 						}
 						catch(e:ArgumentError)
