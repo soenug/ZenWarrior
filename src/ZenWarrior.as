@@ -41,6 +41,9 @@ package
 		private var _selected:ISpriteView;
 		private var _hilighted:ISpriteView;
 		private var _objects:Vector.<CitrusObject>;
+		private var _translation:Point;
+		private var _translator:Shape;
+		private var isMouseDown:Boolean;
 		
 		public function ZenWarrior() {
 			
@@ -129,9 +132,11 @@ package
 				_drawEditor = new starling.display.Shape();
 				_selector = new starling.display.Shape();
 				_hilighter = new Shape();
+				_translator = new Shape();
 				_drawEditor.graphics.lineStyle(1*Math.pow(2,(state as StarlingGameState).zoom),0x0000ff,1);
 				_selected = null;
 				_hilighted = null;
+				_translation = null;
 				
 				_objects = (state as StarlingState).objects;
 				var poolList:Vector.<PoolObject> = (state as StarlingGameState).poolList;
@@ -158,26 +163,36 @@ package
 				state.add(new CitrusSprite("_drawEditor",{x:0, y:0, view:_drawEditor}));
 				state.add(new CitrusSprite("_selector"));
 				state.add(new CitrusSprite("_hilighter"));
+				state.add(new CitrusSprite("_translator"));
 				stage.addEventListener(Event.ENTER_FRAME, mouseOver);
 				stage.addEventListener(MouseEvent.MOUSE_UP, mouseUp);
+				stage.addEventListener(MouseEvent.MOUSE_DOWN, mouseDown);
 			}else{
 				_editMode = false;
 				playing = true;
 				_objects = null;
+				stage.removeEventListener(MouseEvent.MOUSE_DOWN, mouseDown);
 				stage.removeEventListener(Event.ENTER_FRAME, mouseOver);
 				stage.removeEventListener(MouseEvent.MOUSE_UP, mouseUp);
 				state.getObjectByName("_drawEditor").kill = true;
 				state.getObjectByName("_selector").kill = true;
 				state.getObjectByName("_hilighter").kill = true;
+				state.getObjectByName("_translator").kill = true;
 			
 			}
 			
 		}
 		
+		protected function mouseDown(event:MouseEvent):void
+		{
+			isMouseDown = true;
+			
+		}
+		
 		protected function mouseUp(event:MouseEvent):void
 		{
-//			trace("mouse released at", mouseX,mouseY);
-	
+			isMouseDown = false;
+			
 			_selector.graphics.clear();
 			_selector.graphics.beginFill(0x0000ff,.2);
 			
@@ -205,13 +220,12 @@ package
 			}
 	
 			state.getObjectByName("_selector").kill = true;
-			state.add(new CitrusSprite("selector",{x:0, y:0, view:_selector}));
+			state.add(new CitrusSprite("_selector",{x:0, y:0, view:_selector}));
 		}
 		
 		protected function mouseOver(event:Event):void
 		{
-//			trace("mouse over at", mouseX,mouseY);
-			
+
 			_hilighter.graphics.clear();
 			_hilighter.graphics.beginFill(0x0000ff,.1);
 			
@@ -236,6 +250,20 @@ package
 			
 			state.getObjectByName("_hilighter").kill = true;
 			state.add(new CitrusSprite("_hilighter",{x:0, y:0, view:_hilighter}));
+			
+			if(_selected && isMouseDown){
+				_translator.graphics.clear();
+				_translation = (state as StarlingGameState).camera.pointFromLocal(mouseX,mouseY);
+				_translator.graphics.drawRect(
+					Math.floor(_translation.x-_selected.width/2), 
+					Math.floor(_translation.y-_selected.height/2), 
+					Math.floor(_selected.width),
+					Math.floor(_selected.height));
+				_translator.graphics.lineStyle(1,0xff0000);
+				_translator.graphics.beginFill(0xff0000,.2);
+				state.getObjectByName("_translator").kill = true;
+				state.add(new CitrusSprite("_translator",{x:0, y:0, view:_translator}));
+			}
 		}
 		
 		private function clear():void
