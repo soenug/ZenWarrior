@@ -81,8 +81,8 @@ package
 			_beginContactCallEnabled = true;
 			_endContactCallEnabled = true;
 			
-			_width = 1;
-			_height = 1;
+			_width = view.width/30;
+			_height =  view.height/30;
 			
 			_allianceCategory = BDVars.PLAYER_MASK;
 			_allianceMask = BDVars.PLAYER_MASK;
