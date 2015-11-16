@@ -1,8 +1,14 @@
 package
 {
+	import flash.events.Event;
 	import flash.events.EventDispatcher;
 	import flash.events.KeyboardEvent;
+	import flash.filesystem.File;
+	import flash.filesystem.FileMode;
+	import flash.filesystem.FileStream;
 	import flash.net.SharedObject;
+	import flash.net.URLLoader;
+	import flash.net.URLRequest;
 	import flash.system.ApplicationDomain;
 	import flash.ui.Keyboard;
 	import flash.utils.Dictionary;
@@ -20,6 +26,7 @@ package
 		public var _shared:SharedObject;
 		public var _saved:SharedObject;
 		private var _commandDelegates:Dictionary;
+		private var _textloader:URLLoader;
 		
 		//In your Main class :
 		public function ZenWarrior() {
@@ -28,6 +35,7 @@ package
 			
 			_shared = SharedObject.getLocal("history");
 			_saved =  SharedObject.getLocal("saved");
+			_textloader = new URLLoader();
 			
 			levelManager = new BronzesharkLevelManager(ALevel);
 			levelManager.applicationDomain = ApplicationDomain.currentDomain; // to be able to load your SWF level on iOS
@@ -37,6 +45,9 @@ package
 				,Level1
 			];
 			levelManager.gotoLevel(); //load the first level, you can change the index. You can also call it later.
+			
+			_textloader.addEventListener(Event.COMPLETE, onLoaded);
+			
 			
 			addConsoleCommands();
 		}
@@ -105,14 +116,15 @@ package
 			
 		}
 		
-		private function add():void
+		private function add(className:Class, params:Object):void
 		{
-			// TODO Auto Generated method stub
+			var object:Class = new Class();
 			
 		}
 		
-		private function save():void
+		private function save(file:String = null):void
 		{
+		
 			var commandsHistory:Array =  _shared.data.history as Array;
 			var numCommandsInHistory:Number = commandsHistory.length;
 			var i:Number = numCommandsInHistory-2;
@@ -121,64 +133,57 @@ package
 				saved = new Array();
 			}
 			
-			while((commandsHistory[i] as String)!="save" && 
-				(commandsHistory[i] as String)!="clear" 
-				&&  i>0){
-				if((commandsHistory[i] as String)!="load")
-					saved.push((commandsHistory[i] as String));
-				trace(commandsHistory[i]);
+			while(commandsHistory[i].indexOf("save")<0 && 
+				(commandsHistory[i] as String)!="clear" &&
+				commandsHistory[i].indexOf("load")<0
+				&&  i>0)
+			{
+				saved.push(commandsHistory[i]);
+				trace("History at",i,commandsHistory[i]);
 				i--;
 			}
 		
+			if(file!=null){
+				var savedinfo:String = "";
+				for(i = 0;i<saved.length;i++){
+					if(saved[i]!=null )
+						savedinfo+=saved[i]+";\n";
+				}
+				var savefile:File =  File.applicationStorageDirectory.resolvePath(file);
+				var stream:FileStream = new FileStream();
+				stream.open(savefile, FileMode.WRITE);
+				stream.writeUTF(savedinfo);
+				stream.close();
+			}
+			
 			_saved.data.saved = saved;
 			_saved.flush();
 		
-			trace("saving");
+			trace("Saved.");
 		}
 		
-		private function load():void
+		private function load(file:String = null):void
 		{
-		
-			var saved:Array =  _saved.data.saved as Array;
-			var i:Number = 0;
-			
-			trace(saved);
-			
-			//simulate each command
-			for(;i<saved.length;i++){
-				
-				if(saved[i]!=null){
-					trace(saved[i]);
-					var args:Array = (saved[i] as String).split(" ");
-					var command:String = args.shift();
-					
-					var func:Function = _commandDelegates[command];
-					
-					if (func != null)
-					{
-						try
-						{
-							func.apply(state, args);
-						}
-						catch(e:ArgumentError)
-						{
-							if (e.errorID == 1063) //Argument count mismatch on [some function]. Expected [x], got [y]
-							{
-								trace(e.message);
-								var expected:Number = Number(e.message.slice(e.message.indexOf("Expected ") + 9, e.message.lastIndexOf(",")));
-								var lessArgs:Array = args.slice(0, expected);
-								func.apply(state, lessArgs);
-							}
-						}
-					}
-				}	
+			if(file!=null){
+				var savedinfo:String = "";
+				var savefile:File =  File.applicationStorageDirectory.resolvePath(file);
+				var stream:FileStream = new FileStream();
+				stream.open(savefile, FileMode.READ);
+				savedinfo = stream.readUTF();
+				trace("loaded",savedinfo);
+				var commands:Array = savedinfo.split(";");
+				run (commands);
+				_saved.data.saved = commands;
+//				_textloader.load(new URLRequest(file));
+			}else{
+				var commands:Array =  _saved.data.saved as Array;
+				run (commands);
 			}
-			
-		
 		}
 		
 		private function position(i:int, x:Number, y:Number):void
 		{
+			trace("hey!");
 			var rb:Box2DPhysicsObject = (state as ALevel).vRubeObjects[i] as Box2DPhysicsObject;
 			rb.offsetX = x;
 			rb.offsetY = y;
@@ -197,6 +202,7 @@ package
 		
 		private function generateEnemies(count:int):void
 		{
+			trace("hey!!!");
 			(state as StarlingGameState).generateThrowingEnemy(count);
 			
 		}
@@ -214,6 +220,47 @@ package
 		
 		private function pauseGame():void{
 			playing = !playing;
+		}
+		
+		private function onLoaded(e:Event):void {
+			var commands:Array = e.target.data.split(/\n/);
+			run(commands);
+		}
+		
+		private function run(commands:Array):void{
+			//simulate each command
+			trace(commands.length);
+			for(var i:int = 0;i<commands.length;i++){
+				
+				if(commands[i]!=null ){
+					trace("Running command:",commands[i]);
+					var args:Array = (commands[i] as String).split(" ");
+					var command:String = args.shift();
+					trace(command);
+					
+					var func:Function = _commandDelegates[command];
+					for(var j:int = 0; j<args.length;j++)
+						trace(args[j]);
+					
+					if (func != null)
+					{
+						try
+						{
+							func.apply(state, args);
+						}
+						catch(e:ArgumentError)
+						{
+							if (e.errorID == 1063) //Argument count mismatch on [some function]. Expected [x], got [y]
+							{
+								trace(e.message);
+								var expected:Number = Number(e.message.slice(e.message.indexOf("Expected ") + 9, e.message.lastIndexOf(";")));
+								var lessArgs:Array = args.slice(0, expected);
+								func.apply(state, lessArgs);
+							}
+						}
+					}
+				}	
+			}
 		}
 		
 	}
