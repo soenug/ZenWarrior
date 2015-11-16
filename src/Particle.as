@@ -1,14 +1,9 @@
 package
 {
-	import flash.display.BitmapData;
-	import flash.geom.ColorTransform;
-	
 	import citrus.objects.CitrusSprite;
 	
-	import starling.display.Image;
 	import starling.display.Shape;
 	import starling.display.materials.StandardMaterial;
-	import starling.textures.Texture;
 	
 	public class Particle extends CitrusSprite
 	{
@@ -17,7 +12,7 @@ package
 		public function Particle(name:String, params:Object=null)
 		{
 	
-			super(name, params);
+			super("particle", params);
 			
 			var circle:Shape = new Shape();
 			var material:StandardMaterial = Assets.STANDARD_MATERIAL;

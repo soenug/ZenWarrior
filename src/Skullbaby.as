@@ -33,6 +33,10 @@ package
 	
 			super(Assets.ENEMY_SKULLBABY, params);
 			
+			
+			_width = view.width/30;
+			_height = view.height/30;
+			
 			state = SLEEP;
 			_id = params.id;
 		}

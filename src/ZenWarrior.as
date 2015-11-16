@@ -18,11 +18,13 @@ package
 	import citrus.core.IState;
 	import citrus.core.starling.StarlingCitrusEngine;
 	import citrus.core.starling.StarlingState;
+	import citrus.datastructures.PoolObject;
 	import citrus.objects.Box2DPhysicsObject;
 	import citrus.objects.CitrusSprite;
 	import citrus.view.ISpriteView;
 	
 	import starling.display.Shape;
+
 //	import starling.events.Event;
 	
 	[SWF(backgroundColor="#222222", frameRate="60", width="800", height="600")]
@@ -38,6 +40,7 @@ package
 		private var _hilighter:Shape;
 		private var _selected:ISpriteView;
 		private var _hilighted:ISpriteView;
+		private var _objects:Vector.<CitrusObject>;
 		
 		public function ZenWarrior() {
 			
@@ -126,14 +129,22 @@ package
 				_drawEditor = new starling.display.Shape();
 				_selector = new starling.display.Shape();
 				_hilighter = new Shape();
-				_drawEditor.graphics.lineStyle(1,0x0000ff,1);
+				_drawEditor.graphics.lineStyle(1*Math.pow(2,(state as StarlingGameState).zoom),0x0000ff,1);
 				_selected = null;
 				_hilighted = null;
 				
-				var objects:Vector.<CitrusObject> = (state as StarlingState).objects;
-				for(var i:int = 1, loop:Boolean = true; i < objects.length && loop == true; i++){
+				_objects = (state as StarlingState).objects;
+				var poolList:Vector.<PoolObject> = (state as StarlingGameState).poolList;
 				
-					var cs:ISpriteView = objects[i] as ISpriteView;
+				for(var j:int =  0; j< poolList.length; j++){
+					poolList[j].foreachRecycled(function(obj:ISpriteView):Boolean{
+						_objects.push(obj);
+						return false;
+					});
+				}
+				for(var i:int = 1, loop:Boolean = true; i < _objects.length && loop == true; i++){
+				
+					var cs:ISpriteView = _objects[i] as ISpriteView;
 				
 					if(cs){
 						_drawEditor.graphics.drawRect(
@@ -152,27 +163,28 @@ package
 			}else{
 				_editMode = false;
 				playing = true;
-				state.remove(state.getObjectByName("_drawEditor"));
-				state.remove(state.getObjectByName("_selector"));
-				state.remove(state.getObjectByName("_hilighter"));
+				_objects = null;
 				stage.removeEventListener(Event.ENTER_FRAME, mouseOver);
 				stage.removeEventListener(MouseEvent.MOUSE_UP, mouseUp);
+				state.getObjectByName("_drawEditor").kill = true;
+				state.getObjectByName("_selector").kill = true;
+				state.getObjectByName("_hilighter").kill = true;
+			
 			}
 			
 		}
 		
 		protected function mouseUp(event:MouseEvent):void
 		{
-			trace("mouse released at", mouseX,mouseY);
+//			trace("mouse released at", mouseX,mouseY);
 	
 			_selector.graphics.clear();
 			_selector.graphics.beginFill(0x0000ff,.2);
 			
 			var mouse:Point = (state as StarlingGameState).camera.pointFromLocal(mouseX,mouseY);
-			var objects:Vector.<CitrusObject> = (state as StarlingState).objects;
-
-			for(var i:int = 1, loop:Boolean = true; i < objects.length && loop == true; i++){
-				var cs:ISpriteView = objects[i] as ISpriteView;
+			
+			for(var i:int = 1, loop:Boolean = true; i < _objects.length && loop == true; i++){
+				var cs:ISpriteView = _objects[i] as ISpriteView;
 				
 				if(cs){
 					if(new Rectangle(cs.x-cs.width/2, cs.y-cs.height/2,cs.width,cs.height).contains(mouse.x,mouse.y)){
@@ -181,28 +193,33 @@ package
 							Math.floor(cs.y-cs.height/2), 
 							Math.floor(cs.width),
 							Math.floor(cs.height));
-						_selected = objects[i] as ISpriteView;
+						_selected = cs;
 						loop = false;	
 					}
 				}
 			}
+			if(loop){
+				_selected = null;
+			}else{
+				trace((_selected as CitrusObject).name);
+			}
 	
-			state.remove(state.getObjectByName("_selector"));
+			state.getObjectByName("_selector").kill = true;
 			state.add(new CitrusSprite("selector",{x:0, y:0, view:_selector}));
 		}
 		
 		protected function mouseOver(event:Event):void
 		{
-			trace("mouse over at", mouseX,mouseY);
+//			trace("mouse over at", mouseX,mouseY);
 			
 			_hilighter.graphics.clear();
 			_hilighter.graphics.beginFill(0x0000ff,.1);
 			
 			var mouse:Point = (state as StarlingGameState).camera.pointFromLocal(mouseX,mouseY);
-			var objects:Vector.<CitrusObject> = (state as StarlingState).objects;
+			_objects = (state as StarlingState).objects;			
 			
-			for(var i:int = 1, loop:Boolean = true; i < objects.length && loop == true; i++){
-				var cs:ISpriteView = objects[i] as ISpriteView;
+			for(var i:int = 1, loop:Boolean = true; i < _objects.length && loop == true; i++){
+				var cs:ISpriteView = _objects[i] as ISpriteView;
 				
 				if(cs){
 					if(new Rectangle(cs.x-cs.width/2, cs.y-cs.height/2,cs.width,cs.height).contains(mouse.x,mouse.y)){
@@ -211,13 +228,13 @@ package
 							Math.floor(cs.y-cs.height/2), 
 							Math.floor(cs.width),
 							Math.floor(cs.height));
-						_hilighted = objects[i] as ISpriteView;
+						_hilighted = cs;
 						loop = false;	
 					}
 				}
 			}
 			
-			state.remove(state.getObjectByName("_hilighter"));
+			state.getObjectByName("_hilighter").kill = true;
 			state.add(new CitrusSprite("_hilighter",{x:0, y:0, view:_hilighter}));
 		}
 		
@@ -241,6 +258,19 @@ package
 			var obj:CitrusObject = new classRef(className,params);
 			state.add(obj);
 			trace(obj.name);
+			
+			if(_editMode){
+				_objects = (state as StarlingState).objects;
+				var poolList:Vector.<PoolObject> = (state as StarlingGameState).poolList;
+				
+				for(var j:int =  0; j< poolList.length; j++){
+					poolList[j].foreachRecycled(function(obj:ISpriteView):Boolean{
+						_objects.push(obj);
+						return false;
+					});
+				}
+
+			}
 		}
 		
 		private function adjust(objectName:String, ... args):void

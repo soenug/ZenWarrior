@@ -88,6 +88,8 @@ package
 		private var particleCount:Array;
 		private var starlingart:Object;
 		private var colorFilter:ColorMatrixFilter;
+		private var _zoom:Number;
+		public var poolList:Vector.<PoolObject>;
 
 		
 		public function StarlingGameState() {
@@ -188,6 +190,7 @@ package
 		
 		public function updateCamera(zoom:Number):void{
 		
+			_zoom = zoom;
 			screenWidth = Capabilities.screenResolutionX*zoom;
 			screenHeight = Capabilities.screenResolutionY*zoom;
 			atmosphereRange = Math.sqrt(screenWidth*screenWidth+screenHeight*screenHeight);
@@ -209,7 +212,7 @@ package
 		{
 			
 			//create pools
-			var poolList:Vector.<PoolObject> =  new Vector.<PoolObject>();
+			poolList =  new Vector.<PoolObject>();
 			
 			poolList.push(
 				skullbabyPool = new Box2DObjectPool(Skullbaby, {
@@ -1069,5 +1072,16 @@ package
 			
 			super.destroy();
 		}
+
+		public function get zoom():Number
+		{
+			return _zoom;
+		}
+
+		public function set zoom(value:Number):void
+		{
+			_zoom = value;
+		}
+
 	}
 }
