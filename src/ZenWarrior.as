@@ -15,6 +15,7 @@ package
 	
 	import bronzeshark.utils.BronzesharkLevelManager;
 	
+	import citrus.core.CitrusObject;
 	import citrus.core.IState;
 	import citrus.core.starling.StarlingCitrusEngine;
 	import citrus.objects.Box2DPhysicsObject;
@@ -88,6 +89,8 @@ package
 			_commandDelegates["save"] = save;
 			_commandDelegates["add"] = add;
 			_commandDelegates["new"] = newSave;
+			_commandDelegates["set"] = handleConsoleSetCommand;
+			_commandDelegates["get"] = handleConsoleGetCommand;
 //			_commandDelegates["clear"] = clear;
 			
 			console.addCommand("pause", pauseGame);
@@ -237,7 +240,7 @@ package
 					var com:Array = command.match(/\b.*\b/m);
 					if(com)
  						command = com[0];
-					trace("Regex conversion",command);
+					trace("Regex conversion",command,command.length);
 				
 					var func:Function = _commandDelegates[command];
 					
@@ -261,6 +264,46 @@ package
 					}
 				}	
 			}
+		}
+		
+		private function handleConsoleSetCommand(objectName:String, paramName:String, paramValue:String):void
+		{
+			var object:CitrusObject = _state.getObjectByName(objectName);
+			
+			if (!object)
+			{
+				trace("Warning: There is no object named " + objectName);
+				return;
+			}
+			
+			var value:Object;
+			if (paramValue == "true")
+				value = true;
+			else if (paramValue == "false")
+				value = false;
+			else
+				value = paramValue;
+			
+			if (object.hasOwnProperty(paramName))
+				object[paramName] = value;
+			else
+				trace("Warning: " + objectName + " has no parameter named " + paramName + ".");
+		}
+		
+		private function handleConsoleGetCommand(objectName:String, paramName:String):void
+		{
+			var object:CitrusObject = _state.getObjectByName(objectName);
+			
+			if (!object)
+			{
+				trace("Warning: There is no object named " + objectName);
+				return;
+			}
+			
+			if (object.hasOwnProperty(paramName))
+				trace(objectName + " property:" + paramName + "=" + object[paramName]);	
+			else
+				trace("Warning: " + objectName + " has no parameter named " + paramName + ".");
 		}
 		
 	}
