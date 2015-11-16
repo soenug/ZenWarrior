@@ -98,7 +98,6 @@ package
 		
 			super.initialize();
 			
-			return; 
 			
 			Assets.destroyAssets();
 			
