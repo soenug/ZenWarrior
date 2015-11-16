@@ -43,6 +43,7 @@ package
 		private var _editMode:Boolean;
 		private var _drawEditor:starling.display.Shape;
 		private var _selector:starling.display.Shape;
+		private var _active:ISpriteView;
 		
 		public function ZenWarrior() {
 			
@@ -51,9 +52,7 @@ package
 			_shared = SharedObject.getLocal("history");
 			_saved =  SharedObject.getLocal("saved");
 			_editMode = false;
-			_drawEditor = new starling.display.Shape();
-			_selector = new starling.display.Shape();
-			
+	
 			levelManager = new BronzesharkLevelManager(ALevel);
 			levelManager.applicationDomain = ApplicationDomain.currentDomain; // to be able to load your SWF level on iOS
 			levelManager.onLevelChanged.add(_onLevelChanged);
@@ -129,8 +128,12 @@ package
 				_editMode = true;
 				playing = false;
 				
-//				var starlingShape:starling.display.Shape = new starling.display.Shape();
+				//setting up editor
+				_drawEditor = new starling.display.Shape();
+				_selector = new starling.display.Shape();
 				_drawEditor.graphics.lineStyle(1,0x0000ff,1);
+				_active = null;
+				
 				var objects:Vector.<CitrusObject> = (state as StarlingState).objects;
 				for(var i:int = 1, loop:Boolean = true; i < objects.length && loop == true; i++){
 				
@@ -164,20 +167,15 @@ package
 			_selector.graphics.beginFill(0x0000ff,.1);
 			
 			var mouse:Point = (state as StarlingGameState).camera.pointFromLocal(mouseX,mouseY);
-			trace(mouse.x,mouse.y);
-			var active:ISpriteView;
 			var objects:Vector.<CitrusObject> = (state as StarlingState).objects;
 
 			for(var i:int = 1, loop:Boolean = true; i < objects.length && loop == true; i++){
 				var cs:ISpriteView = objects[i] as ISpriteView;
 				
-				
-				
-				
 				if(cs){
 					if(new Rectangle(cs.x-cs.width/2, cs.y-cs.height/2,cs.width,cs.height).contains(mouse.x,mouse.y)){
 						_selector.graphics.drawRect(cs.x-cs.width/2, cs.y-cs.height/2, cs.width,cs.height);
-						active = objects[i] as ISpriteView;
+						_active = objects[i] as ISpriteView;
 						loop = false;	
 					}
 				}
@@ -185,53 +183,6 @@ package
 	
 			state.remove(state.getObjectByName("_selector"));
 			state.add(new CitrusSprite("selector",{x:0, y:0, view:_selector}));
-			
-//			if(active){
-//				flashShape.graphics.drawCircle(mouseX, mouseY, 20);
-//				//				shape.graphics.drawRect(mouseX-50, mouseY-50, mouseX+50, mouseY+50);
-//				stage.addChild(flashShape);
-//				
-//				
-//				starlingShape.graphics.drawCircle(result.x, result.y, 20);
-//				//				shape.graphics.drawRect(mouseX-50, mouseY-50, mouseX+50, mouseY+50);
-//				state.add(new CitrusSprite("shape",{x:result.x, y:result.y, view:starlingShape}));
-//				
-//			}else{
-//			var pos:Vector.<Point> = new Vector.<Point>;
-			
-//			pos.push(new Point(mouseX, mouseY));
-//			pos.push((state as StarlingState).camera.pointToLocal(new Point(mouseX, mouseY)));
-//			pos.push((state as StarlingState).camera.pointFromLocal(mouseX, mouseY));
-//			pos.push(stage.globalToLocal(new Point(mouseX,mouseY)));
-//			pos.push(new Point(cs.x, cs.y));
-//			pos.push((state as StarlingState).camera.pointToLocal(new Point(cs.x, cs.y)));
-//			pos.push((state as StarlingState).camera.pointFromLocal(cs.x, cs.y));
-//			pos.push(stage.globalToLocal(new Point(cs.x,cs.y)));
-//			pos.push((state as StarlingGameState).camera.pointFromLocal(mouseX,mouseY));
-//			for(var i:int = 0; i < pos.length;i++){
-//				flashShape.graphics.beginFill(0xFF0000 ,.1);
-//				starlingShape.graphics.beginFill(0xFF0000 ,.1);
-//				
-//				flashShape.graphics.drawCircle(pos[i].x, pos[i].y, 20);
-//				flashShape.graphics.drawRect(0, 0, 50,50);
-//				stage.addChild(flashShape);
-//				
-//				flashShape.graphics.beginFill(0x00FF00,.1);
-//				starlingShape.graphics.beginFill(0x00FF00,.1);
-//				
-//				trace(pos[i].x,pos[i].y);
-//				starlingShape.graphics.drawCircle(pos[i].x, pos[i].y, 20);
-//				state.add(new CitrusSprite("shape",{x:pos[i].x, y:pos[i].y, view:starlingShape}));
-////				starlingShape.graphics.clear();
-//				starlingShape.graphics.drawRect(0, 0, 50,50);
-//				state.add(new CitrusSprite("shape",{x:0, y:0, view:starlingShape}));
-//				
-//			}
-				
-				
-//			}
-			trace(active);
-			
 		}
 		
 		protected function mouseOver(event:MouseEvent):void
