@@ -1,16 +1,10 @@
 package
 {
-	import flash.events.Event;
-	import flash.events.EventDispatcher;
-	import flash.events.KeyboardEvent;
 	import flash.filesystem.File;
 	import flash.filesystem.FileMode;
 	import flash.filesystem.FileStream;
 	import flash.net.SharedObject;
-	import flash.net.URLLoader;
-	import flash.net.URLRequest;
 	import flash.system.ApplicationDomain;
-	import flash.ui.Keyboard;
 	import flash.utils.Dictionary;
 	
 	import bronzeshark.utils.BronzesharkLevelManager;
@@ -27,16 +21,13 @@ package
 		public var _shared:SharedObject;
 		public var _saved:SharedObject;
 		private var _commandDelegates:Dictionary;
-		private var _textloader:URLLoader;
 		
-		//In your Main class :
 		public function ZenWarrior() {
 			
 			setUpStarling(true);
 			
 			_shared = SharedObject.getLocal("history");
 			_saved =  SharedObject.getLocal("saved");
-			_textloader = new URLLoader();
 			
 			levelManager = new BronzesharkLevelManager(ALevel);
 			levelManager.applicationDomain = ApplicationDomain.currentDomain; // to be able to load your SWF level on iOS
@@ -46,10 +37,7 @@ package
 				,Level1
 			];
 			levelManager.gotoLevel(); //load the first level, you can change the index. You can also call it later.
-			
-			_textloader.addEventListener(Event.COMPLETE, onLoaded);
-			
-			
+
 			addConsoleCommands();
 		}
 		
@@ -128,22 +116,21 @@ package
 		private function save(file:String = null):void
 		{
 		
-			var commandsHistory:Array =  _shared.data.history as Array;
-			var numCommandsInHistory:Number = commandsHistory.length;
-			var i:Number = numCommandsInHistory-2;
+			var cmds:Array =  _shared.data.history as Array;
 			var saved:Array =  _saved.data.saved as Array;
+			
 			if(!saved){
 				saved = new Array();
 			}
 			
-			while(commandsHistory[i].indexOf("save")<0 && 
-				(commandsHistory[i] as String)!="clear" &&
-				commandsHistory[i].indexOf("load")<0
-				&&  i>0)
+			for(var i:int = cmds.length-2;
+				cmds[i].indexOf("save")<0 && 
+				cmds[i]!="clear" &&
+				cmds[i].indexOf("load")<0
+				&&  i>0;
+				i--)
 			{
-				saved.push(commandsHistory[i]);
-				trace("History at",i,commandsHistory[i]);
-				i--;
+				saved.push(cmds[i]);
 			}
 		
 			if(file!=null){
@@ -167,21 +154,30 @@ package
 		
 		private function load(file:String = null):void
 		{
+			var commands:Array;
+			
 			if(file!=null){
+				//load the commands from file
 				var savedinfo:String = "";
 				var savefile:File =  File.applicationStorageDirectory.resolvePath(file);
 				var stream:FileStream = new FileStream();
-				stream.open(savefile, FileMode.READ);
-				savedinfo = stream.readUTF();
-				trace("loaded",savedinfo);
-				var commands:Array = savedinfo.split(";");
-				run (commands);
-				_saved.data.saved = commands;
-//				_textloader.load(new URLRequest(file));
+				
+				try{
+					stream.open(savefile, FileMode.READ);
+					savedinfo = stream.readUTF();
+					commands = savedinfo.split(";");
+					_saved.data.saved = commands;
+				}catch(e:Error){
+					if(e.errorID == 3003){
+						throw(e.getStackTrace().replace("exist.", "exist: " + savefile.nativePath));
+					}
+				}
 			}else{
-				var commands:Array =  _saved.data.saved as Array;
-				run (commands);
+				//use the cached commands
+				commands =  _saved.data.saved as Array;
 			}
+			
+			run (commands);
 		}
 		
 		private function position(i:int, x:Number, y:Number):void
@@ -223,14 +219,8 @@ package
 			playing = !playing;
 		}
 		
-		private function onLoaded(e:Event):void {
-			var commands:Array = e.target.data.split(/\n/);
-			run(commands);
-		}
-		
 		private function run(commands:Array):void{
 			//simulate each command
-			trace(commands.length);
 			for(var i:int = 0;i<commands.length;i++){
 				
 				if(commands[i]!=null ){
