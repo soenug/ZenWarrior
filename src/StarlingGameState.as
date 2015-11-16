@@ -99,6 +99,7 @@ package
 			super.initialize();
 			
 			
+			
 			Assets.destroyAssets();
 			
 			particleList= new Vector.<Particle>();
@@ -174,6 +175,7 @@ package
 			_ce.stage.addEventListener(MouseEvent.MOUSE_DOWN, touchStart);
 			_ce.stage.addEventListener(MouseEvent.MOUSE_UP, touchEnd);
 			_ce.stage.addEventListener(Event.ENTER_FRAME, enterFrame, false, 0,true);
+		
 			
 			//set up looping animations
 			StarlingArt.setLoopAnimations(Assets.getAnimation("loop"));

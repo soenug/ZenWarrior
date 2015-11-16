@@ -6,8 +6,10 @@ package
 	import flash.filesystem.FileMode;
 	import flash.filesystem.FileStream;
 	import flash.geom.Point;
+	import flash.geom.Rectangle;
 	import flash.net.SharedObject;
 	import flash.system.ApplicationDomain;
+	import flash.system.Capabilities;
 	import flash.utils.Dictionary;
 	import flash.utils.getDefinitionByName;
 	import flash.utils.getQualifiedClassName;
@@ -17,12 +19,19 @@ package
 	
 	import citrus.core.CitrusObject;
 	import citrus.core.IState;
+	import citrus.core.State;
 	import citrus.core.starling.StarlingCitrusEngine;
+	import citrus.core.starling.StarlingState;
+	import citrus.objects.APhysicsObject;
 	import citrus.objects.Box2DPhysicsObject;
 	import citrus.objects.CitrusSprite;
+	import citrus.view.ISpriteView;
+	import citrus.view.starlingview.StarlingCamera;
 	import citrus.view.starlingview.StarlingView;
 	
+	import starling.display.Shape;
 	import starling.display.Sprite;
+	import starling.events.Event;
 	
 	[SWF(backgroundColor="#222222", frameRate="60", width="800", height="600")]
 	public class ZenWarrior extends StarlingCitrusEngine
@@ -89,7 +98,6 @@ package
 //			_commandDelegates["load"] = load;
 //			_commandDelegates["save"] = save;
 			_commandDelegates["add"] = add;
-			_commandDelegates["new"] = newSave;
 			_commandDelegates["set"] = handleConsoleSetCommand;
 			_commandDelegates["get"] = handleConsoleGetCommand;
 			_commandDelegates["adjust"] = adjust;
@@ -105,7 +113,6 @@ package
 			console.addCommand("load",load);
 			console.addCommand("save",save);
 			console.addCommand("add",add);
-			console.addCommand("new",newSave);
 			console.addCommand("clear",clear);
 			console.addCommand("edit",edit);
 			console.addCommand("adjust",adjust);
@@ -117,6 +124,16 @@ package
 			if(!_editMode){
 				_editMode = true;
 				playing = false;
+				var objects:Vector.<CitrusObject> = (state as StarlingState).objects;
+				for(var i:int = 1, loop:Boolean = true; i < objects.length && loop == true; i++){
+					trace((objects[i] as ISpriteView).view);
+//					(objects[i] as ISpriteView).view.addEventListener(MouseEvent.MOUSE_OVER, mouseOver);
+//					(objects[i] as ISpriteView).view.addEventListener(Event.ENTER_FRAME, mouseOver);
+//					(objects[i] as ISpriteView).view.addEventListener(MouseEvent.MOUSE_UP, mouseUp);
+//						addEventListener(MouseEvent.MOUSE_OVER, mouseOver);
+//					objects[i].addEventListener(MouseEvent.MOUSE_UP, mouseUp);
+				}
+				
 				stage.addEventListener(MouseEvent.MOUSE_OVER, mouseOver);
 				stage.addEventListener(MouseEvent.MOUSE_UP, mouseUp);
 			}else{
@@ -131,24 +148,76 @@ package
 		protected function mouseUp(event:MouseEvent):void
 		{
 			trace("mouse released at", mouseX,mouseY);
-			var shape:Shape = new Shape();
-			shape.graphics.beginFill(0x00FF00,.1);
+		
+			var flashShape:flash.display.Shape = new flash.display.Shape();
+			var starlingShape:starling.display.Shape = new starling.display.Shape();
 			
-			var active:CitrusSprite;
-			//when you get your touch
-			var result:Point = new Point();
-			((state.view as StarlingView).viewRoot as Sprite).globalToLocal(new Point(mouseX,mouseY),result);
-			var objs:Array = stage.getObjectsUnderPoint(result);
-			trace(objs);
-			if(objs)
-				active = objs[0];
-			if(active){
-				shape.graphics.drawRect(active.x, active.y, active.width, active.height);
-				stage.addChild(shape);
-			}else{
-				shape.graphics.drawRect(mouseX-50, mouseY-50, mouseX+50, mouseY+50);
-				stage.addChild(shape);
+			
+			var mouse:Point = (state as StarlingGameState).camera.pointFromLocal(mouseX,mouseY);
+			trace(mouse.x,mouse.y);
+			var active:ISpriteView;
+			var objects:Vector.<CitrusObject> = (state as StarlingState).objects;
+
+			for(var i:int = 1, loop:Boolean = true; i < objects.length && loop == true; i++){
+				var cs:ISpriteView = objects[i] as ISpriteView;
+				
+				starlingShape.graphics.beginFill(0x0000ff,.1);
+				starlingShape.graphics.drawRect(cs.x-cs.width/2, cs.y-cs.height/2, cs.width,cs.height);
+				
+				if(cs){
+					if(new Rectangle(cs.x,cs.y,cs.width,cs.height).contains(mouse.x,mouse.y)){
+						active = objects[i] as ISpriteView;
+						loop = false;	
+					}
+				}
 			}
+	
+			state.add(new CitrusSprite("shape",{x:0, y:0, view:starlingShape}));
+			
+//			if(active){
+//				flashShape.graphics.drawCircle(mouseX, mouseY, 20);
+//				//				shape.graphics.drawRect(mouseX-50, mouseY-50, mouseX+50, mouseY+50);
+//				stage.addChild(flashShape);
+//				
+//				
+//				starlingShape.graphics.drawCircle(result.x, result.y, 20);
+//				//				shape.graphics.drawRect(mouseX-50, mouseY-50, mouseX+50, mouseY+50);
+//				state.add(new CitrusSprite("shape",{x:result.x, y:result.y, view:starlingShape}));
+//				
+//			}else{
+			var pos:Vector.<Point> = new Vector.<Point>;
+			
+//			pos.push(new Point(mouseX, mouseY));
+//			pos.push((state as StarlingState).camera.pointToLocal(new Point(mouseX, mouseY)));
+//			pos.push((state as StarlingState).camera.pointFromLocal(mouseX, mouseY));
+//			pos.push(stage.globalToLocal(new Point(mouseX,mouseY)));
+//			pos.push(new Point(cs.x, cs.y));
+//			pos.push((state as StarlingState).camera.pointToLocal(new Point(cs.x, cs.y)));
+//			pos.push((state as StarlingState).camera.pointFromLocal(cs.x, cs.y));
+//			pos.push(stage.globalToLocal(new Point(cs.x,cs.y)));
+			pos.push((state as StarlingGameState).camera.pointFromLocal(mouseX,mouseY));
+			for(var i:int = 0; i < pos.length;i++){
+				flashShape.graphics.beginFill(0xFF0000 ,.1);
+				starlingShape.graphics.beginFill(0xFF0000 ,.1);
+				
+				flashShape.graphics.drawCircle(pos[i].x, pos[i].y, 20);
+				flashShape.graphics.drawRect(0, 0, 50,50);
+				stage.addChild(flashShape);
+				
+				flashShape.graphics.beginFill(0x00FF00,.1);
+				starlingShape.graphics.beginFill(0x00FF00,.1);
+				
+				trace(pos[i].x,pos[i].y);
+				starlingShape.graphics.drawCircle(pos[i].x, pos[i].y, 20);
+				state.add(new CitrusSprite("shape",{x:pos[i].x, y:pos[i].y, view:starlingShape}));
+//				starlingShape.graphics.clear();
+				starlingShape.graphics.drawRect(0, 0, 50,50);
+				state.add(new CitrusSprite("shape",{x:0, y:0, view:starlingShape}));
+				
+			}
+				
+				
+//			}
 			trace(active);
 			
 		}
@@ -161,12 +230,6 @@ package
 		private function clear():void
 		{
 			_saved.data.saved = new Array();
-		}
-		
-		private function newSave():void
-		{
-			// TODO Auto Generated method stub
-			
 		}
 		
 		private function add(className:String, ... args):void
@@ -189,7 +252,6 @@ package
 		private function adjust(objectName:String, ... args):void
 		{
 			var object:CitrusObject = _state.getObjectByName(objectName);
-//			trace(object);
 			
 			if (!object)
 			{
@@ -203,7 +265,6 @@ package
 			
 			for(var i:int = 0; i < args.length; i+=2){
 				var value:Object;
-//				trace(args[i].toString());
 				var paramName:String = args[i].toString();
 				var paramValue:Object = args[i+1];
 				
