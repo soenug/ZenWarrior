@@ -176,8 +176,6 @@ package
 //			var stageSprite:Sprite = ((view as SpriteView).viewRoot as Sprite);
 			_ce.stage.addEventListener(MouseEvent.MOUSE_DOWN, touchStart);
 			_ce.stage.addEventListener(MouseEvent.MOUSE_UP, touchEnd);
-			_ce.stage.addEventListener(Event.ENTER_FRAME, enterFrame, false, 0,true);
-		
 			
 			//set up looping animations
 			StarlingArt.setLoopAnimations(Assets.getAnimation("loop"));
@@ -659,6 +657,10 @@ package
 				return;
 			}
 			
+			if(controlsEnabled && mouseDown){
+				runPlayerLogic();
+			}
+		
 			super.update(timeDelta);
 //			for each(var obj:CitrusObject in this.objects){
 //				obj.update(timeDelta);
@@ -688,21 +690,6 @@ package
 				,[0,0,0]
 				,[0,0,0]
 			];
-		}
-		
-		private function enterFrame(e:*):void{
-
-			if(gameOver()){
-				return;
-			}
-	
-
-			if(!controlsEnabled)
-				return;
-			
-			if(mouseDown){
-				runPlayerLogic();
-			}
 		}
 		
 		private function runPlayerLogic():void
